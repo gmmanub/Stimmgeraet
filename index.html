@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2026-12-22.0100">
-<link rel="stylesheet" href="css/band.css?v=2026-12-22.0100">
+<link rel="stylesheet" href="css/app.css?v=2026-12-22.0200">
+<link rel="stylesheet" href="css/band.css?v=2026-12-22.0200">
 </head>
 <body>
 
@@ -131,12 +131,14 @@
   <div class="bv bve"><div class="bkopf"><button class="still" id="bEZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bBTitel"></h1></div>
     <div class="binhalt"><div class="breihe"><button id="bEinf" data-t="band.einfuegen"></button></div><textarea id="bText" spellcheck="false" autocapitalize="off" data-ta="band.block"></textarea><div id="bPruef"></div>
       <p class="bklang" id="bKlangN"></p><div class="breihe"><button id="bKlangK" data-t="band.klangWaehlen"></button><button class="haupt" id="bFertig" data-t="band.fertig"></button><input type="file" id="bKlangF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac" hidden></div></div></div>
-  <div class="bv bvp"><div class="bkopf"><button class="still" id="bPZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bTitel"></h1><button class="still" id="bMenue" data-ta="band.menue"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button></div>
-    <div class="bjetzt"><div><div id="bWo"></div><div id="bAk"></div><div id="bNx"></div><div class="bschl" id="bSchl"></div></div><svg id="bGr" viewBox="0 0 92 100" role="img" data-ta="band.griffbild"></svg></div>
+  <div class="bv bvp"><div class="bkopf"><button class="still" id="bPZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bTitel"></h1><button class="still" id="bVollB" data-ta="band.vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="still" id="bMenue" data-ta="band.menue"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button></div>
+    <div class="bjetzt"><div><div id="bWo"></div><div class="bakk"><span id="bAk"></span><span id="bNx"></span></div></div><svg id="bGr" viewBox="0 0 92 100" role="img" data-ta="band.griffbild"></svg></div><div class="bschl" id="bSchl"></div>
     <div id="bKar"><div id="bKa"></div><div id="bKn"></div></div><div id="bMeld" role="status"></div><div id="bBlatt"></div>
-    <div class="bfuss"><input id="bZeit" type="range" min="0" max="1" step="0.05" value="0" data-ta="band.stelle"><div class="breihe"><button id="bVox" aria-pressed="false" data-ta="band.sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button><button class="haupt" id="bPlay"></button><button id="bLoop" data-t="band.loop"></button><button id="bTempo"></button></div>
+    <div class="bfuss"><canvas id="bWelle" role="slider" tabindex="0" data-ta="band.stelle" aria-valuemin="0"></canvas><div class="breihe"><button id="bVox" aria-pressed="false" data-ta="band.sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button><button class="haupt" id="bPlay"></button><button id="bLoop" data-t="band.loop"></button><button id="bTempo"></button><button id="bSpurK"></button></div>
       <div class="breihe"><button id="bTxt" data-t="band.text"></button><button id="bKarK" data-t="band.karaoke"></button><button id="bKlick" data-t="band.klick"></button><button id="bCapo"></button></div></div>
     <div id="bTipp"><div id="bTippTxt"></div><button class="haupt" id="bEins">1</button><div class="breihe" style="margin-top:8px"><button id="bTippX" data-t="band.abbrechen"></button><button id="bTippOk" data-t="band.tippFertig"></button></div></div></div>
+  <div id="bAufL"><div class="breihe bstell"><span class="bpunkt"></span><b id="bAufZeit">0:00</b><div class="bpeg"><i id="bPegel"></i></div><button id="bAufX" data-t="band.verwerfen"></button><button class="haupt" id="bAufStopp" data-t="band.stopp"></button></div></div>
+  <input type="file" id="bSpurF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac" hidden><i id="bFarbe" hidden></i>
   <div id="bFen" role="dialog"><div></div></div>
 </section>
 
@@ -337,21 +339,22 @@
     </div>
   </div>
 </div>
-<script>const APP_VERSION='2026-12-22.0100';</script>
-<script src="js/grundlagen.js?v=2026-12-22.0100"></script>
-<script src="js/stimmgeraet.js?v=2026-12-22.0100"></script>
-<script src="js/uhr.js?v=2026-12-22.0100"></script>
-<script src="js/erkennung.js?v=2026-12-22.0100"></script>
-<script src="js/sicherung.js?v=2026-12-22.0100"></script>
-<script src="js/mitschnitt.js?v=2026-12-22.0100"></script>
-<script src="js/basic-pitch.js?v=2026-12-22.0100"></script>
-<script src="js/blatt.js?v=2026-12-22.0100"></script>
-<script src="js/abspielen.js?v=2026-12-22.0100"></script>
-<script src="js/speichern.js?v=2026-12-22.0100"></script>
-<script src="js/sprache.js?v=2026-12-22.0100"></script>
-<script src="js/aehnliche.js?v=2026-12-22.0100"></script>
-<script src="js/band-block.js?v=2026-12-22.0100"></script>
-<script src="js/band.js?v=2026-12-22.0100"></script>
-<script src="js/start.js?v=2026-12-22.0100"></script>
+<script>const APP_VERSION='2026-12-22.0200';</script>
+<script src="js/grundlagen.js?v=2026-12-22.0200"></script>
+<script src="js/stimmgeraet.js?v=2026-12-22.0200"></script>
+<script src="js/uhr.js?v=2026-12-22.0200"></script>
+<script src="js/erkennung.js?v=2026-12-22.0200"></script>
+<script src="js/sicherung.js?v=2026-12-22.0200"></script>
+<script src="js/mitschnitt.js?v=2026-12-22.0200"></script>
+<script src="js/basic-pitch.js?v=2026-12-22.0200"></script>
+<script src="js/blatt.js?v=2026-12-22.0200"></script>
+<script src="js/abspielen.js?v=2026-12-22.0200"></script>
+<script src="js/speichern.js?v=2026-12-22.0200"></script>
+<script src="js/sprache.js?v=2026-12-22.0200"></script>
+<script src="js/aehnliche.js?v=2026-12-22.0200"></script>
+<script src="js/band-block.js?v=2026-12-22.0200"></script>
+<script src="js/band.js?v=2026-12-22.0200"></script>
+<script src="js/band-spuren.js?v=2026-12-22.0200"></script>
+<script src="js/start.js?v=2026-12-22.0200"></script>
 </body>
 </html>
