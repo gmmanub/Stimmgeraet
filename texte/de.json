@@ -109,7 +109,7 @@
   "band.neuKnopf": "+ Neues Stück",
   "band.neu": "Neues Stück",
   "band.laden": "Datei laden",
-  "band.leer": "Noch kein Stück da. „Datei laden“ öffnet ein fertiges Stück (.band.json). „Neues Stück“ nimmt einen Block aus dem Chat und eine Aufnahme.",
+  "band.leer": "Noch kein Stück da. „Datei laden“ öffnet ein fertiges Stück (.band.txt oder .band.json). „Neues Stück“ nimmt einen Block aus dem Chat und eine Aufnahme.",
   "band.ohneTitel": "Ohne Titel",
   "band.nichtAngelegt": "noch nicht angelegt",
   "band.ohneAufnahme": "ohne Aufnahme",
@@ -282,5 +282,15 @@
   "band.nochTage": "Wird in {n} Tagen gelöscht",
   "band.zurueckholen": "Zurückholen",
   "band.endgueltig": "Endgültig löschen",
-  "band.endgueltigFrage": "„{n}“ endgültig löschen?"
+  "band.endgueltigFrage": "„{n}“ endgültig löschen?",
+  "band.exportKnopf": "Dateien für die Band (Samply)",
+  "band.expInfo": "Herunterladen und in euren Ordner legen. Jeder kann die WAV-Dateien direkt anhören. Mit der Stück-Datei öffnet die Band alles in der App.",
+  "band.expMix": "Mix als WAV, so wie er im Mischpult steht",
+  "band.expSpur": "Nur {n} als WAV",
+  "band.expStueck": "Stück-Datei für die App (alles bearbeitbar)",
+  "band.expBau": "Dateien werden gebaut …",
+  "band.expLeer": "Bitte etwas auswählen",
+  "band.expDa": "In Downloads: {n}",
+  "band.expZuGross": "Das ist zum Teilen zu groß. Bitte herunterladen und dann hochladen.",
+  "band.jetztSenden": "Jetzt senden"
 }
