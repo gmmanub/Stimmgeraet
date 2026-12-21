@@ -292,7 +292,7 @@ function voxDo(t){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, P=voxPos(t)
     setChordAt(p,c,pe); const nm=evName({type:'chord',r:c.r,qi:c.qi,bass:c.bass}); return {ok:1,txt:nm+' auf '+(P?P.txt:'Takt')}; }
   return {ok:0,txt:''}; }
 const VOXLOG=[]; // Sprachprotokoll (kommt in den Mitschnitt): gehört, verstanden, getan
-function voxRun(alts){ let best=null; const edm0=CH.edm, sel0=CH.sel.size>0;
+function voxRun(alts){ if(typeof hfIstFrage==='function'&&hfIstFrage(alts[0]||'')&&!/^\s*hilfe\W*$/i.test(alts[0])){ hfFrage(alts[0]); return; } let best=null; const edm0=CH.edm, sel0=CH.sel.size>0;
   // Ablauf vorgeben („Strophe: G 6, E-Moll 2, mal 3 …“, „Ablauf: Strophe, Refrain“, „Ablauf aus“) – eigener Weg, ein Rückgängig-Schritt
   const playish=a=>/(^|[\s,])(play|plei|blay|spiel\w*|abspiel\w*|anhören|vorspielen|stopp?|loop\w*|schleife)(?=[\s,.!?]|$)/i.test(a);
   const ab=alts.find(a=>ABLAUF_RE.test(a)&&!playish(a)); if(ab){ const n0=UNDO.length, r=ablaufCmd(ab); VOX.snaps=Math.max(0,UNDO.length-n0); undoUI();

@@ -113,6 +113,7 @@ function bkArm(){ if(BK.armed) return; try{ history.pushState({gitarre:1},''); B
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,bkArm,{capture:true,passive:true}));
 function bkOpen(sel){ const el=$(sel); return el&&el.classList.contains('on')?el:null; }
 function bkStep(){
+  if(typeof hilfeZurueck==='function'&&hilfeZurueck()) return true;
   if(typeof bandZurueck==='function'&&bandZurueck()) return true;
   if(typeof VOX!=='undefined'&&VOX.active){ voxFinish('Abgebrochen'); return true; }
   if(document.querySelector('#chords .cpop.on')){ closeCPops(); return true; }

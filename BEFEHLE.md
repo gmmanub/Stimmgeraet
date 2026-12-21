@@ -153,4 +153,7 @@ Griff Em/A: x02033
 ## Sprachbefehle im Band-Player
 - `Play` · `Pause` · `von vorne` · `ab Takt 12` · `Refrain 2` · `Bridge` (springt und spielt)
 - `Refrain 1 loopen` · `Takt 5 bis 8 loopen` · `Loop aus` · `75 Prozent` · `langsamer` · `schneller` · `normales Tempo`
+- `Lead aufnehmen` · `Leadgitarre stumm` · `Band laut` · `Spuren`
+- `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`
+- Fragen gehen an die Hilfe: `Wie kann ich langsamer üben?` · `Was ist Capo?` · `Hilfe`
 - `Karaoke an/aus` · `Text an/aus` · `nur Akkorde` · `Klick an/aus` · `Vorzähler an/aus` · `Capo` · `No Capo`

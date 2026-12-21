@@ -4,18 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06080b">
-<title>Gitarren-Stimmgerät</title>
+<title>Gitarre 2</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2026-12-22.0300">
-<link rel="stylesheet" href="css/band.css?v=2026-12-22.0300">
+<link rel="stylesheet" href="css/app.css?v=2026-12-22.0500">
+<link rel="stylesheet" href="css/band.css?v=2026-12-22.0500">
+<link rel="stylesheet" href="css/hilfe.css?v=2026-12-22.0500">
 </head>
 <body>
 
 <main id="home" class="screen drei">
   <div class="top">
-    <div class="brand">Gitarre<small>Akustik · zu Hause</small></div>
+    <div class="brand">Gitarre<small>Version 2</small></div>
+    <button class="iconbtn" id="homeHf" data-ta="hilfe.sogehts" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button>
     <button class="iconbtn" id="homeSet" aria-label="Einstellungen öffnen">
       <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
     </button>
@@ -57,6 +62,7 @@
   </div>
   <div class="cmenu" id="cmenu" role="menu">
     <button role="menuitem" id="cmSet">Einstellungen</button>
+    <button role="menuitem" id="cmSo" data-t="hilfe.sogehts"></button>
     <button role="menuitem" id="cmHelp">Bedienhilfe</button>
     <button role="menuitem" id="cmVoice">Sprachbefehle ansehen</button>
     <button role="menuitem" id="cmTest">Test-Mitschnitt<span id="cmTestV"></span></button>
@@ -126,7 +132,7 @@
 </section>
 
 <section id="band" class="screen" data-v="liste" data-ta="band.titel">
-  <div class="bv bvl"><div class="bkopf"><button class="still" id="bZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 data-t="band.titel"></h1></div>
+  <div class="bv bvl"><div class="bkopf"><button class="still" id="bZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 data-t="band.titel"></h1><button class="still" id="bLHf" data-ta="hilfe.sogehts"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button></div>
     <div class="binhalt"><div class="breihe" style="margin-bottom:16px"><button class="haupt" id="bNeu" data-t="band.neuKnopf"></button><button id="bLaden" data-t="band.laden"></button><input type="file" id="bLadeF" accept=".json,.txt,application/json,text/plain" hidden></div><div id="bListe"></div></div></div>
   <div class="bv bve"><div class="bkopf"><button class="still" id="bEZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bBTitel"></h1></div>
     <div class="binhalt"><div class="breihe"><button id="bEinf" data-t="band.einfuegen"></button></div><textarea id="bText" spellcheck="false" autocapitalize="off" data-ta="band.block"></textarea><div id="bPruef"></div>
@@ -340,22 +346,23 @@
     </div>
   </div>
 </div>
-<script>const APP_VERSION='2026-12-22.0300';</script>
-<script src="js/grundlagen.js?v=2026-12-22.0300"></script>
-<script src="js/stimmgeraet.js?v=2026-12-22.0300"></script>
-<script src="js/uhr.js?v=2026-12-22.0300"></script>
-<script src="js/erkennung.js?v=2026-12-22.0300"></script>
-<script src="js/sicherung.js?v=2026-12-22.0300"></script>
-<script src="js/mitschnitt.js?v=2026-12-22.0300"></script>
-<script src="js/basic-pitch.js?v=2026-12-22.0300"></script>
-<script src="js/blatt.js?v=2026-12-22.0300"></script>
-<script src="js/abspielen.js?v=2026-12-22.0300"></script>
-<script src="js/speichern.js?v=2026-12-22.0300"></script>
-<script src="js/sprache.js?v=2026-12-22.0300"></script>
-<script src="js/aehnliche.js?v=2026-12-22.0300"></script>
-<script src="js/band-block.js?v=2026-12-22.0300"></script>
-<script src="js/band.js?v=2026-12-22.0300"></script>
-<script src="js/band-spuren.js?v=2026-12-22.0300"></script>
-<script src="js/start.js?v=2026-12-22.0300"></script>
+<script>const APP_VERSION='2026-12-22.0500';</script>
+<script src="js/grundlagen.js?v=2026-12-22.0500"></script>
+<script src="js/stimmgeraet.js?v=2026-12-22.0500"></script>
+<script src="js/uhr.js?v=2026-12-22.0500"></script>
+<script src="js/erkennung.js?v=2026-12-22.0500"></script>
+<script src="js/sicherung.js?v=2026-12-22.0500"></script>
+<script src="js/mitschnitt.js?v=2026-12-22.0500"></script>
+<script src="js/basic-pitch.js?v=2026-12-22.0500"></script>
+<script src="js/blatt.js?v=2026-12-22.0500"></script>
+<script src="js/abspielen.js?v=2026-12-22.0500"></script>
+<script src="js/speichern.js?v=2026-12-22.0500"></script>
+<script src="js/sprache.js?v=2026-12-22.0500"></script>
+<script src="js/aehnliche.js?v=2026-12-22.0500"></script>
+<script src="js/band-block.js?v=2026-12-22.0500"></script>
+<script src="js/band.js?v=2026-12-22.0500"></script>
+<script src="js/band-spuren.js?v=2026-12-22.0500"></script>
+<script src="js/hilfe.js?v=2026-12-22.0500"></script>
+<script src="js/start.js?v=2026-12-22.0500"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ async function bdSichern(){ const s=BD.st; if(!s) return; s.rev=(s.rev||0)+1; s.
 
 // ---- Fenster von unten (auch Rückfragen; kein confirm, damit es überall gleich aussieht) ----
 let bdFenZu=null;
-function bdFenster(titel,bau){ bdFensterZu(); const f=$('#bFen'), k=f.firstElementChild; k.textContent=''; k.append(bdEl('h2','',titel)); bau(k); f.classList.add('on'); }
+function bdFenster(titel,bau){ bdFensterZu(); const f=$('#bFen'), k=f.firstElementChild; k.textContent=''; const hk=HF.d&&HF.d.karten.find(c=>(c.fenster||[]).some(x=>t(x)===titel)); if(hk){ const h=bdEl('button','bfh','?'); h.setAttribute('aria-label',t('hilfe.sogehts')); h.onclick=()=>hfKarte(hk.id); k.append(h); } k.append(bdEl('h2','',titel)); bau(k); f.classList.add('on'); }
 function bdFensterZu(){ const f=$('#bFen'); if(!f.classList.contains('on')) return false; f.classList.remove('on'); const z=bdFenZu; bdFenZu=null; if(z) z(); return true; }
 function bdFrage(text,ja,gefahr){ return new Promise(ok=>{ let a=false; bdFenster(text,k=>{ const r=bdEl('div','breihe'), n=bdEl('button','',t('band.abbrechen')), j=bdEl('button',gefahr?'gefahr':'haupt',ja); n.onclick=bdFensterZu; j.onclick=()=>{ a=true; bdFensterZu(); }; r.append(n,j); k.append(r); }); bdFenZu=()=>ok(a); }); }
 function bdWahl(text,L){ return new Promise(ok=>{ let a=null; bdFenster(text,k=>L.forEach(([key,v,cls])=>{ const b=bdEl('button','bzeile '+(cls||''),t(key)); b.onclick=()=>{ a=v; bdFensterZu(); }; k.append(b); })); bdFenZu=()=>ok(a); }); }
@@ -25,7 +25,7 @@ function bdMeld(text,knopf,fn){ const m=$('#bMeld'); clearTimeout(bdMeld.t); m.t
 
 // ---- Ansichten ----
 function bdZeige(v){ BD.v=v; $('#band').dataset.v=v; }
-function bandAuf(){ if(PL.on) plStop(); if(typeof CH!=='undefined'&&CH.mic) chordMicOff(); $('#band').classList.add('on'); bdListe(); }
+function bandAuf(){ hfLade().catch(()=>{}); if(PL.on) plStop(); if(typeof CH!=='undefined'&&CH.mic) chordMicOff(); $('#band').classList.add('on'); bdListe(); }
 function bandZu(){ bdStopp(); BD.buf=null; BD.st=null; $('#band').classList.remove('on'); }
 // Zurück-Taste: nur die oberste Ebene schließen
 function bandZurueck(){ if(!$('#band').classList.contains('on')) return false; if(BD.auf){ bsAufStopp(true); return true; } if(bdFensterZu()) return true; if(BV.an){ bdHoerAus(); return true; } if(bdWahlAus()) return true; if(BD.buehne&&!BD.an){ bdBuehne(false); return true; } if(BD.tipp){ bdTippEnde(false); return true; }
@@ -185,7 +185,7 @@ async function bdVollbild(){ const d=document, el=d.documentElement; try{ if(bdV
 function bdMenue(){ bdFenster(BD.st.titel,k=>{ const m=(key,fn,cls)=>{ const b=bdEl('button',cls||'',t(key)); b.style.cssText='display:block;width:100%;text-align:left;margin-bottom:8px'; b.onclick=()=>{ bdFensterZu(); fn(); }; k.append(b); };
   const e=bdE(), v=bdEl('button','',t('band.vorKnopf')); v.style.cssText='display:block;width:100%;text-align:left;margin-bottom:8px'; v.setAttribute('aria-pressed',e.vor); v.onclick=()=>{ bdSetze({vor:!bdE().vor}); v.setAttribute('aria-pressed',bdE().vor); }; k.append(v); const gl=bdEl('button'); gl.className='bzeile'; const gt=()=>gl.textContent=t(bdE().gleiten?'band.rollGleiten':'band.rollStufen'); gt(); gl.onclick=()=>{ bdSetze({gleiten:!bdE().gleiten}); BD.ziel=null; gt(); }; k.append(gl);
   if(bdNotizen().length){ const q=bdEl('button','bzeile',t('band.notizZeigen')); q.setAttribute('aria-pressed',!!bdE().notizen); q.onclick=()=>{ bdSetze({notizen:!bdE().notizen}); q.setAttribute('aria-pressed',!!bdE().notizen); bdNotizBild(); }; k.append(q); }
-  m('band.buehneKnopf',()=>bdBuehne(true)); m('band.zeitenKnopf',bdZeitFenster); m('band.blockAendern',()=>{ bdStopp(); bdBlockAuf(BD.st); }); m('band.exportKnopf',()=>{ bdStopp(); bsExport(); }); m('band.teilen',bdTeilen); m('band.befehle',()=>bdFenster(t('band.befehle'),q=>{ const u=bdEl('ul'); u.style.cssText='padding-left:20px;line-height:1.7'; tList('band.sprachliste').forEach(x=>u.append(bdEl('li','',x))); q.append(u); }));
+  m('hilfe.sogehts',()=>hfAuf()); m('band.buehneKnopf',()=>bdBuehne(true)); m('band.zeitenKnopf',bdZeitFenster); m('band.blockAendern',()=>{ bdStopp(); bdBlockAuf(BD.st); }); m('band.exportKnopf',()=>{ bdStopp(); bsExport(); }); m('band.teilen',bdTeilen); m('band.befehle',()=>bdFenster(t('band.befehle'),q=>{ const u=bdEl('ul'); u.style.cssText='padding-left:20px;line-height:1.7'; tList('band.sprachliste').forEach(x=>u.append(bdEl('li','',x))); q.append(u); }));
   m('band.loeschen',async()=>{ if(!await bdFrage(t('band.loeschenFrage',{n:BD.st.titel}),t('band.loeschen'),true)) return; bdStopp(); BD.st.weg=new Date().toISOString(); await bdSichern(); bdListe(); },'gefahr'); }); }
 
 // ---- Zeiten: anlegen durch Antippen der Einsen, Versatz, einzelnen Takt rücken ----
@@ -240,7 +240,7 @@ function bdBefehl(txt){ const x=voxNorm(txt), r=txt.toLowerCase(), aus=/(^|\s)(a
   if(P){ bdTakt(bdTeilTakte(P)[0]); BV.weiter=true; return P.name; } if(tk){ if(tk>BD.T.length) return null; bdTakt(tk-1); BV.weiter=true; return t('band.taktN',{n:tk}); }
   if(/STOPP/.test(x)){ BV.weiter=false; return t('band.pauseKnopf'); } if(/PLAYSTART/.test(x)){ bdSprung(0); BV.weiter=true; return t('band.vonVorn'); } if(/PLAY/.test(x)){ BV.weiter=true; return t('band.play'); } return null; }
 function bdHoer(){ if(BV.an) return bdHoerAus(); const SR=voxSR(); if(!SR) return bdMeld(t('band.keineSprache')); BV.weiter=BD.an; bdStopp(); const r=new SR(); r.lang=TX.lang; r.maxAlternatives=3; let fertig=false; BV.rec=r; BV.an=true; $('#bVox').setAttribute('aria-pressed','true'); bdMeld(t('band.hoere'),t('band.abbrechen'),bdHoerAus);
-  r.onresult=e=>{ if(!BV.an) return; fertig=true; const l=[...e.results[e.results.length-1]].map(a=>a.transcript); let a=null; for(const x of l){ a=bdBefehl(x); if(a) break; } bdHoerAus(); bdMeld(a||t('band.nichtVerstanden',{x:l[0]||''})); if(BV.weiter) bdSpiel(BD.pos,true); }; r.onerror=()=>{ if(!fertig&&BV.an){ bdHoerAus(); bdMeld(t('band.nichtsGehoert')); if(BV.weiter) bdSpiel(BD.pos,true); } }; r.onend=()=>{ if(!fertig&&BV.an) r.onerror(); }; try{ r.start(); }catch(e){ r.onerror(); } }
+  r.onresult=e=>{ if(!BV.an) return; fertig=true; const l=[...e.results[e.results.length-1]].map(a=>a.transcript); if(l.some(hfIstFrage)){ bdHoerAus(); hfFrage(l.find(hfIstFrage)); return; } let a=null; for(const x of l){ a=bdBefehl(x); if(a) break; } bdHoerAus(); bdMeld(a||t('band.nichtVerstanden',{x:l[0]||''})); if(BV.weiter) bdSpiel(BD.pos,true); }; r.onerror=()=>{ if(!fertig&&BV.an){ bdHoerAus(); bdMeld(t('band.nichtsGehoert')); if(BV.weiter) bdSpiel(BD.pos,true); } }; r.onend=()=>{ if(!fertig&&BV.an) r.onerror(); }; try{ r.start(); }catch(e){ r.onerror(); } }
 function bdHoerAus(){ BV.an=false; $('#bVox').setAttribute('aria-pressed','false'); bdMeld(''); try{ BV.rec&&BV.rec.abort(); }catch(e){} }
 
 // ---- Verdrahten ----
