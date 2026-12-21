@@ -98,3 +98,52 @@ Takt 1 bis 2 kopieren nach Takt 9
 ## Noch nicht in v1 (geplant)
 - **Punch-in:** `ab Takt 12 neu` · `ab Takt 12 neu aufnehmen` (Einzähler mit Klicks direkt vor der Stelle, ab dort ersetzen; kommt mit Version 2).
 - Bestimmter Griff (`Griff x57765`), mehrere Töne gleichzeitig (`zusammen`), Griff halten und einzelne Saiten anschlagen.
+
+# Version 2 – Entwurf (21.12.2026, die App kann das noch nicht)
+
+Für Band-Stücke: Der Block kommt aus einem Chat (Akkorde, Ablauf und Text stehen fest), die Aufnahme liefert die Zeiten. Alles aus v1 gilt weiter, soweit hier nichts anderes steht. Erste Zeile: `befehle v2`.
+
+```
+befehle v2
+Titel: Beispielsong
+Tempo: 66
+Taktart: 4/4
+Kapo: 2
+Akkorde: Griff
+Intro: G 2, Em/A 2, Cadd9 2, G 1, D 1, mal 2
+Strophe: Em9 4, C2 4, mal 3, Em9 4, C2 2
+Refrain: C2 2, G 4, D 2 Takte
+Outro: G 4, Pause 4
+Ablauf: Intro, Strophe, Refrain, Strophe, Refrain, Outro
+Text Strophe 1: [Em9]Erste Zeile vom [C2]Lied / [Em9]zweite Zeile vom [C2]Lied
+Griff C2: 870080
+Griff Em/A: x02033
+```
+
+## Kopf
+- `Titel:` · `Tempo:` (Schläge pro Minute) · `Taktart:` · `Kapo:` (0 = ohne).
+- `Akkorde: klingend` oder `Akkorde: Griff` (Griffe mit Kapo; klingend = Griff + Kapo).
+- `?` statt einer Zahl = offen (`Tempo: ?`, `G ?`, `G 4?`). Offene Werte kommen aus der Aufnahme oder werden bernstein markiert.
+
+## Teile
+- Die Zahl zählt Schläge. **Zwischen Akkord und Zahl steht immer ein Leerzeichen** (`C2 4`). Die Kurzform `Em2` aus v1 gilt in v2 nicht, sonst wäre `C2` zweideutig.
+- `mal 3` wiederholt alles davor seit dem letzten `mal`; danach dürfen weitere Akkorde folgen (`Em9 4, C2 4, mal 3, Em9 4, C2 2`).
+- `Pause 4` = Schläge ohne Akkord.
+- Ein Teil darf mitten im Takt beginnen (Auftakt); Taktstriche zählen durch das ganze Stück.
+- Auch eigene Akkordnamen sind erlaubt (`C2`, `A9sus`, `D11/A`, `Em/A`), wenn es eine `Griff`-Zeile dazu gibt.
+
+## Text
+- `Text Strophe 2: [Em9]… [C2]… / …` gehört zum zweiten Durchgang von „Strophe“ im Ablauf. `[Akkord]` steht vor der Silbe, auf der gewechselt wird, in derselben Reihenfolge wie im Teil (Wiederholungen mitgezählt). `/` trennt Zeilen.
+- Passen Anzahl oder Namen nicht zum Teil: ✗ mit Grund.
+
+## Griff
+- `Griff <Akkordname>: <6 Zeichen>`, eine Zeile pro Akkord, am Ende des Blocks. Reihenfolge Saite 6 (tief) bis Saite 1 (hoch): `x` = gedämpft, `0` = leer, Ziffer = Bund, ab 10 in Klammern (`(10)`).
+- Bünde zählen ab Kapo. Der Akkordname ist der Schlüssel, die Schreibweise muss genau stimmen. Verschiedene Griffe haben verschiedene Namen (`C2` 870080, `Cadd9` x32033).
+- Griffbild: Passt der Griff in die Bünde 1–4, beginnt es am Sattel. Sonst beginnt es beim tiefsten gegriffenen Bund **und zeigt immer die Bundnummer** (z. B. 554030 → „3fr“). `o` und `x` stehen über dem Gitter.
+- Fehlt die Zeile oder steht dort `?`: eigenes Griffbild der App. Zeile ohne verwendeten Akkord: ignorieren.
+- Nach Transponieren oder Kapo-Wechsel gelten die Zeilen nicht mehr, die App nimmt eigene Griffe.
+- Zählt nicht bei Schlägen, Text oder Ablauf mit.
+
+## Anlegen an die Aufnahme
+- Jeder Schlag bekommt eine eigene Zeit (Tempo darf schwanken), `Tempo:` ist nur der Startwert.
+- Weicht die Aufnahme vom Ablauf ab (eine Zeile mehr im Solo, längeres Outro), **zeigt das Blatt, was gespielt wurde**, und markiert die Stelle bernstein. Bei eigenen Aufnahmen in der App bleibt der Ablauf verbindlich wie in v1.

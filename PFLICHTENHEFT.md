@@ -331,7 +331,17 @@ Oben 15 breite Balken (große Fläche), darunter groß der Ton, darunter Saite u
 
 ## 8. Roadmap
 
-Stand: 15.11.2026 (Aufnahme-Erkennung hat Priorität, siehe A; davor 14.11. abends: Beat-Modul E, externes Mikro B6), abgestimmt im Roadmap-Chat. Dieser Abschnitt ist die eine Quelle für die Reihenfolge; Details zu laufenden Arbeiten stehen in Abschnitt 7.
+Stand: 21.12.2026 (**neue Reihenfolge: Band-Player zuerst, siehe 0**; davor 15.11. Aufnahme-Erkennung als Priorität, siehe A; 14.11. abends: Beat-Modul E, externes Mikro B6), abgestimmt im Roadmap-Chat. Dieser Abschnitt ist die eine Quelle für die Reihenfolge; Details zu laufenden Arbeiten stehen in Abschnitt 7.
+
+### 0 · PRIORITÄT: Band-Stücke (Manu 21.12.)
+Ziel: Band-Aufnahme und Blatt (Akkorde, Griffe, Text) laufen in der App zusammen, Manu übt und nimmt seine Leadgitarre dazu auf. **Geht allen anderen Punkten vor**, auch „Aufnahme-Erkennung verbessern“ (A); die wird erst für das Nachtragen der Lead-Tabs wieder wichtig.
+1. **Band-Player:** Audiodatei laden (WAV/MP3/M4A) · Block `befehle v2` einlesen (Entwurf in `BEFEHLE.md`, Knopf „abc“ aus A5) · Akkorde, Griffbilder und Text laufen mit · Ansichten Text an/aus, nur Akkorde (B3a) · Griff ↔ klingend (B3) · Taktstriche und Akkorde von Hand verschieben. Abspielen, Loop und Tempo gibt es schon (Abschnitt 7).
+   - **Anlegen zuerst im Chat:** Block + Aufnahme hochladen, der Chat bestimmt Schläge, Takte und Akkordwechsel und gibt eine fertige Stück-Datei aus. Später evtl. in der App.
+   - **Versuch 21.12. mit zwei Band-Aufnahmen (Vorschau-Player, Test-Browser; nach Gehör noch nicht geprüft):** Stück 1 konstant 64 BPM, Ablauf bestätigt. Stück 2 schwankt etwa zwischen 62 und 70 BPM, Kapo 2 passt am besten; Solo eine Zeile, Outro zwei Zeilen länger als im Blatt. Spielt der Bass zum Akkord einen anderen Ton, ist die Erkennung unsicher, die Folge aus dem Block hilft.
+   - **Datenformat gleich richtig:** eigene Zeit je Schlag statt fester BPM-Zahl; Spurliste mit Spurtyp „Band-Aufnahme“; Text als eigene Ebene.
+2. **Leadgitarre einspielen:** mit Kopfhörern (Kabel/USB-C besser als Bluetooth), Verzögerung einmal messen (D „Spuren“), eigene Spur; Tab nachträglich aus der Lead-Spur. Plan B: Laptop spielt in die Kopfhörer, Handy nimmt auf, Startversatz einmal schieben.
+3. **An die Band schicken:** zuerst das ganze Stück als Datei, danach Spur-Updates („Geteiltes Projekt“, D). Vorher klären, wer ein iPhone hat (Safari-Test).
+- **Datenschutz:** Band-Aufnahmen, Texte und Stück-Dateien nie in dieses öffentliche Repo.
 
 ### A · Läuft gerade (Akkord-Chat, Plan „Ordnung“)
 1. ✅ Takterkennung nach dem Stoppen, Blatt-Ansicht, erster Akkord auf der Eins, Verschieben im Blatt, Spielweise in drei Stufen.
