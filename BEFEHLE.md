@@ -99,7 +99,9 @@ Takt 1 bis 2 kopieren nach Takt 9
 - **Punch-in:** `ab Takt 12 neu` · `ab Takt 12 neu aufnehmen` (Einzähler mit Klicks direkt vor der Stelle, ab dort ersetzen; kommt mit Version 2).
 - Bestimmter Griff (`Griff x57765`), mehrere Töne gleichzeitig (`zusammen`), Griff halten und einzelne Saiten anschlagen.
 
-# Version 2 – Entwurf (21.12.2026, die App kann das noch nicht)
+# Version 2 – für Band-Stücke (21.12.2026)
+
+Gilt im Bereich **Band** (`js/band-block.js`). Der „abc“-Knopf der Akkord-Ansicht ist noch nicht gebaut.
 
 Für Band-Stücke: Der Block kommt aus einem Chat (Akkorde, Ablauf und Text stehen fest), die Aufnahme liefert die Zeiten. Alles aus v1 gilt weiter, soweit hier nichts anderes steht. Erste Zeile: `befehle v2`.
 
@@ -123,7 +125,7 @@ Griff Em/A: x02033
 ## Kopf
 - `Titel:` · `Tempo:` (Schläge pro Minute) · `Taktart:` · `Kapo:` (0 = ohne).
 - `Akkorde: klingend` oder `Akkorde: Griff` (Griffe mit Kapo; klingend = Griff + Kapo).
-- `?` statt einer Zahl = offen (`Tempo: ?`, `G ?`, `G 4?`). Offene Werte kommen aus der Aufnahme oder werden bernstein markiert.
+- `?` statt einer Zahl = offen (`Tempo: ?`, `G ?`, `G 4?`). `G ?` zählt als ein Takt. Alles mit `?` ist im Blatt bernstein.
 
 ## Teile
 - Die Zahl zählt Schläge. **Zwischen Akkord und Zahl steht immer ein Leerzeichen** (`C2 4`). Die Kurzform `Em2` aus v1 gilt in v2 nicht, sonst wäre `C2` zweideutig.
@@ -146,4 +148,12 @@ Griff Em/A: x02033
 
 ## Anlegen an die Aufnahme
 - Jeder Schlag bekommt eine eigene Zeit (Tempo darf schwanken), `Tempo:` ist nur der Startwert.
-- Weicht die Aufnahme vom Ablauf ab (eine Zeile mehr im Solo, längeres Outro), **zeigt das Blatt, was gespielt wurde**, und markiert die Stelle bernstein. Bei eigenen Aufnahmen in der App bleibt der Ablauf verbindlich wie in v1.
+- Weicht die Aufnahme vom Ablauf ab (eine Zeile mehr im Solo, längeres Outro), **beschreibt der Block, was gespielt wurde** (der Chat passt ihn beim Anlegen an). `?` hinter der Zahl (`G 2?`) markiert die Stelle bernstein. Bei eigenen Aufnahmen in der App bleibt der Ablauf verbindlich wie in v1.
+
+## Sprachbefehle im Band-Player
+- `Play` · `Pause` · `von vorne` · `ab Takt 12` · `Refrain 2` · `Bridge` (springt und spielt)
+- `Refrain 1 loopen` · `Takt 5 bis 8 loopen` · `Loop aus` · `75 Prozent` · `langsamer` · `schneller` · `normales Tempo`
+- `Lead aufnehmen` · `Leadgitarre stumm` · `Band laut` · `Spuren`
+- `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`
+- Fragen gehen an die Hilfe: `Wie kann ich langsamer üben?` · `Was ist Capo?` · `Hilfe`
+- `Karaoke an/aus` · `Text an/aus` · `nur Akkorde` · `Klick an/aus` · `Vorzähler an/aus` · `Capo` · `No Capo`

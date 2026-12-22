@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06080b">
+<title>Gitarre 2</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=2026-12-22.0500">
+<link rel="stylesheet" href="css/band.css?v=2026-12-22.0500">
+<link rel="stylesheet" href="css/hilfe.css?v=2026-12-22.0500">
+</head>
+<body>
+
+<main id="home" class="screen drei">
+  <div class="top">
+    <div class="brand">Gitarre<small>Version 2</small></div>
+    <button class="iconbtn" id="homeHf" data-ta="hilfe.sogehts" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button>
+    <button class="iconbtn" id="homeSet" aria-label="Einstellungen öffnen">
+      <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
+    </button>
+  </div>
+  <div class="launch">
+    <button class="launchbtn" id="launch">
+      <svg viewBox="0 0 64 26"><path d="M2 13 C9 1,14 1,20 13 S31 25,38 13 S50 1,62 13"/></svg>
+      <span class="big">Stimmgerät</span>
+      <span class="sub">Tippen zum Starten</span>
+    </button>
+    <button class="launchbtn" id="launchChords">
+      <svg viewBox="0 0 64 26"><path d="M14 3v20M26 3v20M38 3v20M50 3v20M8 9h48M8 16h48"/><circle cx="26" cy="12.5" r="2.6" fill="currentColor"/><circle cx="38" cy="5.5" r="2.6" fill="currentColor"/></svg>
+      <span class="big">Akkorde</span>
+      <span class="sub">Live erkennen</span>
+    </button>
+    <button class="launchbtn" id="launchBand">
+      <svg viewBox="0 0 64 26"><path d="M8 13h0M16 8v10M24 3v20M32 9v8M40 5v16M48 10v6M56 13h0"/></svg>
+      <span class="big">Band</span>
+      <span class="sub" data-t="band.start"></span>
+    </button>
+    <div class="summary" id="summary"></div>
+  </div>
+</main>
+
+<section id="chords" class="screen" aria-label="Akkorderkennung">
+  <div class="tbar ctbar">
+    <button class="iconbtn flat" id="cclose" aria-label="Akkorderkennung schließen">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="tspace"></span>
+    <button class="iconbtn flat" id="ccap" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></button>
+    <button class="iconbtn flat" id="cmet" aria-pressed="false" aria-label="Metronom einstellen">
+      <svg viewBox="0 0 24 24"><path d="M9.2 3.5h5.6L18.5 20.5h-13z M12 16l5-9.5 M8 16.5h8"/></svg>
+    </button>
+    <button class="iconbtn flat big" id="cundo" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 0 1 0 10H12"/></svg></button>
+    <button class="iconbtn flat" id="credo" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="M15 7l4.5 4.5L15 16M19 11.5H9.5a5 5 0 0 0 0 10H12"/></svg></button>
+    <button class="iconbtn flat" id="cfull" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button class="iconbtn flat" id="cmenuB" aria-label="Menü" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
+  </div>
+  <div class="cmenu" id="cmenu" role="menu">
+    <button role="menuitem" id="cmSet">Einstellungen</button>
+    <button role="menuitem" id="cmSo" data-t="hilfe.sogehts"></button>
+    <button role="menuitem" id="cmHelp">Bedienhilfe</button>
+    <button role="menuitem" id="cmVoice">Sprachbefehle ansehen</button>
+    <button role="menuitem" id="cmTest">Test-Mitschnitt<span id="cmTestV"></span></button>
+    <button role="menuitem" id="cmChk">Markierungen weg<span id="cmChkN"></span></button>
+    <button role="menuitem" id="cmStuecke" data-t="stuecke.menue">Stücke …</button>
+    <button role="menuitem" id="cmSLoad">Session laden</button><input type="file" id="sFile" accept=".json,application/json" hidden>
+    <button role="menuitem" id="cmStaende">Frühere Stände<span id="cmStaendeN"></span></button>
+    <button role="menuitem" id="cmCapSave">Test-Mitschnitt speichern</button>
+    <button role="menuitem" id="cmLoad">Mitschnitt laden</button><button role="menuitem" id="cmRestore">Letzte Sitzung wiederherstellen</button><input type="file" id="capFile" accept=".wav,audio/wav,audio/x-wav,audio/*" hidden>
+    <button role="menuitem" id="cmVer">Neue Version laden</button>
+    <button role="menuitem" id="creset" class="dng">Zurücksetzen</button>
+  </div>
+  <div class="cbody" id="cbody">
+    <div class="cstat"><span class="banner" id="cbanner"></span><span id="cstat"></span><button class="csong none" id="csong" data-ta="stuecke.titel" aria-label="Stücke"><span></span></button></div>
+    <div class="clist" id="clist"><div class="cchips" id="cchips"></div><div class="cbig" id="cbig"></div></div>
+    <div class="cfields" id="cfields">
+      <button class="fld" id="ckapo">Kapo –</button>
+      <button class="fld" id="ctempo">– BPM</button>
+      <button class="fld" id="cedit" aria-pressed="false">Edit</button>
+    </div>
+    <div class="cpop" id="ctempoPop">
+      <p class="cpinfo" id="ctempoInfo"></p>
+      <div class="cpg2"><button id="chalf">Tempo ÷2</button><button id="cdouble">Tempo ×2</button></div>
+      <div class="cpg2"><button class="soon" data-soon="Taktart ändern">Taktart</button><button class="soon" data-soon="Takt beginnt hier">Takt beginnt hier</button></div>
+      <div class="cpsep"></div>
+      <div class="cpmet"><span class="cplab">Metronom · nächste Aufnahme</span><button id="cmOn" class="cpsw" aria-pressed="false">aus</button></div>
+      <div class="cpmet"><button id="cmMinus" class="cpst" aria-label="1 BPM langsamer">−</button><div class="cpbpm"><b id="cmBpm">80</b> BPM</div><button id="cmPlus" class="cpst" aria-label="1 BPM schneller">+</button></div>
+    </div>
+    <div class="cstrip" id="cstrip" aria-label="Tablatur"></div>
+    <div class="cstripnote" id="cstripnote"></div>
+    <div class="cdisplay" hidden>
+      <div class="cname idle" id="cname"><span>–</span></div><div class="cdiag idle" id="cdiag"></div>
+      <div class="chint" id="chint"></div><div class="cvoi idle" id="cvoi"></div>
+      <button id="cview"></button><span id="chelp"></span>
+    </div>
+  </div>
+  <div id="cpDim"></div>
+  <div class="cpop cplayPop" id="cplayPop">
+    <button class="opt" data-v="strum">Strummen<small>nur Akkorde</small></button>
+    <button class="opt" data-v="melody">Strummen + Melodie<small>Akkorde und Melodietöne</small></button>
+    <button class="opt" data-v="pick">Zupfen<small>alle Töne, keine Akkorde pro Schlag</small></button>
+  </div>
+  <div class="cpop cplPop" id="cplPop" role="dialog" data-ta="tempo.titel">
+    <div class="cplHead" data-t="tempo.titel"></div>
+    <div class="cplRow"><button class="cpst" id="cplMinus" data-ta="tempo.minus">−5</button><div class="cpbpm"><b id="cplPct"></b></div><button class="cpst" id="cplPlus" data-ta="tempo.plus">+5</button></div>
+    <div class="cplRow"><button class="cpsw" data-r="50"></button><button class="cpsw" data-r="75"></button><button class="cpsw" data-r="100"></button></div>
+    <button class="cpsw cplLoop" id="cplLoop" aria-pressed="false"></button>
+    <div class="cplHint" id="cplHint"></div>
+  </div>
+  <div class="cbot" id="cbot">
+    <button class="rb lg say soon" id="csay" data-soon="Sprechen" aria-label="Sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button>
+    <span class="rb sm" style="visibility:hidden" aria-hidden="true"></span>
+    <button class="rb sm soon" id="cplayb" data-soon="Abspielen" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+    <button class="rb sm txt" id="cplay" aria-label="Spielweise"></button>
+    <span class="ctime" id="ctime"></span>
+    <button class="rb lg rec" id="cmic" aria-pressed="false" aria-label="Aufnahme starten"><span class="dot"></span></button>
+  </div>
+  <div class="cedbar" id="cedbar">
+    <div class="cedtop"><span class="clab" id="cedInfo">Edit an · antippen zum Auswählen</span><button class="cedar cedall" id="cedAll" aria-label="Alles auswählen">Alle</button><button class="cedar" id="cedPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+      <button class="cedar" id="cedL" aria-label="Auswahl einen Rasterschritt früher">↤</button><button class="cedar" id="cedR" aria-label="Auswahl einen Rasterschritt später">↦</button></div>
+    <div class="cedrow"><button class="rb lg say soon" id="csay2" data-soon="Sprechen" aria-label="Sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button>
+    <div class="cedg" id="cedMain"><button id="cedCopy">Kopieren</button><button id="cedPaste">Einfügen</button><button id="cedMove">Verschieben</button>
+      <button id="calign">Ausrichten</button><button id="cedDel" class="dng">Löschen</button><button id="cedDone" class="fin1">Fertig</button></div></div>
+    <div class="cedtgt" id="cedTgt"><span class="clab" id="cedTgtTxt">Ziel im Blatt antippen</span><button id="cedSim">Auf alle ähnlichen</button><button id="cedCancel">Abbrechen</button></div>
+    <div class="cedprop" id="cedProp"><span class="clab" id="cedPropTxt"></span><div class="cpg2"><button id="cedPropOk">Übernehmen</button><button id="cedPropX">Abbrechen</button></div></div>
+  </div>
+</section>
+
+<section id="band" class="screen" data-v="liste" data-ta="band.titel">
+  <div class="bv bvl"><div class="bkopf"><button class="still" id="bZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 data-t="band.titel"></h1><button class="still" id="bLHf" data-ta="hilfe.sogehts"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button></div>
+    <div class="binhalt"><div class="breihe" style="margin-bottom:16px"><button class="haupt" id="bNeu" data-t="band.neuKnopf"></button><button id="bLaden" data-t="band.laden"></button><input type="file" id="bLadeF" accept=".json,.txt,application/json,text/plain" hidden></div><div id="bListe"></div></div></div>
+  <div class="bv bve"><div class="bkopf"><button class="still" id="bEZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bBTitel"></h1></div>
+    <div class="binhalt"><div class="breihe"><button id="bEinf" data-t="band.einfuegen"></button></div><textarea id="bText" spellcheck="false" autocapitalize="off" data-ta="band.block"></textarea><div id="bPruef"></div>
+      <p class="bklang" id="bKlangN"></p><div class="breihe"><button id="bKlangK" data-t="band.klangWaehlen"></button><button class="haupt" id="bFertig" data-t="band.fertig"></button><input type="file" id="bKlangF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac" hidden></div></div></div>
+  <div class="bv bvp"><div class="bkopf"><button class="still" id="bPZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bTitel"></h1><button class="still" id="bVollB" data-ta="band.vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="still" id="bMenue" data-ta="band.menue"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button></div>
+    <div class="bjetzt"><div><div id="bWo"></div><div class="bakk"><span id="bAk"></span><span id="bNx"></span></div></div><svg id="bGr" viewBox="0 0 92 100" role="img" data-ta="band.griffbild"></svg></div><div class="bschl" id="bSchl"></div>
+    <div id="bKar"><div id="bKa"></div><div id="bKn"></div></div><div id="bMeld" role="status"></div><div id="bBlatt"></div>
+    <div class="bbu"><button id="bBuZu" data-t="band.buehneZu"></button><button id="bBuM" data-ta="tempo.minus">−</button><b id="bBuT"></b><button id="bBuP" data-ta="tempo.plus">+</button></div>
+    <div class="bfuss"><canvas id="bWelle" role="slider" tabindex="0" data-ta="band.stelle" aria-valuemin="0"></canvas><div class="breihe"><button id="bVox" aria-pressed="false" data-ta="band.sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button><button class="haupt" id="bPlay"></button><button id="bLoop" data-t="band.loop"></button><button id="bTempo"></button><button id="bSpurK"></button></div>
+      <div class="breihe"><button id="bTxt" data-t="band.text"></button><button id="bKarK" data-t="band.karaoke"></button><button id="bKlick" data-t="band.klick"></button><button id="bCapo"></button></div></div>
+    <div id="bTipp"><div id="bTippTxt"></div><button class="haupt" id="bEins">1</button><div class="breihe" style="margin-top:8px"><button id="bTippX" data-t="band.abbrechen"></button><button id="bTippOk" data-t="band.tippFertig"></button></div></div></div>
+  <div id="bAufL"><div class="breihe bstell"><span class="bpunkt"></span><b id="bAufZeit">0:00</b><span id="bAufN"></span><div class="bpeg"><i id="bPegel"></i></div><button id="bAufX" data-ta="band.verwerfen">✕</button><button class="haupt" id="bAufStopp" data-t="band.stopp"></button></div></div>
+  <input type="file" id="bSpurF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac" hidden><i id="bFarbe" hidden></i>
+  <div id="bFen" role="dialog"><div></div></div>
+</section>
+
+<section id="tuner" class="screen" aria-label="Stimmgerät">
+  <div class="tbar">
+    <button class="iconbtn" id="close" aria-label="Stimmgerät schließen">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <button class="chip" id="tchip" aria-label="Stimmung und Kammerton ändern"></button>
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="display">
+    <canvas id="meter" aria-hidden="true"></canvas>
+    <div class="notebox">
+      <div class="note idle" id="note" aria-live="polite"></div>
+      <div class="pos" id="pos"></div>
+    </div>
+  </div>
+</section>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
+  <div class="sheet">
+    <div class="sh-head">
+      <h2>Einstellungen</h2>
+      <button class="iconbtn" id="sclose" aria-label="Einstellungen schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="group">
+      <h3>Darstellung</h3>
+      <div class="seg wide" id="themeSeg"><button data-v="dark">Dunkel</button><button data-v="day">Hell</button></div>
+      <button class="row" id="waveT"><span>Wellenlinie in den Balken</span><span class="toggle" aria-hidden="true"></span></button>
+    </div>
+    <div class="group">
+      <h3>Notenbezeichnung</h3>
+      <div class="seg wide" id="notSeg"><button data-v="B">B · international</button><button data-v="H">H · deutsch</button></div>
+      <p>Gilt in der ganzen App, später auch für Tabs und Noten. Bei H heißt B♭ einfach B.</p>
+    </div>
+    <div class="group">
+      <h3>Feinstimmung</h3>
+      <div class="seg wide" id="sweetSeg"><button data-v="none">Mathematisch</button><button data-v="sweet">Menschlich</button><button data-v="buzz">Buzz Feiten</button></div>
+      <p id="sweetInfo"></p>
+      <button class="row" id="sweetForce"><span>Auch in offenen Stimmungen und DADGAD anwenden</span><span class="toggle" aria-hidden="true"></span></button>
+    </div>
+    <div class="group" id="gTuning">
+      <h3>Stimmung</h3>
+      <div class="tlist" id="tlist"></div>
+    </div>
+    <div class="group">
+      <h3>Kammerton A4</h3>
+      <div class="stepper">
+        <button class="sq" id="aMinus" aria-label="Kammerton 1 Hz tiefer">−</button>
+        <output id="aVal"></output>
+        <button class="sq" id="aPlus" aria-label="Kammerton 1 Hz höher">+</button>
+      </div>
+      <div class="presets" id="aPre"><button data-v="432">432</button><button data-v="440">440</button><button data-v="442">442</button><button data-v="443">443</button></div>
+    </div>
+    <div class="group">
+      <h3>Farben des Stimmgeräts</h3>
+      <div class="colors">
+        <canvas id="wheel" aria-label="Farbrad"></canvas>
+        <div class="swatches">
+          <button class="sw" data-t="acc"><i></i>Anzeige</button>
+          <button class="sw" data-t="tune"><i></i>Ton sitzt</button>
+          <button class="sw plain" id="cReset">Standardfarben</button>
+        </div>
+      </div>
+      <p>Feld wählen, dann im Rad tippen oder ziehen: Winkel = Farbton, Abstand zur Mitte = Sättigung.</p>
+    </div>
+    <div class="group">
+      <h3>Rückmeldung</h3>
+      <button class="row" id="hap"><span>Kurz vibrieren, wenn der Ton sitzt</span><span class="toggle" aria-hidden="true"></span></button>
+    </div>
+    <div class="group">
+      <h3>Test</h3>
+      <p>Den Test-Mitschnitt schaltest du in der Akkord-Ansicht im Menü ⋯ ein. Dann speichert der Speichern-Knopf Klang und erkannten Tab als WAV-Datei (bis 10 Minuten).</p>
+    </div>
+    <div class="group">
+      <h3>Akkorde · Anzeige</h3>
+      <button class="row" id="cfT"><span>Griffzahlen der Akkorde im Tab zeigen</span><span class="toggle" aria-hidden="true"></span></button>
+    </div>
+    <div class="group">
+      <h3>Akkorde · Gelerntes</h3>
+      <p id="lrnInfo"></p>
+      <button class="row" id="lrnClear"><span>Alle gelernten Korrekturen vergessen</span><span aria-hidden="true">↺</span></button>
+    </div>
+    <div class="group">
+      <h3>Datensicherung</h3>
+      <p id="bakInfo"></p>
+      <button class="row" id="bakSave"><span>Sicherung erstellen (Datei teilen oder speichern)</span><span aria-hidden="true">⇪</span></button>
+      <button class="row" id="bakLoad"><span>Sicherung laden (ersetzt die Daten auf diesem Gerät)</span><span aria-hidden="true">⇩</span></button>
+      <input type="file" id="bakFile" accept=".json,application/json" hidden>
+      <p>Gesichert werden Einstellungen, Griff-, Namens- und Saitenvorlieben und alle gelernten Korrekturen (Akkorde und Töne). Aufnahmen nicht.</p>
+    </div>
+    <div class="group">
+      <h3>Version</h3>
+      <p id="verInfo"></p>
+      <button class="row" id="verCheck"><span>Nach neuer Version suchen</span><span aria-hidden="true">↻</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="hsheet" role="dialog" aria-modal="true" aria-label="Bedienhilfe">
+  <div class="sheet">
+    <div class="sh-head"><h2 data-t="hilfe.titel">Bedienhilfe</h2><button class="iconbtn" id="hclose" aria-label="Bedienhilfe schließen" data-ta="hilfe.schliessen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ul class="hlist" data-tl="hilfe.liste"></ul>
+    <h3 style="margin-top:6px" data-t="hilfe.sprechen.titel"></h3>
+    <ul class="hlist" data-tl="sprache.akkorde.beispiele"></ul>
+  </div>
+</div>
+<div id="ssheet" role="dialog" aria-modal="true" aria-label="Frühere Stände">
+  <div class="sheet">
+    <div class="sh-head"><h2>Frühere Stände</h2><button class="iconbtn" id="ssClose" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ul class="hlist" id="slist" style="list-style:none;padding:0"></ul>
+  </div>
+</div>
+<div id="ksheet" role="dialog" aria-modal="true" data-ta="stuecke.titel" aria-label="Stücke">
+  <div class="sheet">
+    <div class="sh-head"><h2 data-t="stuecke.titel">Stücke</h2><button class="iconbtn" id="ksClose" data-ta="stuecke.schliessen" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="mini acc" id="kNeu" data-t="stuecke.neu">+ Neues Stück</button>
+    <ul id="klist"></ul>
+    <p class="kinfo" id="kinfo"></p>
+  </div>
+</div>
+<div id="nsheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h2 id="nTitle"></h2>
+    <input id="nIn" type="text" maxlength="60" autocomplete="off" enterkeyhint="done">
+    <p class="nerr" id="nErr" role="alert"></p>
+    <div class="nbtns"><button class="mini" id="nCancel" data-t="stuecke.abbrechen">Abbrechen</button><button class="mini acc" id="nOk"></button></div>
+  </div>
+</div>
+<div id="msheet" role="dialog" aria-modal="true" aria-label="Metronom">
+  <div class="sheet">
+    <div class="sh-head">
+      <h2>Metronom</h2>
+      <button class="iconbtn" id="mclose" aria-label="Metronom schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <button class="row" id="mOn"><span>Bei Aufnahme mitlaufen</span><span class="toggle" aria-hidden="true"></span></button>
+    <div class="group">
+      <div class="mbig">
+        <button class="sq" id="mMinus" aria-label="1 BPM langsamer">−</button>
+        <div><output id="mBpm">80</output><small>BPM</small></div>
+        <button class="sq" id="mPlus" aria-label="1 BPM schneller">+</button>
+      </div>
+      <input type="range" id="mRange" min="30" max="240" step="1" aria-label="Tempo">
+      <div class="mbtns"><button id="mTap">Tap-Tempo</button><button id="mPrev">Probehören</button></div>
+    </div>
+    <div class="group">
+      <h3>Taktart</h3>
+      <div class="seg wide" id="mSig"><button data-v="2">2/4</button><button data-v="3">3/4</button><button data-v="4">4/4</button><button data-v="6">6/8</button></div>
+      <button class="row" id="mUnd"><span>„Und“ leise mitspielen</span><span class="toggle" aria-hidden="true"></span></button>
+      <button class="row" id="mCnt"><span>Einzähler (1 Takt)</span><span class="toggle" aria-hidden="true"></span></button>
+    </div>
+    <div class="group">
+      <h3>Lautstärke</h3>
+      <input type="range" id="mVol" min="10" max="100" step="1" aria-label="Lautstärke">
+      <p>Die Klicks sind hoch und werden aus der Erkennung herausgefiltert. Kopfhörer sind nicht nötig. Tempo und Taktart gelten ab der nächsten Aufnahme. Bei 6/8 zählt jedes Achtel als Klick.</p>
+    </div>
+  </div>
+</div>
+<div id="newver" aria-live="polite"><button id="newverGo">Neue Version verfügbar · tippen zum Laden</button><button id="newverX" aria-label="Später">×</button></div>
+<div id="esheet" role="dialog" aria-modal="true" aria-label="Bearbeiten">
+  <div id="edArrow"></div>
+  <div class="sheet esh">
+    <div class="ehead">
+      <button class="echip" id="eChip" aria-label="Zwischen Ton und Akkord umschalten"><span id="eName">–</span></button>
+      <span class="ewhen" id="eWhen"></span>
+      <button class="etrash" id="eDel" aria-label="Entfernen"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 10.5v6.5M14 10.5v6.5"/></svg></button>
+      <button id="eclose" hidden aria-label="Bearbeiten schließen"></button>
+    </div>
+    <p class="elrn" id="eLrn"></p>
+    <div id="gNote" class="egrp">
+      <div class="erow"><button class="ef" id="eStrB" data-p="pStr"></button><button class="ef" id="eFretB" data-p="pFret"></button>
+        <div class="estep" id="eNoteStep"><button data-d="-1" aria-label="Halbton tiefer">−½</button><button data-d="1" aria-label="Halbton höher">+½</button></div></div>
+      <div class="erow"><button class="ef" id="eArtB" data-p="pArt"></button><button class="ef" id="eGridB" data-p="pGrid"></button></div>
+    </div>
+    <div id="gChord" class="egrp">
+      <div class="erow ech"><button class="ef" id="eRootB" data-p="pRoot"></button><button class="ef" id="eQualB" data-p="pQual"></button><button class="ef" id="eBassB" data-p="pBass"></button>
+        <button class="ef ediagb" id="eDiagB" data-p="pVois" aria-label="Griff wählen"></button></div>
+      <div class="esim"><span>Ähnlich klingend</span><div class="echips" id="eSim"></div></div>
+    </div>
+    <div id="epDim"></div>
+    <div class="epop" id="pStr"><div class="egrid g3" id="eStr"></div></div>
+    <div class="epop" id="pFret"><div class="egrid" id="eFret"></div></div>
+    <div class="epop" id="pArt"><div class="egrid g2" id="eArt"><button data-a="pick">• Anschlag</button><button data-a="slide">/ Slide</button><button data-a="h">h Hammer-on</button><button data-a="p">p Pull-off</button></div></div>
+    <div class="epop" id="pGrid"><div class="egrid g3" id="eGrid"><button data-v="8">1/8</button><button data-v="16">1/16</button><button data-v="12">Triole</button></div></div>
+    <div class="epop" id="pRoot"><div class="egrid" id="eRoot"></div></div>
+    <div class="epop" id="pQual"><div class="egrid q" id="eQual"></div></div>
+    <div class="epop" id="pBass"><div class="egrid" id="eBass"></div></div>
+    <div class="epop" id="pVois"><div class="evois" id="eVois"></div></div>
+    <div class="enav7">
+      <button id="eInsL" data-d="-1" aria-label="Ton davor einfügen">＋♪</button>
+      <button id="eLeft" aria-label="Einen Rasterschritt früher">↤</button>
+      <button id="ePrev" aria-label="Voriges Element">‹</button>
+      <button id="eMid" aria-label="Zum gewählten Element springen">♪</button>
+      <button id="eNext" aria-label="Nächstes Element">›</button>
+      <button id="eRight" aria-label="Einen Rasterschritt später">↦</button>
+      <button id="eInsR" data-d="1" aria-label="Ton danach einfügen">♪＋</button>
+    </div>
+  </div>
+</div>
+<script>const APP_VERSION='2026-12-22.0500';</script>
+<script src="js/grundlagen.js?v=2026-12-22.0500"></script>
+<script src="js/stimmgeraet.js?v=2026-12-22.0500"></script>
+<script src="js/uhr.js?v=2026-12-22.0500"></script>
+<script src="js/erkennung.js?v=2026-12-22.0500"></script>
+<script src="js/sicherung.js?v=2026-12-22.0500"></script>
+<script src="js/mitschnitt.js?v=2026-12-22.0500"></script>
+<script src="js/basic-pitch.js?v=2026-12-22.0500"></script>
+<script src="js/blatt.js?v=2026-12-22.0500"></script>
+<script src="js/abspielen.js?v=2026-12-22.0500"></script>
+<script src="js/speichern.js?v=2026-12-22.0500"></script>
+<script src="js/sprache.js?v=2026-12-22.0500"></script>
+<script src="js/aehnliche.js?v=2026-12-22.0500"></script>
+<script src="js/band-block.js?v=2026-12-22.0500"></script>
+<script src="js/band.js?v=2026-12-22.0500"></script>
+<script src="js/band-spuren.js?v=2026-12-22.0500"></script>
+<script src="js/hilfe.js?v=2026-12-22.0500"></script>
+<script src="js/start.js?v=2026-12-22.0500"></script>
+</body>
+</html>

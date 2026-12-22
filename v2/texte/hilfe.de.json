@@ -1,0 +1,1360 @@
+{
+ "_info": "Hilfe-Karten für Handbuch, Suche, Sprachfragen und „Zeig’s mir“. z = Knopf (Selektor, oder „#Fenster|Textschlüssel“). ort = wo die Karte gilt (spiel, liste, start, egal).",
+ "_sprache": "de-DE",
+ "kapitel": [
+  [
+   "start",
+   "Schnellstart",
+   "Alles, was du zum Mitspielen brauchst."
+  ],
+  [
+   "ueben",
+   "Üben und spielen",
+   "Klick, Stellen, Kommentare, Bühne."
+  ],
+  [
+   "spuren",
+   "Spuren",
+   "Aufnehmen, ausbessern, mischen."
+  ],
+  [
+   "teilen",
+   "Mit der Band teilen",
+   "Dateien, Samply, Beats."
+  ],
+  [
+   "anlegen",
+   "Stücke anlegen",
+   "Akkorde, Text und Takte einrichten."
+  ],
+  [
+   "hilfe",
+   "Sprache und Hilfe",
+   "Sprechen, fragen, installieren."
+  ],
+  [
+   "rest",
+   "Stimmgerät und Akkorde",
+   "Die anderen Bereiche der App."
+  ]
+ ],
+ "karten": [
+  {
+   "id": "oeffnen",
+   "kap": "start",
+   "titel": "Ein Stück öffnen",
+   "kurz": "Alle Stücke liegen im Bereich „Band“ auf deinem Handy.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Auf dem Startbildschirm „Band“ antippen."
+    },
+    {
+     "t": "Das Stück antippen. Die Aufnahme braucht einen Moment."
+    },
+    {
+     "t": "„Play“ antippen.",
+     "z": "#bPlay"
+    }
+   ],
+   "fragen": [
+    "wie öffne ich ein stück",
+    "wo sind meine lieder",
+    "song starten",
+    "stück auswählen",
+    "stück wechseln"
+   ],
+   "tipp": "Mit der Zurück-Taste kommst du jederzeit eine Ebene zurück.",
+   "schnell": true,
+   "bild": "liste"
+  },
+  {
+   "id": "laden",
+   "kap": "start",
+   "titel": "Ein Stück von der Band laden",
+   "kurz": "Du bekommst eine Datei, zum Beispiel aus eurem Samply-Ordner. Sie enthält Aufnahme, Akkorde, Text und alle Spuren.",
+   "ort": "liste",
+   "schritte": [
+    {
+     "t": "Datei auf dem Handy herunterladen."
+    },
+    {
+     "t": "„Datei laden“ antippen und die Datei auswählen.",
+     "z": "#bLaden"
+    },
+    {
+     "t": "Gibt es das Stück schon? Dann „Nur neue Spuren übernehmen“ wählen, deine eigenen Sachen bleiben."
+    }
+   ],
+   "fragen": [
+    "datei laden",
+    "stück importieren",
+    "spur vom bassisten laden",
+    "datei von der band öffnen",
+    "wie bekomme ich das stück aufs handy",
+    "importieren"
+   ],
+   "tipp": "Die Dateien enden auf .band.txt oder .spur.txt.",
+   "schnell": true
+  },
+  {
+   "id": "mitspielen",
+   "kap": "start",
+   "titel": "Mitspielen",
+   "kurz": "Oben siehst du groß den Akkord, der gerade dran ist, und in Blau den nächsten. Das Blatt läuft von selbst mit.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Play“ antippen.",
+     "z": "#bPlay"
+    },
+    {
+     "t": "Einen Takt antippen springt dorthin.",
+     "z": ".bt"
+    },
+    {
+     "t": "In der Wellenform kannst du an jede Stelle ziehen.",
+     "z": "#bWelle"
+    }
+   ],
+   "fragen": [
+    "wie spiele ich mit",
+    "abspielen",
+    "play",
+    "zu einer stelle springen",
+    "vorspulen",
+    "zurückspulen",
+    "wo bin ich im stück",
+    "waveform",
+    "wellenform"
+   ],
+   "tipp": "Der umrandete Takt kommt als Nächstes.",
+   "tun": "Play",
+   "schnell": true,
+   "bild": "clip-mitspielen"
+  },
+  {
+   "id": "karaoke",
+   "kap": "start",
+   "titel": "Karaoke zum Mitsingen",
+   "kurz": "Der Text steht groß über dem Blatt, der laufende Takt ist blau.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Karaoke“ antippen. Noch einmal antippen schaltet es aus.",
+     "z": "#bKarK"
+    }
+   ],
+   "fragen": [
+    "mitsingen",
+    "karaoke an",
+    "text groß",
+    "singen",
+    "gesang text anzeigen",
+    "liedtext größer"
+   ],
+   "tun": "Karaoke an",
+   "schnell": true,
+   "bild": "clip-karaoke"
+  },
+  {
+   "id": "capo",
+   "kap": "start",
+   "titel": "Capo und No Capo",
+   "kurz": "„Capo“ zeigt die Griffe, wie du sie mit Kapodaster greifst. „No Capo“ zeigt die echten Akkorde, zum Beispiel für den Bass.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Auf „Capo“ tippen, der Knopf wechselt zu „No Capo“ und zurück.",
+     "z": "#bCapo"
+    }
+   ],
+   "fragen": [
+    "kapo umschalten",
+    "echte akkorde",
+    "akkorde für den bass",
+    "ohne kapo",
+    "klingende akkorde",
+    "no capo"
+   ],
+   "tipp": "Den Knopf gibt es nur bei Stücken mit Kapodaster.",
+   "tun": "No Capo",
+   "schnell": true,
+   "bild": "capo"
+  },
+  {
+   "id": "loop",
+   "kap": "start",
+   "titel": "Eine Stelle im Kreis üben",
+   "kurz": "Der Loop wiederholt einen Teil, bis du ihn ausschaltest.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Loop“ antippen.",
+     "z": "#bLoop"
+    },
+    {
+     "t": "Einen Teil oder die Takte wählen, dann „Loop an“."
+    },
+    {
+     "t": "Ausschalten: wieder „Loop“, dann „Loop aus“."
+    }
+   ],
+   "fragen": [
+    "stelle wiederholen",
+    "schleife",
+    "loop einschalten",
+    "teil üben",
+    "refrain üben",
+    "im kreis spielen",
+    "loop ausschalten",
+    "immer wieder"
+   ],
+   "tipp": "Schneller geht es so: im Blatt lange auf den ersten Takt drücken, dann den letzten antippen.",
+   "tun": "loop",
+   "schnell": true,
+   "bild": "clip-loop",
+   "fenster": [
+    "band.loop"
+   ]
+  },
+  {
+   "id": "tempo",
+   "kap": "start",
+   "titel": "Langsamer üben",
+   "kurz": "Das Stück läuft langsamer, die Tonhöhe bleibt gleich.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Auf die Prozentzahl tippen.",
+     "z": "#bTempo"
+    },
+    {
+     "t": "75 % ist ein guter Anfang, dann Stück für Stück schneller."
+    }
+   ],
+   "fragen": [
+    "langsamer machen",
+    "tempo ändern",
+    "zu schnell",
+    "geschwindigkeit",
+    "schneller machen",
+    "halbes tempo",
+    "tempo runter"
+   ],
+   "tun": "75 Prozent",
+   "schnell": true,
+   "bild": "tempo",
+   "fenster": [
+    "band.tempo"
+   ]
+  },
+  {
+   "id": "aufnehmen",
+   "kap": "start",
+   "titel": "Deine Spur aufnehmen",
+   "kurz": "Du hörst die Band im Kopfhörer und spielst dazu. Die App nimmt nur dich auf.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Kopfhörer aufsetzen, sonst nimmt das Mikro die Band mit auf."
+    },
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "„Spur aufnehmen“ antippen.",
+     "z": "#bFen|band.spurNeu"
+    },
+    {
+     "t": "Instrument und Stelle wählen, dann „Aufnehmen“. Nach einem Takt Vorzähler geht es los."
+    },
+    {
+     "t": "Am Ende „Stopp“. Anhören, behalten oder noch mal."
+    }
+   ],
+   "fragen": [
+    "spur aufnehmen",
+    "spur einspielen",
+    "gitarre einspielen",
+    "lead aufnehmen",
+    "aufnahme starten",
+    "eigene spur",
+    "bass einspielen",
+    "gesang aufnehmen",
+    "keyboard aufnehmen",
+    "wie nehme ich auf"
+   ],
+   "tipp": "Beim ersten Mal lohnt es sich, die Kopfhörer einzumessen.",
+   "schnell": true,
+   "bild": "clip-aufnehmen",
+   "fenster": [
+    "band.spurNeu"
+   ]
+  },
+  {
+   "id": "schicken",
+   "kap": "start",
+   "titel": "Deine Spur an die Band schicken",
+   "kurz": "Die anderen bekommen nur deine Spur als kleine Datei. Ihr eigenes Stück bleibt, wie es ist.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Bei deiner Spur auf ⋯ tippen."
+    },
+    {
+     "t": "„Spur senden oder sichern“ wählen und die Datei verschicken oder in euren Ordner legen."
+    },
+    {
+     "t": "Die anderen laden sie mit „Datei laden“."
+    }
+   ],
+   "fragen": [
+    "spur schicken",
+    "spur teilen",
+    "spur an die band senden",
+    "datei verschicken",
+    "spur exportieren",
+    "meine aufnahme weitergeben"
+   ],
+   "schnell": true
+  },
+  {
+   "id": "klick",
+   "kap": "ueben",
+   "titel": "Klick und Vorzähler",
+   "kurz": "Der Klick schlägt auf jeden Schlag, die „1“ klingt höher.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Klick“ antippen.",
+     "z": "#bKlick"
+    },
+    {
+     "t": "Im Menü ⋯ kannst du den Vorzähler an- und ausschalten.",
+     "z": "#bMenue"
+    }
+   ],
+   "fragen": [
+    "metronom",
+    "klick einschalten",
+    "vorzähler",
+    "einzähler",
+    "einzählen",
+    "taktgeber"
+   ],
+   "tipp": "Der Klick folgt der Band, auch wenn das Tempo schwankt.",
+   "tun": "Klick an"
+  },
+  {
+   "id": "text",
+   "kap": "ueben",
+   "titel": "Nur Akkorde sehen",
+   "kurz": "Ohne Text passen mehr Takte auf den Bildschirm.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Text“ antippen blendet den Text im Blatt aus und wieder ein.",
+     "z": "#bTxt"
+    }
+   ],
+   "fragen": [
+    "text ausblenden",
+    "liedtext ausblenden",
+    "wie blende ich den text aus",
+    "nur akkorde",
+    "text aus",
+    "ohne text"
+   ],
+   "tun": "Text aus"
+  },
+  {
+   "id": "stelle",
+   "kap": "ueben",
+   "titel": "Takte auswählen",
+   "kurz": "So übst, kommentierst oder spielst du genau eine Stelle neu ein.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Im Blatt lange auf den ersten Takt drücken.",
+     "z": ".bt"
+    },
+    {
+     "t": "Den letzten Takt antippen."
+    },
+    {
+     "t": "Wählen, was damit passieren soll."
+    }
+   ],
+   "fragen": [
+    "takte markieren",
+    "bereich auswählen",
+    "von takt bis takt",
+    "stelle markieren",
+    "lange drücken"
+   ],
+   "tipp": "Nur ein Takt? Dann denselben Takt noch einmal antippen.",
+   "bild": "bereich"
+  },
+  {
+   "id": "kommentar",
+   "kap": "ueben",
+   "titel": "Kommentare an Takte schreiben",
+   "kurz": "Zum Beispiel „hier leiser“. Die Kommentare stecken in der Stück-Datei, die Band sieht sie also auch.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Lange auf einen Takt drücken, dann den letzten Takt antippen.",
+     "z": ".bt"
+    },
+    {
+     "t": "„Kommentar schreiben“ wählen, Text und Farbe aussuchen."
+    },
+    {
+     "t": "Zum Ändern den Kommentar antippen."
+    }
+   ],
+   "fragen": [
+    "notiz schreiben",
+    "kommentar hinzufügen",
+    "anmerkung",
+    "farbe",
+    "kommentare ausblenden"
+   ],
+   "tipp": "Jeder in der Band nimmt eine eigene Farbe.",
+   "bild": "kommentar"
+  },
+  {
+   "id": "buehne",
+   "kap": "ueben",
+   "titel": "Bühnenansicht",
+   "kurz": "Nur Akkorde und Text, sehr groß und ohne Ton. Das Blatt läuft im Tempo des Stücks mit.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Bühnenansicht“ wählen.",
+     "z": "#bFen|band.buehneKnopf"
+    },
+    {
+     "t": "Mit − und + passt du das Tempo an.",
+     "z": "#bBuP"
+    }
+   ],
+   "fragen": [
+    "bühne",
+    "groß anzeigen",
+    "live spielen",
+    "auftritt",
+    "große akkorde"
+   ],
+   "tipp": "Quer gehalten stehen zwei Takte nebeneinander.",
+   "tun": "Bühnenansicht",
+   "bild": "buehne"
+  },
+  {
+   "id": "scrollen",
+   "kap": "ueben",
+   "titel": "Wie das Blatt mitläuft",
+   "kurz": "Normal steht das Blatt still und rückt zeilenweise weiter. Du kannst es auch gleiten lassen.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "Auf „Scrollen“ tippen wechselt die Art."
+    }
+   ],
+   "fragen": [
+    "scrollen umstellen",
+    "blatt läuft nicht mit",
+    "gleitend",
+    "automatisch scrollen",
+    "springt"
+   ],
+   "tipp": "Scrollst du selbst, wartet das Blatt ein paar Sekunden und läuft dann weiter mit."
+  },
+  {
+   "id": "vollbild",
+   "kap": "ueben",
+   "titel": "Mehr Platz auf dem Bildschirm",
+   "kurz": "Im Vollbild verschwindet die Leiste vom Browser.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Auf das Vollbild-Zeichen oben rechts tippen.",
+     "z": "#bVollB"
+    }
+   ],
+   "fragen": [
+    "vollbild",
+    "fullscreen",
+    "bildschirm zu klein",
+    "adresszeile weg",
+    "größer"
+   ]
+  },
+  {
+   "id": "einmessen",
+   "kap": "spuren",
+   "titel": "Kopfhörer einmessen",
+   "kurz": "Funk-Kopfhörer spielen etwas verzögert. Die App misst das einmal und rückt deine Spuren danach automatisch zurecht.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "„Kopfhörer einmessen“ antippen.",
+     "z": "#bFen|band.messen"
+    },
+    {
+     "t": "Eine Hörmuschel direkt ans Mikrofon halten und die Klicks abspielen."
+    }
+   ],
+   "fragen": [
+    "bluetooth verzögerung",
+    "spur sitzt nicht",
+    "spur zu spät",
+    "latenz",
+    "kopfhörer einmessen",
+    "versatz",
+    "aufnahme verschoben"
+   ],
+   "tipp": "Für andere Kopfhörer bitte neu messen.",
+   "bild": "messen",
+   "fenster": [
+    "band.messen",
+    "band.gemessen",
+    "band.messFehler"
+   ]
+  },
+  {
+   "id": "neueinspielen",
+   "kap": "spuren",
+   "titel": "Eine Stelle neu einspielen",
+   "kurz": "Du ersetzt nur ein paar Takte in deiner Spur, der Rest bleibt.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Im Blatt lange auf den ersten Takt drücken, dann den letzten antippen."
+    },
+    {
+     "t": "„Aufnehmen oder neu einspielen“ wählen."
+    },
+    {
+     "t": "Bei „Wohin?“ deine Spur wählen, dann „Aufnehmen“."
+    },
+    {
+     "t": "Den besten Durchgang anhören und „Einsetzen“ antippen."
+    }
+   ],
+   "fragen": [
+    "stelle ersetzen",
+    "verspielt",
+    "fehler ausbessern",
+    "punch in",
+    "takte neu aufnehmen",
+    "in spur einsetzen",
+    "teil neu aufnehmen"
+   ],
+   "tipp": "Die alte Fassung liegt 30 Tage im Papierkorb und lässt sich vergleichen.",
+   "bild": "wahl"
+  },
+  {
+   "id": "durchgaenge",
+   "kap": "spuren",
+   "titel": "Mehrere Durchgänge aufnehmen",
+   "kurz": "Die Stelle läuft im Kreis, du spielst so oft du magst. Danach suchst du dir den besten Durchgang aus.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "„Spur aufnehmen“ antippen.",
+     "z": "#bFen|band.spurNeu"
+    },
+    {
+     "t": "„Von Takt bis Takt“ und „Mehrere Durchgänge“ wählen."
+    },
+    {
+     "t": "Spielen, bis du „Stopp“ tippst. Dann einen Durchgang nehmen."
+    }
+   ],
+   "fragen": [
+    "mehrere versuche",
+    "takes",
+    "durchgänge",
+    "besten aussuchen",
+    "mehrmals aufnehmen"
+   ],
+   "tipp": "Der Vorzähler kommt nur beim ersten Mal.",
+   "bild": "bereichauf"
+  },
+  {
+   "id": "mischpult",
+   "kap": "spuren",
+   "titel": "Lautstärke, Stumm und Solo",
+   "kurz": "Im Mischpult stellst du ein, was du hörst.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Regler für die Lautstärke, „Stumm“ schaltet eine Spur aus, „Solo“ spielt nur diese."
+    }
+   ],
+   "fragen": [
+    "spur stumm",
+    "lautstärke",
+    "leiser",
+    "lauter",
+    "solo",
+    "mischen",
+    "band leiser",
+    "spur ausschalten",
+    "mischpult"
+   ],
+   "tipp": "Haben alle ihre Spur aufgenommen, schaltet die Band-Aufnahme stumm. Dann hört ihr nur die Einzelspuren.",
+   "tun": "Spuren",
+   "bild": "mischpult",
+   "fenster": [
+    "band.spuren"
+   ]
+  },
+  {
+   "id": "umbenennen",
+   "kap": "spuren",
+   "titel": "Spuren umbenennen",
+   "kurz": "Jede Spur kann heißen, wie du willst, auch die Aufnahme der Band.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Bei der Spur auf ⋯ tippen und oben den Namen ändern."
+    }
+   ],
+   "fragen": [
+    "spur umbenennen",
+    "name ändern",
+    "spur benennen",
+    "titel der spur"
+   ]
+  },
+  {
+   "id": "verschieben",
+   "kap": "spuren",
+   "titel": "Eine Spur verschieben",
+   "kurz": "Sitzt eine Spur nicht genau, schiebst du sie in Tausendstel Sekunden.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Bei der Spur auf ⋯ tippen."
+    },
+    {
+     "t": "Minus macht sie früher, Plus später."
+    }
+   ],
+   "fragen": [
+    "spur verschieben",
+    "spur früher",
+    "spur später",
+    "timing korrigieren"
+   ],
+   "tipp": "Passiert das oft? Dann miss deine Kopfhörer neu ein."
+  },
+  {
+   "id": "datei-spur",
+   "kap": "spuren",
+   "titel": "Eine Audiodatei als Spur laden",
+   "kurz": "Zum Beispiel einen Beat oder eine WAV vom Bassisten.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "„Audiodatei als Spur“ antippen und die Datei wählen.",
+     "z": "#bFen|band.spurDatei"
+    }
+   ],
+   "fragen": [
+    "wav importieren",
+    "beat laden",
+    "audiodatei hinzufügen",
+    "mp3 als spur",
+    "drums laden",
+    "samply datei"
+   ],
+   "tipp": "WAV-Dateien aus dieser App sitzen sofort an der richtigen Stelle."
+  },
+  {
+   "id": "beat",
+   "kap": "spuren",
+   "titel": "Einen Beat an die Takte anpassen",
+   "kurz": "Ein Beat hat ein festes Tempo, eine Band schwankt. Die App dehnt den Beat so, dass jeder Schlag passt.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Den Beat als Audiodatei laden."
+    },
+    {
+     "t": "Unter „Spuren“ beim Beat auf ⋯ tippen und „An die Takte anpassen“ wählen."
+    },
+    {
+     "t": "Tempo prüfen, einstellen, welcher Schlag die „1“ ist, und anhören."
+    },
+    {
+     "t": "„Anpassen“ antippen."
+    }
+   ],
+   "fragen": [
+    "beat anpassen",
+    "drums passen nicht",
+    "lyria",
+    "schlagzeug dazu",
+    "beat synchronisieren",
+    "tempo vom beat",
+    "loop anpassen"
+   ],
+   "tipp": "Ein kurzer Beat lässt sich bis zum Schluss wiederholen.",
+   "bild": "beat",
+   "fenster": [
+    "band.beatKnopf"
+   ]
+  },
+  {
+   "id": "vergleichen",
+   "kap": "spuren",
+   "titel": "Vorher und nachher vergleichen",
+   "kurz": "Hast du eine Stelle neu eingespielt, kannst du zwischen alter und neuer Fassung wechseln.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Bei der Spur auf ⋯ tippen."
+    },
+    {
+     "t": "„Vorher anhören“ antippen, noch einmal tippen wechselt zurück."
+    }
+   ],
+   "fragen": [
+    "vorher nachher",
+    "alte version anhören",
+    "vergleichen",
+    "alte aufnahme zurück"
+   ]
+  },
+  {
+   "id": "neu",
+   "kap": "anlegen",
+   "titel": "Ein neues Stück anlegen",
+   "kurz": "Du brauchst eine Aufnahme und einen Block mit Akkorden, Ablauf und Text. Den Block schreibt dir Claude im TBD-Projekt.",
+   "ort": "liste",
+   "schritte": [
+    {
+     "t": "In der Stückliste „+ Neues Stück“ antippen."
+    },
+    {
+     "t": "„Block einfügen“ antippen. Fehler zeigt die App mit Zeilennummer."
+    },
+    {
+     "t": "„Aufnahme wählen“, dann „Fertig“."
+    },
+    {
+     "t": "Zum Schluss die Takte anlegen."
+    }
+   ],
+   "fragen": [
+    "neues stück",
+    "song anlegen",
+    "lied hinzufügen",
+    "block einfügen",
+    "akkorde eingeben",
+    "eigenes stück"
+   ],
+   "tipp": "Sagst du im TBD-Chat „Ausgabe für die Band-App“, bekommst du den Block fertig zum Kopieren.",
+   "bild": "block"
+  },
+  {
+   "id": "takte",
+   "kap": "anlegen",
+   "titel": "Takte auf die Aufnahme legen",
+   "kurz": "Du tippst beim Hören auf jede „1“. Danach sitzen die Taktstriche, auch wenn das Tempo schwankt.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Takte anlegen und verschieben“ wählen.",
+     "z": "#bFen|band.zeitenKnopf"
+    },
+    {
+     "t": "„Einsen antippen“ wählen und bei jeder „1“ tippen."
+    },
+    {
+     "t": "Mit „Klick“ prüfen, ob es passt."
+    }
+   ],
+   "fragen": [
+    "takte setzen",
+    "taktstriche verschieben",
+    "akkorde kommen zu spät",
+    "klick passt nicht",
+    "eins antippen",
+    "takt korrigieren",
+    "synchronisieren"
+   ],
+   "tipp": "Einzelne Takte rückst du im selben Fenster mit −10 und +10 zurecht.",
+   "bild": "antippen",
+   "fenster": [
+    "band.zeitenKnopf"
+   ]
+  },
+  {
+   "id": "aendern",
+   "kap": "anlegen",
+   "titel": "Akkorde und Text ändern",
+   "kurz": "Der Block lässt sich jederzeit bearbeiten.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Akkorde und Text ändern“ wählen.",
+     "z": "#bFen|band.blockAendern"
+    },
+    {
+     "t": "Text ändern, dann „Fertig“."
+    }
+   ],
+   "fragen": [
+    "akkord falsch",
+    "text korrigieren",
+    "akkorde bearbeiten",
+    "griff ändern",
+    "tippfehler"
+   ],
+   "tipp": "„Griff C2: 870080“ legt fest, welches Griffbild gezeigt wird."
+  },
+  {
+   "id": "papierkorb",
+   "kap": "anlegen",
+   "titel": "Löschen und zurückholen",
+   "kurz": "Gelöschte Stücke und Spuren bleiben 30 Tage im Papierkorb.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Stück löschen: im Stück das Menü ⋯ öffnen, ganz unten."
+    },
+    {
+     "t": "Zurückholen: „Papierkorb“ unter der Stückliste oder unter den Spuren."
+    }
+   ],
+   "fragen": [
+    "stück löschen",
+    "spur löschen",
+    "wiederherstellen",
+    "papierkorb",
+    "aus versehen gelöscht",
+    "speicher voll",
+    "entfernen"
+   ],
+   "tipp": "„Endgültig löschen“ macht sofort Platz frei."
+  },
+  {
+   "id": "export",
+   "kap": "teilen",
+   "titel": "Dateien für die Band, zum Beispiel für Samply",
+   "kurz": "Lade herunter, was die Band braucht, und leg es in euren Ordner.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Dateien für die Band“ wählen.",
+     "z": "#bFen|band.exportKnopf"
+    },
+    {
+     "t": "Auswählen, welche Spuren in den Mix kommen und welche Dateien du willst."
+    },
+    {
+     "t": "„Herunterladen“, dann in Samply hochladen."
+    }
+   ],
+   "fragen": [
+    "samply",
+    "exportieren",
+    "mix herunterladen",
+    "wav exportieren",
+    "hochladen",
+    "stück teilen",
+    "stück als datei",
+    "sichern",
+    "backup"
+   ],
+   "tipp": "Die Stück-Datei ist auch deine Sicherungskopie.",
+   "bild": "export",
+   "fenster": [
+    "band.exportKnopf"
+   ]
+  },
+  {
+   "id": "lyria",
+   "kap": "teilen",
+   "titel": "Beat-Ideen von einem Musikdienst holen",
+   "kurz": "Dienste wie Lyria in Google Flow Music können zu eurer Musik Schlagzeug vorschlagen.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Unter „Dateien für die Band“ nur die passenden Spuren für den Mix wählen und herunterladen."
+    },
+    {
+     "t": "Beim Dienst hochladen und nur das Schlagzeug als WAV herunterladen."
+    },
+    {
+     "t": "Hier als Audiodatei laden und an die Takte anpassen."
+    }
+   ],
+   "fragen": [
+    "lyria",
+    "ki beat",
+    "schlagzeug vorschlagen",
+    "flow music",
+    "drums generieren",
+    "google"
+   ],
+   "tipp": "Klärt vorher in der Band, ob alle damit einverstanden sind, dass die Aufnahme dort hochgeladen wird."
+  },
+  {
+   "id": "sprache",
+   "kap": "hilfe",
+   "titel": "Mit der Stimme steuern",
+   "kurz": "Tippe auf das Mikrofon unten links und sag, was du willst.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Mikrofon antippen und sprechen.",
+     "z": "#bVox"
+    },
+    {
+     "t": "Zum Beispiel: „Refrain 2 loopen“, „75 Prozent“, „Takt 17 bis 24 neu einspielen“."
+    }
+   ],
+   "fragen": [
+    "sprachbefehle",
+    "sprechen",
+    "stimme",
+    "was kann ich sagen",
+    "mikrofon knopf"
+   ],
+   "tipp": "Alle Befehle stehen im Menü ⋯ unter „Sprachbefehle“."
+  },
+  {
+   "id": "fragen",
+   "kap": "hilfe",
+   "titel": "Die App fragen",
+   "kurz": "Du kannst auch fragen: „Wie nehme ich eine Spur auf?“ Die App zeigt dir dann den Weg.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Mikrofon antippen und fragen, oder im Menü ⋯ „So geht’s“ öffnen und tippen.",
+     "z": "#bVox"
+    },
+    {
+     "t": "„Zeig’s mir“ lässt den richtigen Knopf leuchten, Schritt für Schritt."
+    },
+    {
+     "t": "„Was ist das?“ antippen und danach einen Knopf: Die App erklärt ihn."
+    }
+   ],
+   "fragen": [
+    "hilfe",
+    "frage stellen",
+    "anleitung",
+    "handbuch",
+    "erklärung",
+    "was ist das"
+   ],
+   "tipp": "Die App kennt nur, was im Handbuch steht. Findet sie nichts, schlägt sie Ähnliches vor.",
+   "fenster": [
+    "band.befehle"
+   ]
+  },
+  {
+   "id": "installieren",
+   "kap": "hilfe",
+   "titel": "Als App aufs Handy legen",
+   "kurz": "Dann startet sie wie eine normale App und läuft auch ohne Internet.",
+   "ort": "egal",
+   "schritte": [
+    {
+     "t": "Die Seite in Chrome öffnen."
+    },
+    {
+     "t": "Oben rechts auf die drei Punkte tippen, dann „Zum Startbildschirm hinzufügen“."
+    }
+   ],
+   "fragen": [
+    "offline",
+    "ohne internet",
+    "app installieren",
+    "symbol",
+    "startbildschirm",
+    "proberaum ohne netz",
+    "homescreen"
+   ],
+   "tipp": "Öffne die App einmal mit Internet, damit alles gespeichert ist. Die Spracherkennung braucht meistens Netz."
+  },
+  {
+   "id": "stimmen",
+   "kap": "rest",
+   "titel": "Gitarre stimmen",
+   "kurz": "Das Stimmgerät hört zu und zeigt dir, ob der Ton passt.",
+   "ort": "start",
+   "schritte": [
+    {
+     "t": "Auf dem Startbildschirm „Stimmgerät“ antippen.",
+     "z": "#launch"
+    },
+    {
+     "t": "Eine Saite anschlagen und drehen, bis der Balken in der Mitte leuchtet."
+    }
+   ],
+   "fragen": [
+    "stimmgerät",
+    "gitarre stimmen",
+    "verstimmt",
+    "stimmung",
+    "tuner"
+   ]
+  },
+  {
+   "id": "akkorde",
+   "kap": "rest",
+   "titel": "Akkorde erkennen und Tabs schreiben",
+   "kurz": "Der Bereich „Akkorde“ hört dir zu und schreibt mit.",
+   "ort": "start",
+   "schritte": [
+    {
+     "t": "Auf dem Startbildschirm „Akkorde“ antippen.",
+     "z": "#launchChords"
+    },
+    {
+     "t": "Unten rechts aufnehmen und stoppen. Danach stehen Takte, Akkorde und Töne im Blatt."
+    },
+    {
+     "t": "Antippen zum Bearbeiten."
+    }
+   ],
+   "fragen": [
+    "akkorde erkennen",
+    "tab schreiben",
+    "tabulatur",
+    "welcher akkord ist das",
+    "töne erkennen"
+   ],
+   "tipp": "Eine ausführliche Bedienhilfe findest du dort im Menü ⋯."
+  },
+  {
+   "id": "hell",
+   "kap": "rest",
+   "titel": "Hell oder dunkel, B oder H",
+   "kurz": "Beides gilt für die ganze App.",
+   "ort": "start",
+   "schritte": [
+    {
+     "t": "Auf dem Startbildschirm oben rechts die Einstellungen öffnen.",
+     "z": "#homeSet"
+    }
+   ],
+   "fragen": [
+    "heller modus",
+    "dunkel",
+    "farbe ändern",
+    "h statt b",
+    "notennamen",
+    "einstellungen",
+    "tagmodus"
+   ]
+  }
+ ],
+ "was": {
+  "#bPlay": [
+   "Startet und stoppt das Stück.",
+   "mitspielen"
+  ],
+  "#bLoop": [
+   "Wiederholt eine Stelle, bis du ihn ausschaltest.",
+   "loop"
+  ],
+  "#bTempo": [
+   "Macht das Stück langsamer oder schneller, ohne die Tonhöhe zu ändern.",
+   "tempo"
+  ],
+  "#bSpurK": [
+   "Mischpult und Aufnahme: Hier liegen alle Spuren.",
+   "mischpult"
+  ],
+  "#bVox": [
+   "Hier sagst du der App, was sie tun soll, oder stellst eine Frage.",
+   "sprache"
+  ],
+  "#bTxt": [
+   "Blendet den Text im Blatt ein oder aus.",
+   "text"
+  ],
+  "#bKarK": [
+   "Zeigt den Text groß zum Mitsingen.",
+   "karaoke"
+  ],
+  "#bKlick": [
+   "Metronom, das genau der Band folgt.",
+   "klick"
+  ],
+  "#bCapo": [
+   "Wechselt zwischen deinen Griffen mit Kapodaster und den echten Akkorden.",
+   "capo"
+  ],
+  "#bWelle": [
+   "Die ganze Aufnahme. Ziehen springt an eine andere Stelle. S steht für Strophe, R für Refrain.",
+   "mitspielen"
+  ],
+  "#bMenue": [
+   "Alles Weitere: Bühne, Takte anlegen, Dateien für die Band, Löschen.",
+   null
+  ],
+  "#bVollB": [
+   "Schaltet das Vollbild ein und aus.",
+   "vollbild"
+  ],
+  "#bGr": [
+   "Griffbild zum laufenden Akkord. Links ist die tiefe E-Saite, x heißt nicht anschlagen, o heißt leer.",
+   "capo"
+  ],
+  "#bAk": [
+   "Der Akkord, der gerade dran ist.",
+   "mitspielen"
+  ],
+  "#bNx": [
+   "Der nächste Akkord.",
+   "mitspielen"
+  ],
+  "#bSchl": [
+   "Zählt die Schläge im Takt mit.",
+   "klick"
+  ],
+  ".bn": [
+   "Ein Kommentar. Antippen zum Ändern.",
+   "kommentar"
+  ],
+  ".bt": [
+   "Ein Takt. Antippen springt dorthin, lange drücken wählt eine Stelle aus.",
+   "stelle"
+  ],
+  "#bPZu": [
+   "Zurück zur Stückliste.",
+   "oeffnen"
+  ],
+  "#bNeu": [
+   "Legt ein neues Stück aus Block und Aufnahme an.",
+   "neu"
+  ],
+  "#bLaden": [
+   "Öffnet eine Stück- oder Spur-Datei von der Band.",
+   "laden"
+  ],
+  ".bstueck": [
+   "Ein Stück. Antippen öffnet es.",
+   "oeffnen"
+  ],
+  ".bkorb": [
+   "Gelöschtes bleibt hier 30 Tage.",
+   "papierkorb"
+  ],
+  "#launch": [
+   "Stimmt deine Gitarre.",
+   "stimmen"
+  ],
+  "#launchChords": [
+   "Hört zu und schreibt Akkorde und Tabs mit.",
+   "akkorde"
+  ],
+  "#launchBand": [
+   "Mit der Band spielen, üben und Spuren aufnehmen.",
+   "mitspielen"
+  ],
+  "#homeSet": [
+   "Einstellungen für die ganze App.",
+   "hell"
+  ]
+ },
+ "gleich": [
+  [
+   "aufnehmen",
+   "aufnahme",
+   "einspielen",
+   "recorden",
+   "mitschneiden",
+   "aufzeichnen"
+  ],
+  [
+   "langsamer",
+   "langsam",
+   "verlangsamen",
+   "tempo",
+   "geschwindigkeit",
+   "schnell",
+   "schneller",
+   "speed",
+   "bpm"
+  ],
+  [
+   "schicken",
+   "senden",
+   "teilen",
+   "weitergeben",
+   "verschicken",
+   "sharen",
+   "export",
+   "exportieren",
+   "herunterladen",
+   "download"
+  ],
+  [
+   "löschen",
+   "entfernen",
+   "weg",
+   "papierkorb",
+   "wegwerfen"
+  ],
+  [
+   "wiederholen",
+   "loop",
+   "schleife",
+   "loopen",
+   "kreis",
+   "üben"
+  ],
+  [
+   "stumm",
+   "ausschalten",
+   "mute",
+   "leiser",
+   "lautstärke",
+   "lauter",
+   "regler"
+  ],
+  [
+   "kapo",
+   "capo",
+   "kapodaster"
+  ],
+  [
+   "text",
+   "songtext",
+   "liedtext",
+   "lyrics",
+   "karaoke",
+   "singen",
+   "mitsingen",
+   "gesang"
+  ],
+  [
+   "spur",
+   "spuren",
+   "track"
+  ],
+  [
+   "stück",
+   "song",
+   "lied",
+   "stücke",
+   "lieder"
+  ],
+  [
+   "takt",
+   "takte",
+   "stelle",
+   "bereich",
+   "teil"
+  ],
+  [
+   "kopfhörer",
+   "bluetooth",
+   "verzögerung",
+   "latenz",
+   "einmessen"
+  ],
+  [
+   "notiz",
+   "kommentar",
+   "anmerkung",
+   "bemerkung"
+  ],
+  [
+   "beat",
+   "schlagzeug",
+   "drums",
+   "drum"
+  ],
+  [
+   "metronom",
+   "klick",
+   "click",
+   "vorzähler",
+   "einzähler"
+  ],
+  [
+   "umbenennen",
+   "name",
+   "benennen",
+   "nennen"
+  ],
+  [
+   "importieren",
+   "laden",
+   "öffnen",
+   "einfügen",
+   "hinzufügen"
+  ],
+  [
+   "offline",
+   "internet",
+   "netz",
+   "installieren"
+  ]
+ ]
+}

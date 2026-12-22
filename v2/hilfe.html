@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>So geht’s: Handbuch zur Gitarren-App</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Handbuch: gleiche Farben wie die App. Inhalt kommt aus texte/hilfe.de.json, Bilder aus hilfe/ (automatisch aufgenommen, siehe Test-Repo tests/band/bilder.js). */
+:root{--bg:#171b20;--panel:#1f252c;--line:#2d353e;--text:#c9d1d9;--muted:#8a95a1;--ac:#72a3da;color-scheme:dark}
+html.day{--bg:#dde1e6;--panel:#e8ebee;--line:#c4cbd3;--text:#2a3139;--muted:#59646f;--ac:#2c67a5;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--text);font:17px/1.55 "M PLUS Rounded 1c","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+button,a.k{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:8px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.h{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--bg)!important;font-weight:700}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:10px;align-items:center}header>*{min-width:0}
+#q{flex:1;min-height:46px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font:inherit;font-size:16px}#zu{width:46px;padding:0;flex:none}
+main{max-width:860px;margin:auto;padding:22px 16px 80px}h1{font-size:32px;line-height:1.15;margin-bottom:8px}.lead{color:var(--muted);margin-bottom:18px;max-width:60ch}.r{display:flex;gap:8px;flex-wrap:wrap;margin-block:14px}
+.ueb{position:relative;max-width:360px;margin:20px auto 8px;border:1px solid var(--line);border-radius:18px;overflow:hidden}.ueb img{display:block;width:100%;height:auto}.ueb a{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--ac);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 0 0 3px var(--bg)}
+.leg{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 14px;max-width:520px;margin:12px auto 0}.leg a{color:inherit;text-decoration:none;display:block;padding:5px 0;font-size:16px}.leg b{color:var(--ac);display:inline-block;width:26px}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-block:24px 8px}nav a{background:var(--panel);border-radius:14px;padding:12px 16px;text-decoration:none;color:inherit}nav b{display:block}nav span{color:var(--muted);font-size:15px;line-height:1.35;display:block}
+h2{font-size:26px;margin:52px 0 2px;line-height:1.2}.kap{color:var(--muted)}article{background:var(--panel);border-radius:18px;padding:18px 18px 20px;margin-top:14px}article h3{font-size:20px;line-height:1.25;margin-bottom:4px}article>p{max-width:62ch}ol{padding-left:24px;margin-block:12px}li{margin-block:6px}li::marker{color:var(--ac);font-weight:700}.t{color:var(--ac)}
+figure{margin:14px 0 4px}figure img,figure video{display:block;width:100%;max-width:300px;aspect-ratio:540/1110;margin:auto;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+@media(min-width:760px){article.b{display:grid;grid-template-columns:minmax(0,1fr) 260px;column-gap:26px}article.b>*{grid-column:1}article.b figure{grid-column:2;grid-row:1/20;margin:0}}
+#erg{display:none}body.s #erg{display:block}body.s #all{display:none}.leer{color:var(--muted);padding:20px 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><button id="zu" aria-label="Zurück zur App">‹</button><input id="q" type="search" placeholder="Suchen" aria-label="Im Handbuch suchen"></header>
+<main><div id="erg"></div><div id="all">
+<h1>So geht’s</h1><p class="lead">Mit der Band spielen, üben und Spuren aufnehmen. Der Schnellstart dauert etwa drei Minuten, der Rest ist zum Nachschlagen.</p>
+<div class="r"><button class="h" id="ueb">Übungsstück ausprobieren</button><a class="k" href="#start">Schnellstart</a></div>
+<div class="ueb" id="bild"></div><ul class="leg" id="leg"></ul><nav id="nav"></nav><div id="kap"></div></div>
+<noscript>Bitte JavaScript einschalten.</noscript></main>
+<script>
+{ const P=new URLSearchParams(location.search), IN=P.get('in')==='1'&&parent!==window, $=i=>document.getElementById(i), el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  let th=P.get('th'); try{ if(!th) th=JSON.parse(localStorage.getItem('gitarre.tuner.v1')||'{}').theme; }catch(e){} if(th==='day') document.documentElement.classList.add('day');
+  const app=(m,h)=>IN?parent.postMessage(m,'*'):location.href='index.html'+h; $('zu').onclick=()=>IN?parent.postMessage({hf:'zu'},'*'):location.href='index.html'; $('ueb').onclick=()=>app({hf:'uebung'},'#uebung');
+  const bild=k=>{ if(!k.bild) return null; const f=el('figure'); if(k.bild.startsWith('clip-')){ const v=el('video'); v.muted=v.loop=v.playsInline=true; v.preload='none'; v.poster='hilfe/'+k.bild+'.webp'; v.src='hilfe/'+k.bild+'.mp4'; v.setAttribute('aria-label','Kurzer Film: '+k.titel); v.onclick=()=>v.paused?v.play():v.pause(); sicht.observe(v); f.append(v); } else { const i=el('img'); i.loading='lazy'; i.src='hilfe/'+k.bild+'.webp'; i.alt='Bildschirm: '+k.titel; f.append(i); } return f; };
+  const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches, sicht=new IntersectionObserver(L=>L.forEach(x=>{ if(x.isIntersecting&&!ruhig) x.target.play().catch(()=>{}); else x.target.pause(); }),{threshold:.4}); if(ruhig) sicht.disconnect();
+  const karte=(k,such)=>{ const a=el('article',k.bild?'b':''); if(!such) a.id=k.id; a.append(el('h3','',k.titel),el('p','',k.kurz)); const o=el('ol'); k.schritte.forEach(s=>o.append(el('li','',s.t))); a.append(o); if(k.tipp) a.append(el('p','t',k.tipp)); if(k.schritte.some(s=>s.z)){ const r=el('div','r'), b=el('button','','Zeig’s mir in der App'); b.onclick=()=>app({hf:'zeig',id:k.id},'#zeig='+k.id); r.append(b); a.append(r); } const f=bild(k); if(f) a.append(f); return a; };
+  Promise.all([fetch('texte/hilfe.de.json').then(r=>r.json()),fetch('hilfe/stellen.json').then(r=>r.json()).catch(()=>null)]).then(([D,S])=>{
+    if(S){ const i=el('img'); i.src='hilfe/uebersicht.webp'; i.alt='Der Player im Überblick'; i.width=S.w; i.height=S.h; $('bild').append(i); S.p.forEach((q,n)=>{ const a=el('a','',n+1); a.href='#'+q.id; a.style.left=q.x+'%'; a.style.top=q.y+'%'; a.setAttribute('aria-label',q.n); $('bild').append(a); const l=el('li'), b=el('a'); b.href='#'+q.id; b.append(el('b','',n+1),q.n); l.append(b); $('leg').append(l); }); } else $('bild').remove();
+    D.kapitel.forEach(([id,n,k])=>{ const a=el('a'); a.href='#'+(id==='start'?'start':'k-'+id); a.append(el('b','',n),el('span','',k)); $('nav').append(a); const h=el('h2','',n); h.id=id==='start'?'start':'k-'+id; $('kap').append(h,el('p','kap',k),...D.karten.filter(c=>c.kap===id).map(c=>karte(c))); });
+    const f=x=>x.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss'); const T=D.karten.map(k=>[k,f(k.titel),f(k.fragen.join(' ')+' '+k.kurz+' '+k.schritte.map(s=>s.t).join(' ')+' '+(k.tipp||''))]);
+    $('q').oninput=()=>{ const W=f($('q').value).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!/^(wie|ich|das|die|der|ein|eine|mache|kann|man|geht)$/.test(w)); document.body.classList.toggle('s',W.length>0); if(!W.length) return; const L=T.map(([k,a,b])=>{ let p=0,n=0; W.forEach(w=>{ const s=w.length>5?w.replace(/(en|er|e|n|t)$/,''):w; if(a.includes(s)){ p+=3; n++; } else if(b.includes(s)){ p+=1; n++; } }); return {k,p:n===W.length?p+5:p}; }).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,6); const E=$('erg'); E.textContent=''; if(!L.length) E.append(el('p','leer','Dazu gibt es noch nichts. Versuch ein anderes Wort.')); L.forEach(x=>E.append(karte(x.k,true))); scrollTo(0,0); };
+    const hin=()=>{ const h=decodeURIComponent(location.hash.slice(1)), e=h&&document.getElementById(h); if(e){ $('q').value=''; document.body.classList.remove('s'); e.scrollIntoView(); } }; addEventListener('hashchange',hin); if(IN) document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); const z=document.getElementById(a.getAttribute('href').slice(1)); if(z) z.scrollIntoView(); }); requestAnimationFrame(hin); }).catch(()=>{ $('kap').append(el('p','leer','Das Handbuch lässt sich gerade nicht laden. Bitte die Seite neu öffnen.')); }); }
+</script>
+</body>
+</html>
