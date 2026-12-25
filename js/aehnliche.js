@@ -144,11 +144,7 @@ document.querySelectorAll('#mSig button').forEach(b=>b.addEventListener('click',
 $('#mRange').addEventListener('input',e=>metBpm(+e.target.value));
 $('#mVol').addEventListener('input',e=>metSet('vol',+e.target.value/100));
 $('#mPrev').addEventListener('click',()=>metPreview(!MET.prev));
-[['#mMinus',-1],['#mPlus',1]].forEach(([id,d])=>{ // Gedrückthalten wiederholt
-  let t1=0,t2=0; const b=$(id), stop=()=>{clearTimeout(t1);clearInterval(t2);};
-  b.addEventListener('pointerdown',e=>{e.preventDefault(); metBpm(metCfg().bpm+d); t1=setTimeout(()=>{t2=setInterval(()=>metBpm(metCfg().bpm+d),70);},400);});
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
-});
+$('#mMinus').addEventListener('click',()=>metBpm(metCfg().bpm-1)); $('#mPlus').addEventListener('click',()=>metBpm(metCfg().bpm+1)); // Gedrückthalten: js/grundlagen.js
 let mTaps=[];
 $('#mTap').addEventListener('pointerdown',()=>{const t=performance.now();
   if(mTaps.length&&t-mTaps[mTaps.length-1]>2000) mTaps=[]; mTaps.push(t); if(mTaps.length>5) mTaps.shift();

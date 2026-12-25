@@ -90,3 +90,16 @@ function fit(cv){
   return {c,w:r.width,h:r.height};
 }
 
+
+// Gedrückthalten zählt schneller (Manu 25.12.): gilt von selbst für jeden Knopf, der nur aus „−“, „+“, „−5“, „+10“ … besteht, auch in künftigen Fenstern.
+// Ausnahme: data-einzeln am Knopf. Teures (Speichern, Wiedergabe neu starten) in nachHalt() packen, das läuft dann einmal beim Loslassen.
+const HALT={b:null,t:0,n:0,x:0,y:0,nach:new Map(),schluck:null};
+function nachHalt(k,f){ if(HALT.n) HALT.nach.set(k,f); else f(); }
+{ const ist=b=>b&&!b.disabled&&!('einzeln' in b.dataset)&&/^[−+-]\d*$/.test(b.textContent.trim());
+  const stopp=()=>{ if(!HALT.b) return; clearTimeout(HALT.t); const lief=HALT.n>0; HALT.schluck=lief?HALT.b:null; if(lief) setTimeout(()=>HALT.schluck=null,350); HALT.b=null; HALT.n=0; const l=[...HALT.nach.values()]; HALT.nach.clear(); l.forEach(f=>f()); };
+  const lauf=()=>{ const b=HALT.b; if(!b||!b.isConnected||!ist(b)) return stopp(); HALT.n++; b.click(); const gross=/\d/.test(b.textContent); HALT.t=setTimeout(lauf,gross?140:HALT.n<6?130:HALT.n<16?80:40); };
+  addEventListener('pointerdown',e=>{ stopp(); const b=e.target.closest&&e.target.closest('button'); if(e.button||!e.isPrimary||!ist(b)) return; Object.assign(HALT,{b,n:0,x:e.clientX,y:e.clientY,schluck:null}); HALT.t=setTimeout(lauf,400); },true);
+  addEventListener('pointermove',e=>{ if(HALT.b&&Math.hypot(e.clientX-HALT.x,e.clientY-HALT.y)>24) stopp(); },true);
+  ['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,stopp,true)); document.addEventListener('visibilitychange',stopp);
+  addEventListener('click',e=>{ if(e.isTrusted&&HALT.schluck&&HALT.schluck.contains(e.target)){ HALT.schluck=null; e.stopPropagation(); e.preventDefault(); } },true);
+  addEventListener('contextmenu',e=>{ if(HALT.b) e.preventDefault(); },true); }

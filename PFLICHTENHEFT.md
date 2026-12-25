@@ -88,6 +88,7 @@ Oben analoge Zeigerskala (eckig, helles Zifferblatt), darunter groß der Ton, un
 - Geprüft: gerechnete leere Saiten vorher bis 2,2 Cent zu hoch, jetzt höchstens 0,2; mit starkem Rauschen vorher bis 5,9, jetzt höchstens 0,8. Echte Aufnahmen vom 12.11.: alte Messung im Median 0 bis 6 Cent höher als die neue.
 - **Vollbild:** Stimmgerät, Akkorde und Band öffnen im Vollbild (`js/start.js`).
 - **Band-Fenster am Laptop (2.1.2):** „Aufnehmen“ klebt unten im Fenster (`.bfest`), Mausrad scrollt auch neben dem Fenster, Pfeil- und Bildtasten ebenso, sichtbare Bildlaufleiste bei Maus.
+- **Gedrückthalten zählt schneller (2.1.3, Manu 25.12.):** Regel für die ganze App, zentral in `js/grundlagen.js` (`HALT`). Gilt von selbst für jeden Knopf, der nur aus −, + oder ±Zahl besteht, auch in neuen Fenstern. Start nach 0,4 s, dann immer schneller. Ausnahme per `data-einzeln` (Beat-Tempo halb/doppelt). Speichern und Neustart der Wiedergabe laufen über `nachHalt()` erst beim Loslassen.
 
 ### Verhalten
 - Skala in der Mitte gespreizt (asinh, `SK.S0` = 9): ±10 Cent nehmen rund 40 % ein. Zeiger wie ein VU-Meter, rund 0,3 s; ohne Ton sinkt er langsam nach links.
