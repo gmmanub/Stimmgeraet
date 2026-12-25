@@ -369,7 +369,7 @@ function alignUI(){ const b=$('#calign'); if(!b) return; const can=CH.grids.leng
 // Spielweise für die neue Ton-Erkennung: Strummen (Anschläge zusammenfassen) oder Zupfen (alle Töne behalten)
 const PLAYN={strum:'Strummen',melody:'Strummen + Melodie',pick:'Zupfen'};
 const PLAYS={strum:'Strum',melody:'Strum+',pick:'Notes'};
-function playUI(){ const b=$('#cplay'); if(!b) return; const m=playMode(); b.textContent=PLAYS[m]; b.setAttribute('aria-label','Spielweise: '+PLAYN[m]+' · antippen zum Wählen');
+function playUI(){ const b=$('#cplay'); if(!b) return; const m=playMode(); b.lastElementChild.textContent=PLAYS[m]; b.setAttribute('aria-label','Spielweise: '+PLAYN[m]+' · antippen zum Wählen');
   document.querySelectorAll('#cplayPop .opt').forEach(o=>o.classList.toggle('on',o.dataset.v===m)); }
 $('#cplay').addEventListener('click',()=>toggleCPop('#cplayPop','#cplay'));
 $('#cplayPop').addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(!o) return; S.play=o.dataset.v; save(); playUI(); closeCPops(); cMsg('Spielweise gilt ab der nächsten Aufnahme'); });
@@ -388,7 +388,7 @@ function toggleCPop(pop,btn){ const on=!$(pop).classList.contains('on'); closeCP
   const r=B.getBoundingClientRect(), h=P.offsetHeight, top=r.top+r.height/2<innerHeight/2?r.top:r.bottom-h; P.style.top=clamp(top,8,innerHeight-h-8)+'px'; }
 function closeCMenu(){ $('#cmenu').classList.remove('on'); $('#cmenuB').setAttribute('aria-expanded','false'); }
 function setEditMode(on){ on=!!on; if(!on&&CH.edm){ resolveSel(); CH.sel.clear(); CH.selBars.clear(); ED.tgt=null; ED.prop=null; $('#cedbar').classList.remove('prop'); }
-  CH.edm=on; $('#chords').classList.toggle('edm',on); $('#cedit').setAttribute('aria-pressed',on); if(on){ closeCPops(); closeEdit(); } CH.stripKey=''; alignUI(); edUI(); }
+  CH.edm=on; $('#chords').classList.toggle('edm',on); $('#cedit').setAttribute('aria-pressed',on); if(on){ closeCPops(); closeEdit(); } cLeiUI(); CH.stripKey=''; alignUI(); edUI(); }
 // =================== Edit-Modus: Auswählen, Kopieren/Einfügen, Verschieben, Schieben, Löschen ===================
 // Musikalische Position: Zählzeiten seit dem ersten Takt (so bleiben Abstände in Schlägen erhalten, auch wenn Takte leicht unterschiedlich lang sind)
 function posOf(t){ const B=sheetBars(); if(!B.length) return t*2; const nb=B[0].g.beats;
@@ -475,16 +475,18 @@ function chordsUI(){
   $('#ctempo').textContent=bpm?bpm+' BPM':'– BPM';
   $('#ctempoInfo').textContent=g?`${g.beats}/4 · ≈ ${bpm} BPM${g.auto?' · automatisch erkannt':''}`:'Noch kein Takt erkannt';
   $('#chalf').classList.toggle('soon',!g); $('#cdouble').classList.toggle('soon',!g);
-  $('#ckapo').classList.add('soon');
   const L=CH.mic?[]:pieceChords(), key=L.map(c=>c.k+':'+c.fk).join(';')+'|'+S.notation+'|'+(CH.bigK||'');
-  $('#clist').classList.toggle('on',L.length>0);
+  $('#clist').classList.toggle('on',L.length>0); cLeiUI();
   if(key!==CH.listKey){ CH.listKey=key;
     $('#cchips').innerHTML=L.map((c,i)=>`<button class="cchip${CH.bigK===c.k?' on':''}" data-k="${c.k.replace(/"/g,'&quot;')}" aria-label="${c.name} groß anzeigen">${diagramSVG({f:c.f,b:c.b})}<span>${c.name}</span></button>`).join('');
     const c=L.find(x=>x.k===CH.bigK); if(!c) CH.bigK=null;
     $('#cbig').classList.toggle('on',!!c);
-    $('#cbig').innerHTML=c?`<div class="gb">${diagramSVG({f:c.f,b:c.b})}</div><div><b id="cbigName" role="button" aria-label="${c.name} fürs ganze Stück ändern">${c.name}</b><small class="cbighint">Name antippen = im ganzen Stück ändern</small><small>Griff ${c.f.map(x=>x<0?'x':x).join(' ')}</small><button id="cbigX">Schließen</button></div>`:''; }
+    $('#cbig').innerHTML=c?`<div class="gb">${diagramSVG({f:c.f,b:c.b})}</div><div><b id="cbigName" role="button" aria-label="${c.name} fürs ganze Stück ändern">${c.name}</b><small class="cbighint">Name antippen = im ganzen Stück ändern</small><small>Griff ${c.f.map(x=>x<0?'x':x).join(' ')}</small><button id="cbigX">Schließen</button></div>`:''; cLeiUI(); }
   alignUI();
 }
+// Akkordleiste liegt über dem Blatt (Manu 25.12.), wie in der Band: bei Pause da, bei Play weg; einstellbar in „Ansicht“ bzw. im Menü. Das Blatt hält oben den Platz frei, nichts springt.
+function cLeiUI(){ const L=$('#clist'), art=(S.band&&S.band.griffe)||'pause', da=L.classList.contains('on')&&art!=='nie'&&!CH.mic&&!CH.spur, weg=(PL.on&&art!=='immer')||!!CH.edm; L.classList.toggle('nie',!da); L.classList.toggle('weg',weg); const h=da?$('#cchips').offsetHeight+17:0, B=$('#cbody'), v=h+'px'; if((!da||h>17)&&B.style.getPropertyValue('--leih')!==v) B.style.setProperty('--leih',v); $('#cmGriffeV').textContent=TX.ok?t(art==='immer'?'band.griffeImmer':art==='nie'?'band.griffeNie':'band.griffePause'):''; }
+$('#cmGriffe').addEventListener('click',()=>{ const A=['pause','immer','nie'], a=(S.band&&S.band.griffe)||'pause'; S.band=Object.assign({},S.band,{griffe:A[(A.indexOf(a)+1)%3]}); save(); cLeiUI(); });
 function statusUI(){
   let t='';
   if(CH.mic) t=CH.counting?(CH.count?'Einzählen · '+CH.count:'Einzählen …'):'Aufnahme läuft';
@@ -508,8 +510,8 @@ $('#chords').addEventListener('click',e=>{ const b=e.target.closest('[data-soon]
   if(!e.target.closest('.cpop')&&!e.target.closest('.fld')&&!e.target.closest('#cplay')) closeCPops();
   if(!e.target.closest('#cmenu')&&!e.target.closest('#cmenuB')) closeCMenu(); });
 $('#cmenuB').addEventListener('click',()=>{ const on=!$('#cmenu').classList.contains('on'); closeCPops(); $('#cmenu').classList.toggle('on',on); $('#cmenuB').setAttribute('aria-expanded',on); cmenuUI(); });
-function cmenuUI(){ $('#cmTestV').textContent=S.capture?'an':'aus'; $('#cmCapSave').style.display=S.capture&&CAP.n?'':'none'; if(typeof SV!=='undefined') SV.menuUI(); }
-$('#cmenu').addEventListener('click',e=>{ if(e.target.closest('button')) setTimeout(closeCMenu,0); });
+function cmenuUI(){ fullUI(); cLeiUI(); $('#cmTestV').textContent=S.capture?'an':'aus'; $('#cmCapSave').style.display=S.capture&&CAP.n?'':'none'; if(typeof SV!=='undefined') SV.menuUI(); }
+$('#cmenu').addEventListener('click',e=>{ if(e.target.closest('button')&&!e.target.closest('#cmGriffe')) setTimeout(closeCMenu,0); });
 $('#cmSet').addEventListener('click',()=>openSheet());
 function openHelp(){ txApply($('#hsheet')); $('#hsheet').classList.add('on'); }
 $('#cmHelp').addEventListener('click',openHelp);
@@ -528,7 +530,7 @@ $('#cmVer').addEventListener('click',async()=>{ await checkVersion(true); if(NEW
 $('#hclose').addEventListener('click',()=>$('#hsheet').classList.remove('on'));
 // Vollbild: blendet Browserleiste und Tabs aus (der Browser beendet es bei Zurück-Geste oder App-Wechsel)
 function fullUI(){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); $('#cfull').setAttribute('aria-pressed',on); $('#cfull').setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');
-  $('#cfull').innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'; }
+  $('#cfull').textContent=on?'Vollbild beenden':'Vollbild'; }
 $('#cfull').addEventListener('click',async()=>{ const d=document, el=d.documentElement;
   try{ if(d.fullscreenElement||d.webkitFullscreenElement) await (d.exitFullscreen||d.webkitExitFullscreen).call(d); else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'}); }
   catch(e){ cMsg('Vollbild geht in diesem Browser nicht'); } fullUI(); });

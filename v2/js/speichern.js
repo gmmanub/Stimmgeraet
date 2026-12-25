@@ -62,7 +62,7 @@ const KS={
     $('#nCancel').onclick=()=>done(null); sh.onclick=e=>{ if(e.target===sh) done(null); }; }); },
   // Name rechts in der Statuszeile, feste Breite: die ersten 4 Zeichen, sonst „…“ (Manu 15.11.)
   kurz(n){ const a=Array.from(n||''); return a.length>4?a.slice(0,4).join('').trim()+'…':a.join(''); },
-  ui(){ const el=$('#csong'); if(!el) return; const n=CH.song&&CH.song.name; el.classList.toggle('none',!n); const s=n?KS.kurz(n):t('stuecke.ohneNameKurz'); if(el.firstChild.textContent!==s) el.firstChild.textContent=s; el.setAttribute('aria-label',t('stuecke.titel')+': '+(n||t('stuecke.ohneName'))); },
+  ui(){ const el=$('#csong'); if(!el) return; const n=CH.song&&CH.song.name; el.classList.toggle('none',!n); const s=n||t('stuecke.ohneName'); if(el.firstChild.textContent!==s) el.firstChild.textContent=s; el.setAttribute('aria-label',t('stuecke.titel')+': '+(n||t('stuecke.ohneName'))); },
   async list(){ await NF.save(true); const l=(await NF.list()).slice().sort((a,b)=>a.id===NF.cur()?-1:b.id===NF.cur()?1:String(b.used||'').localeCompare(String(a.used||''))), ul=$('#klist'); ul.innerHTML='';
     if(!l.length) ul.innerHTML='<li style="color:var(--muted);font-size:14px">'+txEsc(t('stuecke.leer'))+'</li>';
     l.forEach(e=>{ const cur=e.id===NF.cur(), li=document.createElement('li'), b=document.createElement('button'), r=document.createElement('button'), d=document.createElement('button');

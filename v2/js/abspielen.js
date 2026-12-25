@@ -28,7 +28,7 @@ function plFirstT(){ const s=PL.src[0]; if(!s) return 0; const e0=CH.ev.length?C
 // Start: markierte Takte → erster markierter; sonst die Stelle, an der zuletzt gestoppt wurde; sonst der Anfang
 function plStartT(){ if(CH.sel.size){ let m=1e9; CH.sel.forEach(e=>m=Math.min(m,e.t)); const B=sheetBars(), bb=B.find(b=>m>=b.a-1e-3&&m<b.b); return bb&&CH.selBars.size?bb.a:m; }
   if(PL.pos!=null&&PL.pos<plEndT()-0.2) return PL.pos; return plFirstT(); }
-function plUI(){ ['#cplayb','#cedPlay'].forEach(id=>{ const b=$(id); if(!b) return; b.classList.toggle('on',PL.on); b.setAttribute('aria-pressed',PL.on?'true':'false'); 
+function plUI(){ if(typeof cLeiUI==='function') cLeiUI(); ['#cplayb','#cedPlay'].forEach(id=>{ const b=$(id); if(!b) return; b.classList.toggle('on',PL.on); b.setAttribute('aria-pressed',PL.on?'true':'false'); 
   const p=Math.round((PL.rate||1)*100); b.innerHTML=(PL.on?'<svg viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="3"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>')+(p!==100?'<span class="plbadge">'+fmtNum(p)+'</span>':'');
   b.setAttribute('aria-label',(PL.on?tx('play.pause'):tx('play.knopf'))+(p!==100?' · '+tx('tempo.prozent',{p:fmtNum(p)}):'')); }); }
 async function plPlay(t,end){ if(!PL.src.length) return cMsg('Nichts zum Abspielen · erst aufnehmen oder einen Mitschnitt laden'), false;
@@ -64,8 +64,8 @@ function plDraw(t){ const svg=$('#cstrip svg'); if(!svg) return; const weg=()=>s
   const nb=SHEET.geo.nb||4, f=clamp((t-g.a)/Math.max(1e-6,g.b-g.a),0,1), x=g.x0+f*g.w, s=Math.min(nb,Math.floor(f*nb+1e-3)+1), ks=g.a+'|'+s;
   if(fl.k!==ks){ fl.k=ks; const w=g.xr-g.xl; [['x',g.xl],['y',g.y0+3],['width',w],['height',g.y1-g.y0-4]].forEach(q=>fl.setAttribute(...q)); r.setAttribute('x',g.xl+3); r.setAttribute('y',g.y1-4); r.setAttribute('width',((w-6)*s/nb).toFixed(1)); }
   if(!PL.on) return; if(!PL.follow&&performance.now()-PL.userT>3000) PL.follow=true; if(!PL.follow) return;
-  const sc=$('#cbody'), rr=svg.getBoundingClientRect(), k=rr.width/Math.max(1,SHEET.w), y0=rr.top+g.y0*k, y1=rr.top+g.y1*k, br=sc.getBoundingClientRect();
-  if(y0<br.top+8||y1>br.bottom-br.height*0.3){ PL.progScroll=performance.now(); sc.scrollTop+=y0-(br.top+br.height*0.18); }
+  const sc=$('#cbody'), rr=svg.getBoundingClientRect(), k=rr.width/Math.max(1,SHEET.w), y0=rr.top+g.y0*k, y1=rr.top+g.y1*k, br=sc.getBoundingClientRect(), lh=parseFloat(sc.style.getPropertyValue('--leih'))||0;
+  if(y0<br.top+8+lh||y1>br.bottom-br.height*0.3){ const z=y0-(br.top+Math.max(lh+8,br.height*0.18)); if(Math.abs(z)>1){ PL.progScroll=performance.now(); sc.scrollTop+=z; } }
   const st=$('#cstrip'); if(st.scrollWidth>st.clientWidth+2){ const sx=rr.left+x*k, sr=st.getBoundingClientRect(); if(sx<sr.left+20||sx>sr.right-40){ CH.progScroll=true; st.scrollLeft+=sx-(sr.left+sr.width*0.3); } } }
 // Selbst scrollen/zoomen: Mitscrollen kurz aussetzen (3 s ohne Berührung, dann folgt es wieder)
 ['touchstart','wheel'].forEach(ev=>$('#cbody').addEventListener(ev,()=>{ if(PL.on){ PL.follow=false; PL.userT=performance.now(); } },{passive:true}));

@@ -11,7 +11,7 @@ function metClick(ctx,t,kind,vol){
 function metFlash(ctx,t,kind){
   if(kind===2) return;
   const ms=Math.max(0,(t-ctx.currentTime)*1000);
-  MET.flashT.push(setTimeout(()=>{const b=$('#cmet'); b.classList.remove('b0','b1'); void b.offsetWidth; b.classList.add(kind===0?'b0':'b1');},ms));
+  MET.flashT.push(setTimeout(()=>{const b=$('#cmic'); b.classList.remove('b0','b1'); void b.offsetWidth; b.classList.add(kind===0?'b0':'b1');},ms));
   if(MET.flashT.length>40) MET.flashT.splice(0,20);
 }
 // Startet das Metronom; t0 = Zeit der ersten Eins (Audiozeit)
@@ -78,13 +78,13 @@ function metBpm(v){ metSet('bpm',clamp(Math.round(v),30,240)); }
 // =================== Version ===================
 let NEWVER=null, NEWVER_X=false;
 async function checkVersion(manual){
-  const info=$('#verInfo'); if(info) info.textContent='Version 2.2.1 · '+APP_VERSION;
+  const info=$('#verInfo'); if(info) info.textContent='Version 2.3 · '+APP_VERSION;
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); const txt=await r.text();
     const m=new RegExp('const APP_'+'VERSION=\'([^\']+)\'').exec(txt);
-    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.2.1 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
-    else if(manual&&info) info.textContent='Version 2.2.1 · '+APP_VERSION+' · das ist die neueste Version.';
-  }catch(e){ if(manual&&info) info.textContent='Version 2.2.1 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
+    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.3 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
+    else if(manual&&info) info.textContent='Version 2.3 · '+APP_VERSION+' · das ist die neueste Version.';
+  }catch(e){ if(manual&&info) info.textContent='Version 2.3 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
 }
 $('#newverGo').addEventListener('click',()=>location.replace(location.pathname+'?v='+Date.now()));
 $('#newverX').addEventListener('click',()=>{ $('#newver').classList.remove('on'); NEWVER_X=true; });
