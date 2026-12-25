@@ -204,6 +204,9 @@
   "band.keineSprache": "Sprechen geht in diesem Browser nicht. Bitte Chrome nutzen.",
   "band.nichtVerstanden": "Nicht verstanden: „{x}“",
   "band.nichtsGehoert": "Nichts gehört",
+  "band.spracheNetz": "Sprechen braucht Internet",
+  "band.keinVersuch": "Es gibt noch keinen Versuch zum Wiederholen",
+  "band.nochmalNeu": "Noch mal, gleiche Stelle",
   "band.sprachliste": [
     "„Play“, „Pause“, „von vorne“",
     "„ab Takt 12“, „Refrain 2“, „Bridge“",
@@ -214,6 +217,7 @@
     "„Capo“, „No Capo“",
     "„Spuren“, „Lead aufnehmen“, „Leadgitarre stumm“, „Band laut“",
     "„Takt 17 bis 24 neu einspielen“, „Refrain 2 neu einspielen“",
+    "„Noch mal“: letzten Versuch weglegen und gleich neu aufnehmen",
     "„Kommentar zu Takt 12“, „Bühnenansicht“, „Stimmgerät“",
     "„Tab an“, „Tab von Lead“, „Lead-Tab bearbeiten“, „Metronom 90“"
   ],
