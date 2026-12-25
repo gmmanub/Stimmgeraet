@@ -42,7 +42,7 @@ async function plPlay(t,end){ if(!PL.src.length) return cMsg('Nichts zum Abspiel
   PL.looping=!!L;
   PL.startCtx=now; PL.startT=t; UHR.setze(t,now,rate); PL.end=L?null:(end!=null?end:null); PL.on=true; PL.follow=true; plUI();
   if(CH.mic&&!PL.hint){ PL.hint=true; cMsg('Abspielen läuft · der Lautsprecher kommt ins Mikro'); }
-  cancelAnimationFrame(PL.raf); const tick=()=>{ if(!PL.on) return; const tn=plNow(); if((PL.end!=null&&tn>=PL.end)||(!PL.looping&&tn>=E+0.05)){ plStop(); if(PL.end==null) PL.pos=null; return; } plDraw(tn); PL.raf=requestAnimationFrame(tick); }; PL.raf=requestAnimationFrame(tick);
+  cancelAnimationFrame(PL.raf); const tick=()=>{ if(!PL.on) return; const tn=plNow(); if((PL.end!=null&&tn>=PL.end)||(!PL.looping&&tn>=E+0.05)){ plStop(); if(PL.end==null) PL.pos=null; plStrich(); return; } plDraw(tn); PL.raf=requestAnimationFrame(tick); }; PL.raf=requestAnimationFrame(tick);
   return true; }
 function plStop(keep){ const was=PL.on; if(was) PL.pos=plNow(); PL.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} }); PL.nodes=[]; if(PL.ss&&PL.ssOn){ try{ PL.ss.schedule({active:false}); }catch(e){} PL.ssOn=false; } PL.on=false; UHR.halt(); PL.looping=false; cancelAnimationFrame(PL.raf);
   if(!keep){ plUI(); plDraw(null); if(was&&PL.pos!=null){ const B=sheetBars(), k=B.findIndex(b=>PL.pos>=b.a-1e-3&&PL.pos<b.b); if(k>=0&&!VOX.active) cMsg('Pause · Takt '+(k+1)); } } }
@@ -56,15 +56,13 @@ function plSeek(t){ if(PL.loop&&(t<PL.loop.a-1e-3||t>=PL.loop.e)){ PL.loop=null;
 function plReset(){ plStop(); PL.loop=null; PL.src=[]; PL.tl=null; PL.pos=null; plDraw(null); }
 // Ton leiser, solange zugehört wird (damit die Spracherkennung Manu versteht)
 function plDuck(on){ if(!PL.ctx||!PL.gain) return; const g=PL.gain.gain, n=PL.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(on?0.2:1,n,0.08); }
-// Balken: Rechteck im Blatt (pointer-events aus), beim Pausieren gedämpft an der Stoppstelle; Blatt scrollt mit
-function plDraw(t){ const svg=$('#cstrip svg'); let r=svg&&svg.querySelector('#plHead'); if(t==null||!inSheetView()||!svg||!SHEET.geo.length){ if(r) r.remove(); return; }
-  const g=SHEET.geo.find(q=>t>=q.a-1e-3&&t<q.b)||null; if(!g){ if(r) r.remove(); return; }
-  if(!r){ r=document.createElementNS('http://www.w3.org/2000/svg','rect'); r.id='plHead'; r.setAttribute('pointer-events','none'); r.setAttribute('rx','1.5'); svg.appendChild(r); }
-  const f=clamp((t-g.a)/Math.max(1e-6,g.b-g.a),0,1); let x=g.x0+f*g.w;
-  // letzter Schlag: sanft über den Rand zur „1“ des nächsten Takts gleiten (Manu 14.11.: „softer“) (gleiche Zeile), sonst springt der Balken um die Randbreite
-  { const nbt=(SHEET.geo.nb||4), f0=1-Math.min(2,nbt/2)/nbt; if(f>f0){ const nx=SHEET.geo.find(q=>Math.abs(q.a-g.b)<1e-3&&q.y0===g.y0); if(nx){ const gap=nx.x0-(g.x0+g.w), u=(f-f0)/(1-f0); x+=gap*u*u*(3-2*u); } } } // weich: Geschwindigkeit steigt und fällt sanft (smoothstep) r.setAttribute('x',(x-1.5).toFixed(1)); r.setAttribute('y',g.y0+6); r.setAttribute('width',3); r.setAttribute('height',Math.max(10,g.y1-g.y0-10));
-  r.setAttribute('x',(x-1.5).toFixed(1)); r.setAttribute('y',g.y0+6); r.setAttribute('width',3); r.setAttribute('height',Math.max(10,g.y1-g.y0-10));
-  r.setAttribute('fill','var(--acc)'); r.setAttribute('opacity','.9');
+// Abspielen (Manu 25.12.): laufender Takt zart hinterlegt (#plFl), unten springt eine Linie je Schlag weiter (#plHead). Pause: dünner Strich an der Stelle, an der es weitergeht (#plStrich, wie der Abspielkopf in After Effects).
+const plNeu=(n,at,ab)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg',n); for(const k in at) e.setAttribute(k,at[k]); if(ab) ab.appendChild(e); return e; };
+function plDraw(t){ const svg=$('#cstrip svg'); if(!svg) return; const weg=()=>svg.querySelectorAll('#plFl,#plHead').forEach(e=>e.remove()); if(t==null||!inSheetView()||!SHEET.geo.length){ weg(); plStrich(); return; }
+  const alt=svg.querySelector('#plStrich'); if(alt) alt.remove(); const g=SHEET.geo.find(q=>t>=q.a-1e-3&&t<q.b); if(!g){ weg(); return; }
+  let fl=svg.querySelector('#plFl'), r=svg.querySelector('#plHead'); if(!r){ weg(); fl=plNeu('rect',{id:'plFl','pointer-events':'none',rx:8},svg); r=plNeu('rect',{id:'plHead','pointer-events':'none',height:3},svg); fl.k=''; }
+  const nb=SHEET.geo.nb||4, f=clamp((t-g.a)/Math.max(1e-6,g.b-g.a),0,1), x=g.x0+f*g.w, s=Math.min(nb,Math.floor(f*nb+1e-3)+1), ks=g.a+'|'+s;
+  if(fl.k!==ks){ fl.k=ks; const w=g.xr-g.xl; [['x',g.xl],['y',g.y0+3],['width',w],['height',g.y1-g.y0-4]].forEach(q=>fl.setAttribute(...q)); r.setAttribute('x',g.xl+3); r.setAttribute('y',g.y1-4); r.setAttribute('width',((w-6)*s/nb).toFixed(1)); }
   if(!PL.on) return; if(!PL.follow&&performance.now()-PL.userT>3000) PL.follow=true; if(!PL.follow) return;
   const sc=$('#cbody'), rr=svg.getBoundingClientRect(), k=rr.width/Math.max(1,SHEET.w), y0=rr.top+g.y0*k, y1=rr.top+g.y1*k, br=sc.getBoundingClientRect();
   if(y0<br.top+8||y1>br.bottom-br.height*0.3){ PL.progScroll=performance.now(); sc.scrollTop+=y0-(br.top+br.height*0.18); }
@@ -75,6 +73,7 @@ $('#cbody').addEventListener('scroll',()=>{ if(PL.on&&performance.now()-PL.progS
 // Während des Abspielens: irgendwo in einen Takt tippen = an den Taktanfang springen. Nichts wird ausgewählt oder bearbeitet (Manu 14.11.).
 // Abgefangen vor allen anderen Bearbeitern (Finger: touchstart/touchend, Maus: click). Zwei Finger (Zoomen) und Scrollen bleiben frei.
 function plTapJump(cx,cy,tg){ const B=sheetBars(); let k=-1; const bn=tg&&tg.closest&&tg.closest('[data-barno]'); // Taktnummer steht links vom Strich: sie meint ihren eigenen Takt
+  if(tg&&tg.closest&&tg.closest('[data-lineal]')){ const t=sheetTimeAt(cx,cy); if(t!=null) plSetze(t); return; } // Zeitleiste: genau dorthin
   if(bn) k=+bn.dataset.barno; else { const t=sheetTimeAt(cx,cy); if(t==null) return; k=B.findIndex(b=>t>=b.a-1e-3&&t<b.b); } if(k<0||!B[k]) return; plSeek(B[k].a); cMsg('Ab Takt '+(k+1)); }
 const PLT={x:0,y:0,t:0,on:false};
 $('#cstrip').addEventListener('touchstart',e=>{ if(!PL.on||e.touches.length!==1) return; const t=e.touches[0]; PLT.x=t.clientX; PLT.y=t.clientY; PLT.t=performance.now(); PLT.on=true; e.stopPropagation(); },{capture:true,passive:true});
@@ -104,7 +103,25 @@ $('#cplLoop').addEventListener('click',()=>{ if(PL.loop){ PL.loop=null; if(PL.on
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(tm)));
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('click',e=>{ if(b.dataset.lp){ b.dataset.lp=''; e.stopImmediatePropagation(); e.preventDefault(); } },true); });
-{ const _rs=renderStrip; renderStrip=function(){ _rs.apply(this,arguments); if(PL.on) plDraw(plNow()); }; }
+{ const _rs=renderStrip; renderStrip=function(){ _rs.apply(this,arguments); if(PL.on) plDraw(plNow()); else if(!LI.zieht) plStrich(); }; }
+// ---- Strich bei Pause: zeigt, wo Play weitermacht. Die Zählzeile „1 2 3 4“ ist die Zeitleiste: tippen oder ziehen setzt ihn, beim Ziehen frei, beim Loslassen rastet er auf Sechzehntel ein (Manu 25.12.) ----
+const LI={an:false,zieht:false,x:0,y:0,bar:-1};
+const plGeo=t=>{ const G=SHEET.geo; return G.find(q=>t>=q.a-1e-3&&t<q.b-1e-4)||(t<G[0].a?G[0]:G[G.length-1]); };
+function plStrich(t){ const svg=$('#cstrip svg'); if(!svg) return; let e=svg.querySelector('#plStrich'); if(PL.on||!PL.src.length||!inSheetView()||!SHEET.geo.length||(t==null&&CH.sel.size)){ if(e) e.remove(); return; }
+  if(t==null) t=plStartT(); const g=plGeo(t), x=(g.x0+clamp((t-g.a)/Math.max(1e-6,g.b-g.a),0,1)*g.w).toFixed(1), h=g.y1-g.y0, k=x+'|'+g.y0+'|'+h; if(e&&e.k===k) return;
+  if(!e) e=plNeu('g',{id:'plStrich','pointer-events':'none'},svg); e.k=k; e.setAttribute('transform',`translate(${x} ${g.y0})`); e.innerHTML=`<path d="M0 8V${h-16}" stroke="currentColor" stroke-width="1.4"/><path d="M0 ${h-19}l6 6v8h-12v-8z" fill="currentColor"/>`; }
+function plRaste(t){ const g=plGeo(t), n=(SHEET.geo.nb||4)*4, i=Math.min(n-1,Math.max(0,Math.round((t-g.a)/(g.b-g.a)*n))); return {t:g.a+i/n*(g.b-g.a)+1e-4,takt:SHEET.geo.indexOf(g)+1,schlag:Math.floor(i/4)+1,teil:i%4}; }
+function plSetze(t){ const r=plRaste(t); plSeek(r.t); if(!PL.on) plStrich(r.t); cMsg(tx('play.ab',{t:r.takt,s:r.schlag+['','e','+','a'][r.teil]})); }
+{ const st=$('#cstrip'), frei=()=>!CH.edm&&!CH.mic&&inSheetView()&&PL.src.length>0, ab=(x,y,z)=>{ const l=z.closest&&z.closest('[data-lineal]'), n=z.closest&&z.closest('[data-barno]'); if(PL.on||!frei()||(!l&&!n)) return false; LI.an=true; LI.zieht=false; LI.x=x; LI.y=y; LI.bar=n?+n.dataset.barno:-1; return true; };
+  // Finger senkrecht: normal scrollen. Seitlich ab 6 px: der Strich folgt frei.
+  const zug=(x,y)=>{ if(!LI.zieht){ const dx=Math.abs(x-LI.x), dy=Math.abs(y-LI.y); if(dy>10&&dy>dx){ LI.an=false; return false; } if(dx<6) return false; LI.zieht=true; clearTimeout(DR.timer); DR.timer=0; } const t=sheetTimeAt(x,LI.y+(Math.abs(y-LI.y)>40?y-LI.y:0)); if(t!=null){ LI.t=t; plStrich(t); } return true; };
+  const los=()=>{ LI.an=false; const z=LI.zieht; LI.zieht=false; if(z) plSetze(LI.t); else if(LI.bar>=0&&SHEET.geo[LI.bar]) plSetze(SHEET.geo[LI.bar].a); else { const t=sheetTimeAt(LI.x,LI.y); if(t!=null) plSetze(t); } };
+  st.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ if(LI.an){ LI.an=LI.zieht=false; plStrich(); } return; } const t=e.touches[0]; ab(t.clientX,t.clientY,e.target); },{passive:true});
+  st.addEventListener('touchmove',e=>{ if(!LI.an||e.touches.length!==1) return; const t=e.touches[0]; if(zug(t.clientX,t.clientY)&&e.cancelable) e.preventDefault(); },{passive:false});
+  st.addEventListener('touchend',e=>{ if(!LI.an) return; if(DR.justDragged||CH.edm){ LI.an=LI.zieht=false; return; } if(e.cancelable) e.preventDefault(); los(); },{passive:false});
+  st.addEventListener('touchcancel',()=>{ if(LI.an){ LI.an=LI.zieht=false; plStrich(); } });
+  st.addEventListener('mousedown',e=>{ if(e.button||!ab(e.clientX,e.clientY,e.target)) return; const m=q=>{ if(LI.an) zug(q.clientX,q.clientY); }, u=()=>{ removeEventListener('mousemove',m); removeEventListener('mouseup',u); if(LI.an&&!DR.justDragged) los(); LI.an=false; }; addEventListener('mousemove',m); addEventListener('mouseup',u); });
+  st.addEventListener('click',e=>{ if(!PL.on&&frei()&&e.target.closest('[data-lineal]')){ e.stopPropagation(); e.preventDefault(); } },true); }
 // =================== Zurück-Taste (Android) und Notfall-Sicherung (Manu 14.11.) ===================
 // Zurück schließt nur die oberste Ebene (Pop-up → Menü/Fenster → Bearbeiten-Feld → Edit-Modus → Zuhören/Aufnahme/Play → Akkord-Ansicht).
 // Chrome überspringt beim Zurück Verlaufseinträge, die ohne Berührung angelegt wurden – deshalb wird der Schutz-Eintrag bei jeder Berührung (neu) gesetzt.

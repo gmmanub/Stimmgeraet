@@ -117,7 +117,7 @@ function bdMale(ganz){ if(BD.v!=='spiel'||!BD.S) return; const x=bdJetzt()||0, {
   const qn=bdVoraus(q), kn=BD.Z&&(BD.an||ganz)&&qn>=0?Math.floor(qn/nb):-1; if(kn!==BD.kn||ganz){ if(BD.T[BD.kn]) BD.T[BD.kn].classList.remove('nx'); BD.kn=kn; if(BD.an&&kn!==k&&BD.T[kn]) BD.T[kn].classList.add('nx'); }
   let wo; if(BD.vor&&UHR.ctx.currentTime<BD.startCtx-.02){ const n=clamp(Math.floor((UHR.ctx.currentTime-BD.vor.ab)/BD.vor.d)+1,1,BD.vor.nb); wo=t('band.vorzaehler',{n}); } else if(!BD.Z) wo=bdZ(x)+' / '+bdZ(bdEnde()); else if(q<0) wo=t('band.vorlauf',{n:Math.max(1,Math.ceil(BD.Z[0]-x))}); else if(i<0) wo=t('band.schluss'); else wo=t('band.wo',{teil:teile[segs[i].teil].name,n:k+1});
   if(wo!==BD.wo||ganz){ BD.wo=wo; $('#bWo').textContent=wo; }
-  const sl=i<0?-1:Math.floor(q)%nb; if(sl!==BD.sl||ganz){ BD.sl=sl; const e=$('#bSchl'); if(e.childElementCount!==nb){ e.textContent=''; for(let j=0;j<nb;j++) e.append(bdEl('i')); } [...e.children].forEach((d,j)=>d.classList.toggle('a',j===sl)); }
+  const sl=i<0?-1:Math.floor(q)%nb; if(sl!==BD.sl||ganz){ BD.sl=sl; } if(BD.T[k]&&BD.T[k].sl!==sl){ BD.T[k].sl=sl; BD.T[k].style.setProperty('--sl',(sl+1)/nb); } // Linie unten im laufenden Takt, springt je Schlag (Manu 25.12.)
   if(bdE().karaoke) bdKaraoke(q,k,ganz); if(BD.Z&&(BD.an||ganz)) bdRolle(q,ganz&&!BD.an); }
 // Das Feld ist so hoch wie die längste Zeile, damit das Blatt darunter nicht springt.
 // Karaoke, Takt für Takt: Zeile groß, der laufende Takt farbig, darunter die nächste Zeile. Nächste Zeile erscheint einen Takt vor ihrem Einsatz groß.
