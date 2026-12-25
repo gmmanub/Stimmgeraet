@@ -338,3 +338,10 @@ html.crec #newver,html.ced #newver{display:none!important}
 
 /* Blatt: laufender Takt und Strich */
 #plFl{fill:rgb(15 25 36);mix-blend-mode:plus-lighter}html.day #plFl{fill:rgb(230 240 252);mix-blend-mode:multiply} /* ergibt --lauf auf --bg, Linien und Zahlen bleiben lesbar */#plHead{fill:var(--laufl)}#plStrich{color:var(--strich)}
+
+/* Akkord-Ansicht mit offener Band-Spur (js/spur-tab.js) */
+.cspl,.cspe,#cspFertig{display:none}#cspur{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#chords.spur :is(#cmet,#ccap,#ckapo,#csong,#cplay,#cmic,#clist,#cmTest,#cmStuecke,#cmSLoad,#cmStaende,#cmCapSave,#cmLoad,#cmRestore,#creset,#cmChk){display:none}#chords.spur #ctempo{pointer-events:none;flex:1}
+#chords.spur .cspl{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.cspl span{flex:1;min-width:0;line-height:1.25}.cspl small{display:block;font-size:14px;color:var(--soft)}.cspl b{font-size:18px;font-weight:700}.cspl button{width:52px;height:46px;flex:none;border:1px solid var(--line);border-radius:10px;font-size:22px;touch-action:manipulation}.cspl.on{border-color:var(--acc)}
+#chords.spur .cspe:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 14px;font-size:13px;color:var(--muted)}.cspe button{color:var(--acc);min-height:44px;padding:0 0 0 16px;font-size:14px}
+#chords.spur #cspFertig{display:block;min-height:50px;padding:0 24px;border-radius:14px;background:var(--acc);color:var(--bg);font-size:16px;font-weight:700}

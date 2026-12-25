@@ -42,7 +42,7 @@ $('#cstrip').addEventListener('click',e=>{ if(DR.justDragged||performance.now()<
     if(best&&bd<SC*1.2){ openEdit(CH.ev[+best.dataset.i]); return; } } }
   // Tippen in die Akkordzeile über dem Tab: dort einen Akkord eintragen (Art danach wählen); liegt dort schon einer, wird er geöffnet statt ein zweiter darübergelegt
   const cl=e.target.closest('[data-clane]');
-  if(cl&&!CH.mic){ const svg=cl.ownerSVGElement, r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width); let t;
+  if(cl&&CH.spur){ emptyTap(null); return; } if(cl&&!CH.mic){ const svg=cl.ownerSVGElement, r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width); let t;
     if(cl.dataset.bar!=null){ const bb=sheetBars()[+cl.dataset.bar]; if(!bb) return; t=bb.a+clamp((x-+cl.dataset.x0)/+cl.dataset.w,0,0.999)*(bb.b-bb.a); }
     else t=Math.max(0,(x-40)/LAY.px);
     t=snapT(t,2); const ex=CH.ev.find(y=>y.type!=='note'&&Math.abs(y.t-t)<0.03); if(ex){ openEdit(ex); return; }
@@ -126,7 +126,7 @@ $('#eDel').addEventListener('click',()=>{const x=ED.ev; if(!x) return; snap(); i
   closeEdit();});
 $('#eArt').addEventListener('click',e=>{const b=e.target.closest('button'); const x=ED.ev; if(!b||!x) return; snap(); x.art=b.dataset.a;
   // merken: gebundene Spieltechnik je Abstand zum vorigen Ton auf derselben Saite
-  if(x.art!=='pick'){ let pv=null; for(let k=CH.ev.indexOf(x)-1;k>=0;k--){const q=CH.ev[k]; if(q.type==='note'){ if(q.s===x.s&&x.t-q.t<1.5) pv=q; break; } }
+  if(x.art!=='pick'&&!CH.spur){ let pv=null; for(let k=CH.ev.indexOf(x)-1;k>=0;k--){const q=CH.ev[k]; if(q.type==='note'){ if(q.s===x.s&&x.t-q.t<1.5) pv=q; break; } }
     if(pv&&pv.m!==x.m){ S.artPref=Object.assign({},S.artPref||{},{[String(x.m-pv.m)]:x.art}); save(); } } x.edited=true; lessonSync(x); renderEdit(); CH.stripKey='';});
 $('#eFret').addEventListener('click',e=>{const b=e.target.closest('button'); const x=ED.ev; if(!b||!x) return; snap(); x.f=+b.dataset.f; x.m=OPEN_M[x.s]+x.f; x.key='note|'+x.m; x.edited=true; learnNote(x,'map'); lessonSync(x); renderEdit(); CH.stripKey='';});
 $('#eStr').addEventListener('click',e=>{const b=e.target.closest('button'); const x=ED.ev; if(!b||!x) return; snap(); const s=+b.dataset.s; x.s=s; x.f=x.m-OPEN_M[s]; x.edited=true; lessonSync(x); if(x.type==='note') learnString(x); renderEdit(); CH.stripKey='';});

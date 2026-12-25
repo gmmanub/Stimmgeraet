@@ -342,6 +342,10 @@
     {
      "t": "Im Menü ⋯ kannst du den Vorzähler an- und ausschalten.",
      "z": "#bMenue"
+    },
+    {
+     "t": "Metronom ohne Lied: lange auf „Klick“ drücken.",
+     "z": "#bKlick"
     }
    ],
    "fragen": [
@@ -353,7 +357,9 @@
     "taktgeber",
     "klick schneller",
     "klick doppelt",
-    "klick halb"
+    "klick halb",
+    "metronom ohne lied",
+    "nur metronom"
    ],
    "tipp": "Der Klick folgt der Band, auch wenn das Tempo schwankt.",
    "tun": "Klick an"
@@ -643,6 +649,45 @@
    "fenster": [
     "band.spuren"
    ]
+  },
+  {
+   "id": "spurtab",
+   "kap": "spuren",
+   "titel": "Tab zu deiner Spur",
+   "kurz": "Die App hört deine Gitarrenspur ab und schreibt den Tab. Du korrigierst.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Bei deiner Spur auf „Tab“ tippen. Beim ersten Mal lädt die App rund 34 MB."
+    },
+    {
+     "t": "Mit − und + einstellen, um welchen Bund du gespielt hast. Sind Takte markiert, gilt es nur für diese."
+    },
+    {
+     "t": "Einen Ton antippen, um ihn zu ändern. Von Hand geänderte Töne bleiben stehen."
+    },
+    {
+     "t": "„Fertig“: Der Tab steht im Blatt. „Tab“ schaltet ihn an und aus, lange drücken wählt, von wem."
+    }
+   ],
+   "fragen": [
+    "spur als tab",
+    "tab bearbeiten",
+    "tab von der spur",
+    "lead als tab",
+    "noten von meiner spur",
+    "welcher bund",
+    "lage ändern",
+    "tab ausblenden",
+    "tab von wem anzeigen",
+    "echo töne"
+   ],
+   "tipp": "Leise Echos vom Delay blendet die App aus. „Zeigen“ holt sie grau zurück.",
+   "tun": "Spuren"
   },
   {
    "id": "umbenennen",
@@ -1151,7 +1196,7 @@
    "karaoke"
   ],
   "#bKlick": [
-   "Metronom, das genau der Band folgt.",
+   "Metronom, das genau der Band folgt. Lange drücken: Metronom ohne Lied.",
    "klick"
   ],
   "#bCapo": [
@@ -1225,6 +1270,10 @@
   "#homeSet": [
    "Einstellungen für die ganze App.",
    "hell"
+  ],
+  "#bTabK": [
+   "Zeigt den Tab einer Spur im Blatt. Lange drücken: auswählen, von wem.",
+   "spurtab"
   ]
  },
  "gleich": [

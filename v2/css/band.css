@@ -75,3 +75,9 @@ html.day #band{--bac:#1f6aa8;--bac:hsl(from var(--acc) h 58% 41%);--bon:color-mi
 #band.buehne .bg{grid-template-columns:minmax(0,1fr)}#band.buehne .bs b{font-size:30px;line-height:1.2}#band.buehne .bs span{font-size:22px;line-height:1.3}#band.buehne .bt{padding:20px 0 10px}#band.buehne #bBlatt h2{font-size:20px}#band.buehne .bn{font-size:17px}
 @media(min-width:700px){#band.buehne .bg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #bFen .bwarn{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border:1px solid var(--bamb);border-radius:10px;font-size:15px;line-height:1.4}#bFen .bwarn span{flex:1}
+
+/* Tab im Player und an der Spur */
+.bt{--zell:var(--bcell)}.bt.on{--zell:var(--lauf)}#band .bt.wa{--zell:var(--bon)}.btab{flex:1 0 100%;padding:3px 0 0 6px;pointer-events:none;overflow:hidden}.btab svg{display:block}
+#bFen .bspur .bstell{gap:6px}#bFen .bspur .bstell>button{padding-inline:8px}#bFen .bspur .bstell>button.still{width:34px}
+#band .btw[aria-pressed]{display:flex;justify-content:space-between;align-items:center;gap:10px}.btw span{color:var(--muted);font-size:14px}.btw.leer b{color:var(--muted);font-weight:400}
+#bFen .blauf{margin:12px 0;width:100%}#bFen .blauf i{background:var(--bac)}#bFen .bgross{font-size:28px}#bTabK,#bKlick{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}

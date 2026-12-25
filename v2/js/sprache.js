@@ -207,7 +207,7 @@ function voxPart(t){ let k=null,name=null; for(const [key,nm,re] of TEILW){ if(n
     const p0=P.find(x=>x.abPass===ps[pass-1]), p1=P.find(x=>x.abPass===ps[pass]); a=barA(p0.t); if(p1) e=barA(p1.t); txt=lab+', '+pass+'. Durchlauf'; }
   return {a,e,txt}; }
 // Weitere Befehle, jeweils dieselbe Funktion wie der Knopf
-function voxExtra(t,P,cur,nb){
+function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r; }
   if(/HINW(NEXT|PREV)/.test(t)){ const L=CH.ev.filter(e=>e.chk).sort((a,b)=>a.t-b.t); if(!L.length) return {ok:1,txt:'Keine Hinweise (mehr) da',nosnap:1};
     const ref=CH.hintT??-1, nx=/NEXT/.test(t)?(L.find(e=>e.t>ref+1e-3)||L[0]):([...L].reverse().find(e=>e.t<ref-1e-3)||L[L.length-1]); const why=nx.chkWhy||'';
     CH.hintT=nx.t; if(CH.edm) setEditMode(false); openEdit(nx); const k=sheetBars().findIndex(b=>nx.t>=b.a-1e-3&&nx.t<b.b); return {ok:1,txt:'Hinweis in Takt '+(k+1)+(why?' · '+why:'')+' · noch '+(L.length-1),nosnap:1}; }
@@ -295,10 +295,10 @@ const VOXLOG=[]; // Sprachprotokoll (kommt in den Mitschnitt): gehört, verstand
 function voxRun(alts){ if(typeof hfIstFrage==='function'&&hfIstFrage(alts[0]||'')&&!/^\s*hilfe\W*$/i.test(alts[0])){ hfFrage(alts[0]); return; } let best=null; const edm0=CH.edm, sel0=CH.sel.size>0;
   // Ablauf vorgeben („Strophe: G 6, E-Moll 2, mal 3 …“, „Ablauf: Strophe, Refrain“, „Ablauf aus“) – eigener Weg, ein Rückgängig-Schritt
   const playish=a=>/(^|[\s,])(play|plei|blay|spiel\w*|abspiel\w*|anhören|vorspielen|stopp?|loop\w*|schleife)(?=[\s,.!?]|$)/i.test(a);
-  const ab=alts.find(a=>ABLAUF_RE.test(a)&&!playish(a)); if(ab){ const n0=UNDO.length, r=ablaufCmd(ab); VOX.snaps=Math.max(0,UNDO.length-n0); undoUI();
+  const ab=!CH.spur&&alts.find(a=>ABLAUF_RE.test(a)&&!playish(a)); if(ab){ const n0=UNDO.length, r=ablaufCmd(ab); VOX.snaps=Math.max(0,UNDO.length-n0); undoUI();
     if(VOXLOG.length<500) VOXLOG.push({when:new Date().toISOString(),heard:alts.slice(0,3),used:ab,norm:['ablauf'],done:r.ok?[r.txt]:[],bad:r.ok?[]:[r.txt],steps:VOX.snaps});
     voxMsg((r.ok?'Verstanden: ':'')+r.txt+(r.ok?'':' · gehört: „'+ab+'“'),VOX.snaps>0); return; }
-  const isCmd=x=>/takt|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|HILFE|NFRESTORE|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
+  const isCmd=x=>/takt|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|HILFE|NFRESTORE|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
   for(const raw of alts){ const P0=voxNorm(raw).split(/ (?:und dann|danach|dann) /), parts=[]; P0.forEach(x=>{ if(parts.length&&!isCmd(x)) parts[parts.length-1]+=' , '+x; else parts.push(x); }); const sim=[];
     // Trockenlauf geht nicht ohne Seiteneffekte – nimm die erste Variante, deren erster Teil erkannt wird
     best={raw,parts}; if(parts.some(x=>/takt|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|S\d|bund|slide|hammeron|pulloff|anschlag|moll|dur|MARKWEG|ALLESIM/.test(x))) break; }
