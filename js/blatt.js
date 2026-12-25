@@ -9,8 +9,8 @@ function sheetBars(){ const bars=[];
     if(!g.auto&&L[L.length-1]<end-1e-3) L.push(L[L.length-1]+g.bar);
     for(let k=0;k+1<L.length;k++) bars.push({a:L[k],b:L[k+1],g,gi}); });
   bars.forEach(bb=>bb.ev=CH.ev.filter(e=>e.t>=bb.a-1e-3&&e.t<bb.b-1e-3));
-  while(bars.length&&!bars[0].ev.length) bars.shift();
-  while(bars.length>1&&!bars[bars.length-1].ev.length) bars.pop();
+  if(!CH.spur) while(bars.length&&!bars[0].ev.length) bars.shift(); // Band-Spur: Takt 1 bleibt Takt 1
+  if(!CH.spur) while(bars.length>1&&!bars[bars.length-1].ev.length) bars.pop();
   return bars;
 }
 function sheetSVG(){
@@ -74,7 +74,7 @@ function sheetSVG(){
             const up=pv?e.f>=pv.f:true, sym=e.art==='slide'?(up?'/':'\\'):e.art, pp=pv&&pos.get(pv), mx=pp&&pp.y===y?(pp.x+x)/2:x-D*.8;
             o+=`<text x="${mx}" y="${y-D*.75}" text-anchor="middle" font-size="${Math.round(D*.62)}" font-style="${e.art==='slide'?'normal':'italic'}" fill="var(--acc)" opacity=".85">${sym}</text>`; }
           if(sel) o+=`<rect x="${x-D*.8}" y="${y-D*.9}" width="${D*1.6}" height="${D*1.8}" rx="7" fill="var(--acc)" opacity=".22"/>`;
-          o+=`<rect x="${x-D*.42*n-1}" y="${y-D*.62}" width="${D*.84*n+2}" height="${D*1.15}" fill="${sel?'none':'var(--bg)'}"/><text x="${x}" y="${y+D*.36}" text-anchor="middle" font-size="${D}" font-weight="500" fill="var(--acc)">${e.f}</text>`;
+          o+=`<rect x="${x-D*.42*n-1}" y="${y-D*.62}" width="${D*.84*n+2}" height="${D*1.15}" fill="${sel?'none':'var(--bg)'}"/><text x="${x}" y="${y+D*.36}" text-anchor="middle" font-size="${D}" font-weight="500" fill="var(--${e.echo?'muted':'acc'})">${e.f}</text>`;
           o+=`<rect data-i="${i}" x="${x-D*.8}" y="${y-C*.5}" width="${D*1.6}" height="${C}" fill="transparent" style="cursor:pointer"/>`; return; }
         const p=labelParts(e);
         if(e.chk&&!sel) o+=`<rect x="${x-Math.max(Lb,D)*1.05}" y="${cy-Lb*1.05}" width="${Math.max(Lb,D)*2.1}" height="${top+5*C+D*.6-cy+Lb*1.05}" rx="8" pointer-events="none" fill="var(--hint)" fill-opacity=".10" stroke="var(--hint)" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="4 3"/>`;
@@ -83,6 +83,7 @@ function sheetSVG(){
         if(e.f&&CF){ const D2=D*.82; e.f.forEach((f,s)=>{ if(f<0) return; const y=top+(5-s)*C, n=String(f).length;
           o+=`<rect x="${x-D2*.42*n-1}" y="${y-D2*.62}" width="${D2*.84*n+2}" height="${D2*1.15}" fill="${sel?'none':'var(--bg)'}"/><text x="${x}" y="${y+D2*.36}" text-anchor="middle" font-size="${D2}" fill="var(--muted)">${f}</text>`; }); }
         o+=`<rect data-i="${i}" x="${x-Math.max(Lb,D)*1.1}" y="${y0+12}" width="${Math.max(Lb,D)*2.2}" height="${top+5*C+C*.5-y0-12}" fill="transparent" style="cursor:pointer"/>`; });
+      if(CH.spur){ let xe=-1e9; const fa=Lb*.8; (CH.spur.akk[bars.indexOf(bb)]||[]).forEach(([r,n])=>{ const x=Math.max(xe,x0+padL+r*(w-padL-padR)-fa*.3); xe=x+fa*(.62*n.length+.4); o+=`<text x="${x.toFixed(1)}" y="${cy}" font-size="${fa.toFixed(1)}" font-weight="600" fill="var(--text)" pointer-events="none">${txEsc(n)}</text>`; }); } // Akkorde vom Band-Stück
       // Taktnummer zuletzt: liegt über dem Akkord-Trefferfeld (antippen im Edit-Modus, lange drücken = Edit + Takt wählen)
       if(CH.edm&&ED.prop){ const bi=bars.indexOf(bb), nbb=bb.g.beats; ED.prop.forEach(pr=>{ const a=Math.max(pr.pos,bi*nbb), b=Math.min(pr.pos+pr.len,(bi+1)*nbb); if(b<=a) return;
         const xa=x0+(a-bi*nbb)/nbb*w, xb=x0+(b-bi*nbb)/nbb*w; o+=`<rect x="${xa}" y="${y0+4}" width="${xb-xa}" height="${top+5*C-y0}" pointer-events="none" fill="var(--sim)" fill-opacity="${pr.on?.16:.05}" stroke="var(--sim)" stroke-opacity="${pr.on?.7:.25}" stroke-dasharray="4 3"/>`; }); }
@@ -118,7 +119,7 @@ function sheetTimeAt(cx,cy){ const svg=$('#cstrip svg'); if(!svg||!SHEET.geo.len
   let g=row.find(q=>x>=q.xl&&x<q.xr); if(!g) g=x<row[0].xl?row[0]:row[row.length-1];
   return g.a+clamp((x-g.x0)/g.w,0,0.999)*(g.b-g.a); }
 // Blatt außerhalb der Aufnahme, Streifen nur als Live-Anzeige während der Aufnahme
-function inSheetView(){ return !CH.mic&&CH.ev.length>0; }
+function inSheetView(){ return !CH.mic&&(CH.ev.length>0||!!CH.spur); }
 function viewUI(){}
 // Tempo halbieren / verdoppeln (z. B. 124 → 62 BPM, wenn Manu den Puls halb so schnell zählt); die App merkt sich die Wahl
 function tempoBtn(f){ if(!CH.grids.length) return; snap(); CH.grids.forEach(g=>tempoScale(g,f));

@@ -401,7 +401,7 @@ function stripSVG(){
 function renderStrip(){
   chkUI();
   const key=(ED.ev?CH.ev.indexOf(ED.ev):-1)+'#'+CH.ev.map(e=>e.key+'@'+e.t.toFixed(2)+(e.type==='note'?e.s+'/'+e.f+(e.art||''):(e.f?e.f.join(','):''))+(e.chk?'!':'')+(e.part||'')).join(';')+'|'+S.notation+'|'+CH.mic+'|'+Math.floor(CH.tNow*6)+'|'+CH.grids.map(g=>g.lines.map(x=>x.toFixed(2)).join(':')+(g.end==null?'':'/'+g.end.toFixed(2))).join(',')+'|'+(DR.active?1:0)+'|'+LAY.px+'|'+(S.chordFrets!==false)+'|'+(DR.snapTo!=null?DR.snapTo.toFixed(2):'');
-  const sh=!CH.mic&&CH.ev.length>0;
+  const sh=!CH.mic&&(CH.ev.length>0||!!CH.spur);
   if(key+sh+($('#cstrip').clientWidth)===CH.stripKey) return; CH.stripKey=key+sh+($('#cstrip').clientWidth);
   const el=$('#cstrip'); el.classList.toggle('blatt',sh); el.innerHTML=sh?sheetSVG():stripSVG(); viewUI(); chordsUI(); if(ED.ev) requestAnimationFrame(()=>edPlace(false));
   if(sh){ $('#cstripnote').textContent=''; $('#chelp').textContent='Antippen = bearbeiten · über dem Tab antippen = Akkord eintragen · leere Saite antippen = Ton eintragen · lange drücken und ziehen = verschieben'; alignUI(); capUI(); undoUI(); zoomUI(); return; }
@@ -551,7 +551,7 @@ function startChords(){ checkVersion(false);
   setMicUI();
   CH.running=true; cancelAnimationFrame(CH.raf); CH.raf=requestAnimationFrame(chordFrame);
 }
-function stopChords(){
+function stopChords(){ if(CH.spur){ spZu(); return; }
   try{ NF.save(true); }catch(e){} closeEdit(); chordMicOff(); metPreview(false); if(typeof PL!=='undefined') plStop(); $('#msheet').classList.remove('on'); CH.running=false; cancelAnimationFrame(CH.raf); CH.eng=null;
   $('#chords').classList.remove('on'); root.classList.remove('inch','crec','ced'); closeCPops(); closeCMenu(); $('#hsheet').classList.remove('on');
 }

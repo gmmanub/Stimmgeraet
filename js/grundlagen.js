@@ -91,6 +91,11 @@ function fit(cv){
 }
 
 
+// Lange drücken (≈ 0,45 s) ruft fn auf, kurzes Tippen bleibt, was es ist
+function langDruck(b,fn){ let tm=0, x=0, y=0; const weg=()=>clearTimeout(tm);
+  // Das Loslassen darf weder den Knopf auslösen noch das eben geöffnete Fenster unter dem Finger treffen
+  const schluck=()=>{ const s=e=>{ e.stopImmediatePropagation(); e.preventDefault(); }, los=()=>{ ['pointerup','pointercancel'].forEach(n=>removeEventListener(n,los,true)); setTimeout(()=>removeEventListener('click',s,true),400); }; addEventListener('click',s,true); ['pointerup','pointercancel'].forEach(n=>addEventListener(n,los,true)); };
+  b.addEventListener('pointerdown',e=>{ if(e.button) return; weg(); x=e.clientX; y=e.clientY; tm=setTimeout(()=>{ if(navigator.vibrate) try{ navigator.vibrate(15); }catch(q){} schluck(); fn(); },450); }); b.addEventListener('pointermove',e=>{ if(Math.hypot(e.clientX-x,e.clientY-y)>12) weg(); }); ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,weg)); b.addEventListener('contextmenu',e=>e.preventDefault()); }
 // Gedrückthalten zählt schneller (Manu 25.12.): gilt von selbst für jeden Knopf, der nur aus „−“, „+“, „−5“, „+10“ … besteht, auch in künftigen Fenstern.
 // Ausnahme: data-einzeln am Knopf. Teures (Speichern, Wiedergabe neu starten) in nachHalt() packen, das läuft dann einmal beim Loslassen.
 const HALT={b:null,t:0,n:0,x:0,y:0,nach:new Map(),schluck:null};
