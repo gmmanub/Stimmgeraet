@@ -1050,7 +1050,10 @@
      "z": "#launch"
     },
     {
-     "t": "Eine Saite anschlagen und drehen, bis der Balken in der Mitte leuchtet."
+     "t": "Eine Saite anschlagen und drehen, bis der Zeiger in der Mitte steht und die Skala blau leuchtet. Gestimmte Saiten bleiben unten blau."
+    },
+    {
+     "t": "Zeigt es die falsche Saite? Unten den Saitennamen antippen, dann hört es nur auf diese. Nochmal tippen löst."
     }
    ],
    "fragen": [
@@ -1171,10 +1174,6 @@
   "#bNx": [
    "Der nächste Akkord.",
    "mitspielen"
-  ],
-  "#bSchl": [
-   "Zählt die Schläge im Takt mit.",
-   "klick"
   ],
   ".bn": [
    "Ein Kommentar. Antippen zum Ändern.",

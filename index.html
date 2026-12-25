@@ -11,15 +11,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2026-12-22.0500">
-<link rel="stylesheet" href="css/band.css?v=2026-12-22.0500">
-<link rel="stylesheet" href="css/hilfe.css?v=2026-12-22.0500">
+<link rel="stylesheet" href="css/app.css?v=2026-12-25.1200">
+<link rel="stylesheet" href="css/band.css?v=2026-12-25.1200">
+<link rel="stylesheet" href="css/hilfe.css?v=2026-12-25.1200">
 </head>
 <body>
 
 <main id="home" class="screen drei">
   <div class="top">
-    <div class="brand">Gitarre<small>Version 2</small></div>
+    <div class="brand">Gitarre<small>Version 2.1</small></div>
     <button class="iconbtn" id="homeHf" data-ta="hilfe.sogehts" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button>
     <button class="iconbtn" id="homeSet" aria-label="Einstellungen öffnen">
       <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
@@ -138,7 +138,7 @@
     <div class="binhalt"><div class="breihe"><button id="bEinf" data-t="band.einfuegen"></button></div><textarea id="bText" spellcheck="false" autocapitalize="off" data-ta="band.block"></textarea><div id="bPruef"></div>
       <p class="bklang" id="bKlangN"></p><div class="breihe"><button id="bKlangK" data-t="band.klangWaehlen"></button><button class="haupt" id="bFertig" data-t="band.fertig"></button><input type="file" id="bKlangF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac" hidden></div></div></div>
   <div class="bv bvp"><div class="bkopf"><button class="still" id="bPZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bTitel"></h1><button class="still" id="bVollB" data-ta="band.vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="still" id="bMenue" data-ta="band.menue"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button></div>
-    <div class="bjetzt"><div><div id="bWo"></div><div class="bakk"><span id="bAk"></span><span id="bNx"></span></div></div><svg id="bGr" viewBox="0 0 92 100" role="img" data-ta="band.griffbild"></svg></div><div class="bschl" id="bSchl"></div>
+    <div class="bjetzt"><div><div id="bWo"></div><div class="bakk"><span id="bAk"></span><span id="bNx"></span></div></div><svg id="bGr" viewBox="0 0 92 100" role="img" data-ta="band.griffbild"></svg></div>
     <div id="bKar"><div id="bKa"></div><div id="bKn"></div></div><div id="bMeld" role="status"></div><div id="bBlatt"></div>
     <div class="bbu"><button id="bBuZu" data-t="band.buehneZu"></button><button id="bBuM" data-ta="tempo.minus">−</button><b id="bBuT"></b><button id="bBuP" data-ta="tempo.plus">+</button></div>
     <div class="bfuss"><canvas id="bWelle" role="slider" tabindex="0" data-ta="band.stelle" aria-valuemin="0"></canvas><div class="breihe"><button id="bVox" aria-pressed="false" data-ta="band.sprechen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button><button class="haupt" id="bPlay"></button><button id="bLoop" data-t="band.loop"></button><button id="bTempo"></button><button id="bSpurK"></button></div>
@@ -150,19 +150,17 @@
 </section>
 
 <section id="tuner" class="screen" aria-label="Stimmgerät">
+  <div id="tschein" aria-hidden="true"></div>
   <div class="tbar">
-    <button class="iconbtn" id="close" aria-label="Stimmgerät schließen">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <button class="chip" id="tchip" aria-label="Stimmung und Kammerton ändern"></button>
+    <button class="iconbtn" id="close" aria-label="Stimmgerät schließen"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <b>Stimmgerät</b><button id="tchip" aria-label="Stimmung und Kammerton ändern"></button><span class="spacer"></span>
+    <button class="iconbtn" id="tset" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
   </div>
   <div class="banner" id="banner"></div>
   <div class="display">
-    <canvas id="meter" aria-hidden="true"></canvas>
-    <div class="notebox">
-      <div class="note idle" id="note" aria-live="polite"></div>
-      <div class="pos" id="pos"></div>
-    </div>
+    <canvas id="meter" role="img" data-ta="stimm.skala"></canvas>
+    <div class="notebox"><div class="note idle" id="note" aria-live="polite"></div><div id="tfest" aria-live="polite"></div></div>
+    <div class="tsai"><canvas id="tsaiten" aria-hidden="true"></canvas><div id="tsr" role="group" data-ta="stimm.saiten"></div></div>
   </div>
 </section>
 
@@ -175,7 +173,7 @@
     <div class="group">
       <h3>Darstellung</h3>
       <div class="seg wide" id="themeSeg"><button data-v="dark">Dunkel</button><button data-v="day">Hell</button></div>
-      <button class="row" id="waveT"><span>Wellenlinie in den Balken</span><span class="toggle" aria-hidden="true"></span></button>
+      <button class="row" id="waveT"><span>Saiten schwingen mit</span><span class="toggle" aria-hidden="true"></span></button>
     </div>
     <div class="group">
       <h3>Notenbezeichnung</h3>
@@ -206,8 +204,8 @@
       <div class="colors">
         <canvas id="wheel" aria-label="Farbrad"></canvas>
         <div class="swatches">
-          <button class="sw" data-t="acc"><i></i>Anzeige</button>
-          <button class="sw" data-t="tune"><i></i>Ton sitzt</button>
+          <button class="sw" data-farbe="acc"><i></i>Anzeige</button>
+          <button class="sw" data-farbe="tune"><i></i>Ton sitzt</button>
           <button class="sw plain" id="cReset">Standardfarben</button>
         </div>
       </div>
@@ -346,23 +344,23 @@
     </div>
   </div>
 </div>
-<script>const APP_VERSION='2026-12-22.0500';</script>
-<script src="js/grundlagen.js?v=2026-12-22.0500"></script>
-<script src="js/stimmgeraet.js?v=2026-12-22.0500"></script>
-<script src="js/uhr.js?v=2026-12-22.0500"></script>
-<script src="js/erkennung.js?v=2026-12-22.0500"></script>
-<script src="js/sicherung.js?v=2026-12-22.0500"></script>
-<script src="js/mitschnitt.js?v=2026-12-22.0500"></script>
-<script src="js/basic-pitch.js?v=2026-12-22.0500"></script>
-<script src="js/blatt.js?v=2026-12-22.0500"></script>
-<script src="js/abspielen.js?v=2026-12-22.0500"></script>
-<script src="js/speichern.js?v=2026-12-22.0500"></script>
-<script src="js/sprache.js?v=2026-12-22.0500"></script>
-<script src="js/aehnliche.js?v=2026-12-22.0500"></script>
-<script src="js/band-block.js?v=2026-12-22.0500"></script>
-<script src="js/band.js?v=2026-12-22.0500"></script>
-<script src="js/band-spuren.js?v=2026-12-22.0500"></script>
-<script src="js/hilfe.js?v=2026-12-22.0500"></script>
-<script src="js/start.js?v=2026-12-22.0500"></script>
+<script>const APP_VERSION='2026-12-25.1200';</script>
+<script src="js/grundlagen.js?v=2026-12-25.1200"></script>
+<script src="js/stimmgeraet.js?v=2026-12-25.1200"></script>
+<script src="js/uhr.js?v=2026-12-25.1200"></script>
+<script src="js/erkennung.js?v=2026-12-25.1200"></script>
+<script src="js/sicherung.js?v=2026-12-25.1200"></script>
+<script src="js/mitschnitt.js?v=2026-12-25.1200"></script>
+<script src="js/basic-pitch.js?v=2026-12-25.1200"></script>
+<script src="js/blatt.js?v=2026-12-25.1200"></script>
+<script src="js/abspielen.js?v=2026-12-25.1200"></script>
+<script src="js/speichern.js?v=2026-12-25.1200"></script>
+<script src="js/sprache.js?v=2026-12-25.1200"></script>
+<script src="js/aehnliche.js?v=2026-12-25.1200"></script>
+<script src="js/band-block.js?v=2026-12-25.1200"></script>
+<script src="js/band.js?v=2026-12-25.1200"></script>
+<script src="js/band-spuren.js?v=2026-12-25.1200"></script>
+<script src="js/hilfe.js?v=2026-12-25.1200"></script>
+<script src="js/start.js?v=2026-12-25.1200"></script>
 </body>
 </html>

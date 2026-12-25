@@ -69,48 +69,25 @@ Zwei runde Buttons untereinander: **Stimmgerät** und **Akkorde**. Darunter: akt
 
 ## 6. Modul Stimmgerät (fertig)
 
-### Aufbau
+### Aufbau (Version 2.1, Manu 24./25.12.)
 Mikro startet beim Öffnen. Im Hintergrund wird es freigegeben und beim Zurückkommen wieder eingeschaltet.
 
-Oben 15 breite Balken (große Fläche), darunter groß der Ton, darunter Saite und Bund. Keine Cent-/Hz-Anzeige, keine Textzeile, kein Strobe, kein Richtungsstreifen (bewusst entfernt).
+Oben analoge Zeigerskala (eckig, helles Zifferblatt), darunter groß der Ton, unten sechs Saiten mit dem Namen im Kreis. Keine Cent-/Hz-Zahl als Text, kein Griffbrett, keine Zusatztexte (Manu: überladen). Tippen auf „Standard, 440 Hz“ öffnet Stimmung und Kammerton.
 
-### Zielbestimmung
-- Nahe an einer leeren Saite (≤ 1,5 Halbtöne): Ziel ist diese Saite.
-- Tiefer als die tiefste Saite: Ziel ist die tiefste Saite (lockere Saite).
-- Sonst: gegriffener Ton, chromatisch angezeigt. Die eingestellte Stimmung bleibt erhalten.
+### Zielbestimmung (`computeTarget`)
+- Nahe an einer leeren Saite (≤ 1,5 Halbtöne): Ziel ist diese Saite. **Ausnahme:** Liegt der Ton höchstens 20 Cent neben einem Halbton, gilt er als gegriffen (B-Saite, Bund 1 = C).
+- Tiefer als die tiefste Saite: Ziel ist die tiefste Saite (lockere Saite). Sonst: gegriffener Ton, chromatisch.
 - Kontinuität: Beim gleitenden Hoch-/Runterstimmen bleibt die App bei der Saite.
-- Mehr als 50 Cent daneben: äußerster Balken auf der passenden Seite leuchtet; klein links neben dem Zielton der gehörte Ton („D♯ → E“).
-- Saite/Bund: alle möglichen Griffe (max. 3) in fester Reihenfolge, der wahrscheinlichste hervorgehoben.
-
-### Balken und Welle (abgestimmte Werte, `const P` im Code)
-| Parameter | Wert |
-|---|---|
-| Wellen über die Breite (FQ) | 1,5 |
-| Tempo der Welle (SP) | 0,8 |
-| Überschwingen (OV) | 1,0 |
-| Saitendicke (TH) | 2 |
-| Zieldicke (TT) | 71, nach oben/unten weich auslaufend |
-| Ziel-Deckkraft (TO) | 0,60 |
-| Helligkeit Balken (BR) | 1,25 |
-| Abstufung außen→innen (G) | 0,15 |
-| Mittelbalken: Einblendbereich (FR) | 27 Cent |
-| Mittelbalken: Vorab-Stärke (FS) | 0,40 |
-| Übergang ins Ziel (TR) | 0,9 s |
-| Kurve des Aufbaus (CU) | 1,2 |
-| Lichteffekt (SW) | 0,60 |
-| Tempo Lichteffekt (SS) | 2,2 |
-| Nachleuchten (AG) | 0,90 |
+- **Saite festhalten:** Namen antippen, verglichen wird nur noch mit ihr; nochmal tippen löst. Nötig, wenn eine Saite ziemlich genau einen Halbton verstimmt ist.
+- Mehr als 50 Cent daneben: links klein der gehörte Ton („A♯ → B“).
+- Gegriffen: unter dem Saitennamen steht der Bund, immer die Stelle mit dem tiefsten Bund (hörbar ist nur der Ton, nicht die Saite).
+- Geprüft mit künstlichen Tönen: Bund 0–4 auf allen Saiten 30/30 (vorher 19/30).
 
 ### Verhalten
-- Welle nur innerhalb der Balken sichtbar, in der Mitte und an den Rändern fixiert, läuft von der Mitte nach außen.
-- Ziellinie schwingt mit der Lautstärke. Saitenlinie: zu hoch → wölbt sich nach oben, zu tief → nach unten; in Richtung der Verstimmung stärker, leichtes Überschwingen über die Ziellinie.
-- Saitenlinie ist nie im Mittelbalken sichtbar.
-- Leuchten nur auf der Seite, von der man kommt – **nie über die Mitte hinaus**, auch nicht beim Nachfedern.
-- Mittelbalken unsichtbar, blendet beim Annähern weich ein.
-- **Treffer (±2 Cent, 0,2 s stabil):** Mitte kommt weich an → erst danach läuft ein Lichtimpuls symmetrisch von der Mitte nach außen → alle Balken leuchten nach, Nachbarn der Mitte fast so hell wie die Mitte. Saitenlinie blendet aus, Ziellinie leuchtet heller und verschmilzt mit dem Mittelbalken.
-- Buchstabe wächst weich um ca. 10 % und bleibt groß, mit Farbverlauf und kleinem Glow. **Kein Ploppen.**
-- Helligkeit folgt der Lautstärke; neuer Anschlag hellt in ca. 0,2 s weich auf.
-- **Verklingen im Stimmt-Zustand:** alles dimmt gemeinsam weich herunter, Mittelbalken zuletzt; Saitenlinie taucht dabei nicht wieder auf. Aufgehoben wird der Zustand erst durch einen neuen, nicht stimmenden Ton oder eine andere Saite.
+- Skala in der Mitte gespreizt (asinh, `SK.S0` = 9): ±10 Cent nehmen rund 40 % ein. Zeiger wie ein VU-Meter, rund 0,3 s; ohne Ton sinkt er langsam nach links.
+- **Treffer (±2 Cent, 0,2 s stabil):** Skala, Ton und Saite leuchten weich in der Farbe „Ton sitzt“. **Kein Ploppen.** Buchstabe wächst um 10 %. Beim Verklingen dimmt alles gemeinsam.
+- Gestimmte Saiten bleiben blau, bis sie 0,5 s lang mehr als 5 Cent daneben liegen oder das Stimmgerät neu geöffnet wird.
+- Die klingende Saite schwingt (Schalter „Saiten schwingen mit“). Größe folgt dem Bildschirm (`skMass`).
 
 ## 7. Modul Akkorde (Stufe 1, in Test)
 
@@ -284,7 +261,8 @@ Oben 15 breite Balken (große Fläche), darunter groß der Ton, darunter Saite u
 - **Loop per Sprache (gebaut, Manu 14.11.):** „Takt 3 bis 5 loopen“, „… in Schleife abspielen“, „… immer wieder“, „Refrain 1 loopen“, „Loop aus“ (spielt weiter). Am Bereichsende wieder vorn (kurze Lücke beim Neustart, ≈ 0,06 s). Pause/Play behält den Loop, Springen außerhalb oder „Stopp“ per Sprache beendet ihn. Loop per Finger kommt mit dem Tempo-Pop-up.
 - **Nachbesserung 14.11. nach Manus Handytest (hochgeladen als Version 2026-11-14.1310):**
   - **Während Play: irgendwo in einen Takt tippen = an den Taktanfang springen**, nichts wird ausgewählt oder bearbeitet (Finger und Maus, vor allen anderen Bearbeitern abgefangen; zwei Finger/Scrollen bleiben frei). Tipp auf eine Taktnummer meint deren Takt. Ursache des Fehlers am Handy: Getestet war nur mit Mausklick, die Finger-Verarbeitung öffnete vorher den nächsten Akkord. **Ab jetzt wird mit echten Fingertipps getestet** (Manu: die App wird am Handy bedient).
-  - **Balken nur beim Abspielen sichtbar;** bei Pause Statuszeile „Pause · Takt N“, nächstes Play dort weiter. **Balken gleitet über den Taktstrich** (im letzten Achtel zur „1“ des nächsten Takts) statt um die Randbreite zu springen (13:21, Takt 14: größter Schritt vorher 26 px, jetzt ≈ 4–8 px).
+  - **Seit 2.1 (Manu 25.12.), ersetzt den gleitenden Balken:** Beim Abspielen ist der laufende Takt zart blau hinterlegt, unten springt eine Linie je Schlag (Deutlichkeit 35 %: `--lauf`, `--laufl`), in Akkorde und Band gleich. Bei Pause zeigt ein dünner Strich, wo Play weitermacht. Die Zählzeile „1 2 3 4“ ist die Zeitleiste: tippen oder ziehen setzt den Strich, beim Ziehen frei, beim Loslassen rastet er auf Sechzehntel ein. Im Edit-Modus ist die Zeitleiste aus (dort wird ausgewählt).
+  - Früher: **Balken nur beim Abspielen sichtbar;** bei Pause Statuszeile „Pause · Takt N“, nächstes Play dort weiter. **Balken gleitet über den Taktstrich** (im letzten Achtel zur „1“ des nächsten Takts) statt um die Randbreite zu springen (13:21, Takt 14: größter Schritt vorher 26 px, jetzt ≈ 4–8 px).
   - **Markierte Takte + ▶ schlagen einen alten Loop** (Loop wandert auf die Markierung).
   - **Sprechknopf pausiert die Wiedergabe** (leiser reichte nicht: Google verstand „Katrin …“ statt „Loop von Takt 10 bis 12“); danach geht es an derselben Stelle weiter bzw. dort, wo der Befehl hinwill; „Stopp“ beendet.
 - **Taktnummern (Manu 14.11.):** fett in der Zählzeile, rechtsbündig 4 px über den Taktstrich hinaus (Nummer −4), Strich bis „1“ 10 px, rechter Rand 3 px (alles × Zoom). Oben über dem Takt keine Nummer mehr. Trefferfläche 40 × ≈ 31 px zwischen tiefer E-Saite und nächster Zeile (Akkord-Flächen enden über der Zählzeile). **Rausgezoomt (< 70 %) keine Zählzeichen**, Taktnummern bleiben.
