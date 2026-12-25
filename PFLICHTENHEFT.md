@@ -87,6 +87,7 @@ Oben analoge Zeigerskala (eckig, helles Zifferblatt), darunter groß der Ton, un
 - YIN bestimmt den Ton grob, danach misst `fein()` nur den Grundton: Tiefpass bei 1,5 × Ton (zweimal), Periode in ±3 % per normierter Übereinstimmung. Grund: Steife Stahlsaiten haben zu hohe Obertöne, YIN zeigte dadurch zu hoch an (Manus Klemm-Stimmgerät: rund 5 Cent Unterschied).
 - Geprüft: gerechnete leere Saiten vorher bis 2,2 Cent zu hoch, jetzt höchstens 0,2; mit starkem Rauschen vorher bis 5,9, jetzt höchstens 0,8. Echte Aufnahmen vom 12.11.: alte Messung im Median 0 bis 6 Cent höher als die neue.
 - **Vollbild:** Stimmgerät, Akkorde und Band öffnen im Vollbild (`js/start.js`).
+- **Band-Fenster am Laptop (2.1.2):** „Aufnehmen“ klebt unten im Fenster (`.bfest`), Mausrad scrollt auch neben dem Fenster, Pfeil- und Bildtasten ebenso, sichtbare Bildlaufleiste bei Maus.
 
 ### Verhalten
 - Skala in der Mitte gespreizt (asinh, `SK.S0` = 9): ±10 Cent nehmen rund 40 % ein. Zeiger wie ein VU-Meter, rund 0,3 s; ohne Ton sinkt er langsam nach links.
