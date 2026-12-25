@@ -89,6 +89,7 @@ Oben analoge Zeigerskala (eckig, helles Zifferblatt), darunter groß der Ton, un
 - **Vollbild:** Stimmgerät, Akkorde und Band öffnen im Vollbild (`js/start.js`).
 - **Band-Fenster am Laptop (2.1.2):** „Aufnehmen“ klebt unten im Fenster (`.bfest`), Mausrad scrollt auch neben dem Fenster, Pfeil- und Bildtasten ebenso, sichtbare Bildlaufleiste bei Maus.
 - **Gedrückthalten zählt schneller (2.1.3, Manu 25.12.):** Regel für die ganze App, zentral in `js/grundlagen.js` (`HALT`). Gilt von selbst für jeden Knopf, der nur aus −, + oder ±Zahl besteht, auch in neuen Fenstern. Start nach 0,4 s, dann immer schneller. Ausnahme per `data-einzeln` (Beat-Tempo halb/doppelt). Speichern und Neustart der Wiedergabe laufen über `nachHalt()` erst beim Loslassen.
+- **Band, kleines Paket (2.1.4, Manu 25.12.):** Klick halb/normal/doppelt im Tempo-Fenster und per Sprache, je Stück gemerkt (`st.klickMal`), folgt den Schlagzeiten; Vorzähler und Klick-WAV bleiben normal. Stimmgerät im Menü ⋯ des Stücks und per Sprache, Schließen oder Zurück führt ins Stück. Warnung oben im Aufnahme-Fenster, wenn die Band unter 30 % steht oder stumm ist, mit Knopf „Auf 100 %“; „Lead aufnehmen“ per Sprache öffnet dann erst dieses Fenster.
 
 ### Verhalten
 - Skala in der Mitte gespreizt (asinh, `SK.S0` = 9): ±10 Cent nehmen rund 40 % ein. Zeiger wie ein VU-Meter, rund 0,3 s; ohne Ton sinkt er langsam nach links.

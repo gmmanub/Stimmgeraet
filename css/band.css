@@ -74,3 +74,4 @@ html.day #band{--bac:#1f6aa8;--bac:hsl(from var(--acc) h 58% 41%);--bon:color-mi
 #band.buehne .bbu{display:flex}#band.buehne .bkopf,#band.buehne .bjetzt,#band.buehne #bWelle,#band.buehne .bfuss .breihe:last-child,#band.buehne #bLoop,#band.buehne #bTempo,#band.buehne #bSpurK{display:none}#band.buehne .bfuss{border:0}
 #band.buehne .bg{grid-template-columns:minmax(0,1fr)}#band.buehne .bs b{font-size:30px;line-height:1.2}#band.buehne .bs span{font-size:22px;line-height:1.3}#band.buehne .bt{padding:20px 0 10px}#band.buehne #bBlatt h2{font-size:20px}#band.buehne .bn{font-size:17px}
 @media(min-width:700px){#band.buehne .bg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#bFen .bwarn{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:10px 12px;border:1px solid var(--bamb);border-radius:10px;font-size:15px;line-height:1.4}#bFen .bwarn span{flex:1}

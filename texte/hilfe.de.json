@@ -336,6 +336,10 @@
      "z": "#bKlick"
     },
     {
+     "t": "Halb oder doppelt so schnell: auf die Prozentzahl tippen, unten „Klick-Geschwindigkeit“ wählen.",
+     "z": "#bTempo"
+    },
+    {
      "t": "Im Menü ⋯ kannst du den Vorzähler an- und ausschalten.",
      "z": "#bMenue"
     }
@@ -346,7 +350,10 @@
     "vorzähler",
     "einzähler",
     "einzählen",
-    "taktgeber"
+    "taktgeber",
+    "klick schneller",
+    "klick doppelt",
+    "klick halb"
    ],
    "tipp": "Der Klick folgt der Band, auch wenn das Tempo schwankt.",
    "tun": "Klick an"
@@ -1046,7 +1053,7 @@
    "ort": "start",
    "schritte": [
     {
-     "t": "Auf dem Startbildschirm „Stimmgerät“ antippen.",
+     "t": "Auf dem Startbildschirm „Stimmgerät“ antippen. In einem Band-Stück findest du es im Menü ⋯.",
      "z": "#launch"
     },
     {

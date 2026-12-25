@@ -48,7 +48,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .summary b{color:var(--text);font-weight:500}
 
 /* Tuner */
-#tuner{display:none;z-index:5}
+#tuner{display:none;z-index:6}
 #tuner.on{display:flex}
 .tbar{position:relative;display:flex;align-items:center;padding:4px 6px 0}.tbar .iconbtn{border:0;background:none}.tbar b{font-size:18px;font-weight:700}
 #tchip{min-height:44px;padding:0 8px;font-size:13px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
