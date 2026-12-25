@@ -101,7 +101,7 @@
    "id": "mitspielen",
    "kap": "start",
    "titel": "Mitspielen",
-   "kurz": "Oben siehst du groß den Akkord, der gerade dran ist, und in Blau den nächsten. Das Blatt läuft von selbst mit.",
+   "kurz": "Der laufende Takt ist blau. Bei Pause siehst du oben die Griffe: gefüllt ist der Akkord jetzt, umrandet der nächste. Das Blatt läuft von selbst mit.",
    "ort": "spiel",
    "schritte": [
     {
@@ -113,7 +113,7 @@
      "z": ".bt"
     },
     {
-     "t": "In der Wellenform kannst du an jede Stelle ziehen.",
+     "t": "Unten in der Liedleiste kannst du an jede Stelle ziehen.",
      "z": "#bWelle"
     }
    ],
@@ -126,9 +126,11 @@
     "zurückspulen",
     "wo bin ich im stück",
     "waveform",
-    "wellenform"
+    "wellenform",
+    "liedleiste",
+    "griffe groß"
    ],
-   "tipp": "Der umrandete Takt kommt als Nächstes.",
+   "tipp": "Einen Griff antippen zeigt ihn groß. Am Laptop startet und stoppt die Leertaste.",
    "tun": "Play",
    "schnell": true,
    "bild": "clip-mitspielen"
@@ -141,8 +143,12 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "„Karaoke“ antippen. Noch einmal antippen schaltet es aus.",
-     "z": "#bKarK"
+     "t": "Unten „Ansicht“ antippen.",
+     "z": "#bSicht"
+    },
+    {
+     "t": "„Karaoke“ wählen. „Blatt“ schaltet es wieder aus.",
+     "z": "#bsBlatt"
     }
    ],
    "fragen": [
@@ -165,8 +171,12 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Auf „Capo“ tippen, der Knopf wechselt zu „No Capo“ und zurück.",
-     "z": "#bCapo"
+     "t": "Unten „Ansicht“ antippen.",
+     "z": "#bSicht"
+    },
+    {
+     "t": "Bei „Akkorde“ zwischen „Capo“ und „No Capo“ wählen.",
+     "z": "#bsCapo"
     }
    ],
    "fragen": [
@@ -177,7 +187,7 @@
     "klingende akkorde",
     "no capo"
    ],
-   "tipp": "Den Knopf gibt es nur bei Stücken mit Kapodaster.",
+   "tipp": "Die Zeile gibt es nur bei Stücken mit Kapodaster.",
    "tun": "No Capo",
    "schnell": true,
    "bild": "capo"
@@ -190,14 +200,15 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "„Loop“ antippen.",
-     "z": "#bLoop"
+     "t": "Unten „Üben“ antippen.",
+     "z": "#bUeben"
     },
     {
-     "t": "Einen Teil oder die Takte wählen, dann „Loop an“."
+     "t": "Bei „Loop“ den Takt oder den Teil wählen. Mit „von“ und „bis“ stellst du es genau ein.",
+     "z": "#bsLoop"
     },
     {
-     "t": "Ausschalten: wieder „Loop“, dann „Loop aus“."
+     "t": "Ausschalten: dort „aus“."
     }
    ],
    "fragen": [
@@ -215,7 +226,7 @@
    "schnell": true,
    "bild": "clip-loop",
    "fenster": [
-    "band.loop"
+    "band.ueben"
    ]
   },
   {
@@ -226,11 +237,12 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Auf die Prozentzahl tippen.",
-     "z": "#bTempo"
+     "t": "Unten „Üben“ antippen.",
+     "z": "#bUeben"
     },
     {
-     "t": "75 % ist ein guter Anfang, dann Stück für Stück schneller."
+     "t": "Das Tempo wählen. 75 % ist ein guter Anfang, dann Stück für Stück schneller.",
+     "z": "#bsTempo"
     }
    ],
    "fragen": [
@@ -244,10 +256,7 @@
    ],
    "tun": "75 Prozent",
    "schnell": true,
-   "bild": "tempo",
-   "fenster": [
-    "band.tempo"
-   ]
+   "bild": "tempo"
   },
   {
    "id": "aufnehmen",
@@ -332,20 +341,16 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "„Klick“ antippen.",
-     "z": "#bKlick"
+     "t": "Unten „Üben“ antippen.",
+     "z": "#bUeben"
     },
     {
-     "t": "Halb oder doppelt so schnell: auf die Prozentzahl tippen, unten „Klick-Geschwindigkeit“ wählen.",
-     "z": "#bTempo"
+     "t": "Bei „Klick“ auf „an“ tippen. Darunter stehen dann halb oder doppelt so schnell und der Vorzähler.",
+     "z": "#bsKlick"
     },
     {
-     "t": "Im Menü ⋯ kannst du den Vorzähler an- und ausschalten.",
-     "z": "#bMenue"
-    },
-    {
-     "t": "Metronom ohne Lied: lange auf „Klick“ drücken.",
-     "z": "#bKlick"
+     "t": "Nur ein Metronom: „Metronom ohne Lied“. Schneller geht es, wenn du lange auf „Üben“ drückst.",
+     "z": "#bsMetro"
     }
    ],
    "fragen": [
@@ -372,8 +377,12 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "„Text“ antippen blendet den Text im Blatt aus und wieder ein.",
-     "z": "#bTxt"
+     "t": "Unten „Ansicht“ antippen.",
+     "z": "#bSicht"
+    },
+    {
+     "t": "Bei „Text“ auf „nur Akkorde“ tippen, „zeigen“ holt ihn zurück.",
+     "z": "#bsText"
     }
    ],
    "fragen": [
@@ -385,6 +394,35 @@
     "ohne text"
    ],
    "tun": "Text aus"
+  },
+  {
+   "id": "griffe",
+   "kap": "ueben",
+   "titel": "Griffe zeigen oder ausblenden",
+   "kurz": "Die Griffe stehen bei Pause über dem Blatt. Beim Spielen verschwinden sie, das Blatt bleibt dabei stehen.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Unten „Ansicht“ antippen.",
+     "z": "#bSicht"
+    },
+    {
+     "t": "Bei „Griffe“ wählen: bei Pause, immer oder nie.",
+     "z": "#bsGriffe"
+    }
+   ],
+   "fragen": [
+    "griffe ausblenden",
+    "griffbild",
+    "griffleiste",
+    "akkordbilder",
+    "griffe immer anzeigen",
+    "wo ist das griffbild"
+   ],
+   "tipp": "Dieselbe Einstellung gilt im Bereich Akkorde.",
+   "fenster": [
+    "band.ansicht"
+   ]
   },
   {
    "id": "stelle",
@@ -450,15 +488,15 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Menü ⋯ antippen.",
-     "z": "#bMenue"
+     "t": "Unten „Ansicht“ antippen.",
+     "z": "#bSicht"
     },
     {
-     "t": "„Bühnenansicht“ wählen.",
-     "z": "#bFen|band.buehneKnopf"
+     "t": "„Bühne“ wählen.",
+     "z": "#bsBlatt"
     },
     {
-     "t": "Mit − und + passt du das Tempo an.",
+     "t": "Mit − und + passt du das Tempo an. „Beenden“ führt zurück.",
      "z": "#bBuP"
     }
    ],
@@ -481,11 +519,12 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Menü ⋯ antippen.",
-     "z": "#bMenue"
+     "t": "Unten „Ansicht“ antippen.",
+     "z": "#bSicht"
     },
     {
-     "t": "Auf „Scrollen“ tippen wechselt die Art."
+     "t": "Bei „Scrollen“ zwischen „zeilenweise“ und „gleitend“ wählen.",
+     "z": "#bsRoll"
     }
    ],
    "fragen": [
@@ -505,8 +544,12 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Auf das Vollbild-Zeichen oben rechts tippen.",
-     "z": "#bVollB"
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Vollbild“ wählen.",
+     "z": "#bFen|band.vollbild"
     }
    ],
    "fragen": [
@@ -671,7 +714,7 @@
      "t": "Einen Ton antippen, um ihn zu ändern. Von Hand geänderte Töne bleiben stehen."
     },
     {
-     "t": "„Fertig“: Der Tab steht im Blatt. „Tab“ schaltet ihn an und aus, lange drücken wählt, von wem."
+     "t": "„Fertig“: Der Tab steht im Blatt. Unter „Ansicht“ wählst du, von wem. Lange auf „Ansicht“ drücken schaltet ihn an und aus."
     }
    ],
    "fragen": [
@@ -686,7 +729,7 @@
     "tab von wem anzeigen",
     "echo töne"
    ],
-   "tipp": "Leise Echos vom Delay blendet die App aus. „Zeigen“ holt sie grau zurück.",
+   "tipp": "Leise Echos vom Delay blendet die App aus. Der Knopf „Echos“ holt sie grau zurück.",
    "tun": "Spuren"
   },
   {
@@ -1171,14 +1214,6 @@
    "Startet und stoppt das Stück.",
    "mitspielen"
   ],
-  "#bLoop": [
-   "Wiederholt eine Stelle, bis du ihn ausschaltest.",
-   "loop"
-  ],
-  "#bTempo": [
-   "Macht das Stück langsamer oder schneller, ohne die Tonhöhe zu ändern.",
-   "tempo"
-  ],
   "#bSpurK": [
    "Mischpult und Aufnahme: Hier liegen alle Spuren.",
    "mischpult"
@@ -1187,45 +1222,13 @@
    "Hier sagst du der App, was sie tun soll, oder stellst eine Frage.",
    "sprache"
   ],
-  "#bTxt": [
-   "Blendet den Text im Blatt ein oder aus.",
-   "text"
-  ],
-  "#bKarK": [
-   "Zeigt den Text groß zum Mitsingen.",
-   "karaoke"
-  ],
-  "#bKlick": [
-   "Metronom, das genau der Band folgt. Lange drücken: Metronom ohne Lied.",
-   "klick"
-  ],
-  "#bCapo": [
-   "Wechselt zwischen deinen Griffen mit Kapodaster und den echten Akkorden.",
-   "capo"
-  ],
   "#bWelle": [
-   "Die ganze Aufnahme. Ziehen springt an eine andere Stelle. S steht für Strophe, R für Refrain.",
+   "Die ganze Aufnahme mit allen Teilen. Ziehen springt an eine andere Stelle, unten liegen deine Spuren.",
    "mitspielen"
   ],
   "#bMenue": [
-   "Alles Weitere: Bühne, Takte anlegen, Dateien für die Band, Löschen.",
+   "Alles Weitere: Vollbild, Stimmgerät, Takte anlegen, Dateien für die Band, Löschen.",
    null
-  ],
-  "#bVollB": [
-   "Schaltet das Vollbild ein und aus.",
-   "vollbild"
-  ],
-  "#bGr": [
-   "Griffbild zum laufenden Akkord. Links ist die tiefe E-Saite, x heißt nicht anschlagen, o heißt leer.",
-   "capo"
-  ],
-  "#bAk": [
-   "Der Akkord, der gerade dran ist.",
-   "mitspielen"
-  ],
-  "#bNx": [
-   "Der nächste Akkord.",
-   "mitspielen"
   ],
   ".bn": [
    "Ein Kommentar. Antippen zum Ändern.",
@@ -1271,9 +1274,25 @@
    "Einstellungen für die ganze App.",
    "hell"
   ],
-  "#bTabK": [
-   "Zeigt den Tab einer Spur im Blatt. Lange drücken: auswählen, von wem.",
-   "spurtab"
+  "#bSicht": [
+   "Was du siehst: Text, Griffe, Tab, Karaoke, Capo, Bühne. Lange drücken: Tab an oder aus.",
+   "griffe"
+  ],
+  "#bUeben": [
+   "Loop, Tempo und Klick. Der Knopf zeigt, was an ist. Lange drücken: Metronom ohne Lied.",
+   "loop"
+  ],
+  "#bLei": [
+   "Die Griffe in diesem Teil. Gefüllt: jetzt dran. Umrandet: kommt als Nächstes. Links ist die tiefe E-Saite.",
+   "griffe"
+  ],
+  "#bsCapo": [
+   "Wechselt zwischen deinen Griffen mit Kapodaster und den echten Akkorden.",
+   "capo"
+  ],
+  "#bWo": [
+   "Wo du gerade im Stück bist.",
+   "mitspielen"
   ]
  },
  "gleich": [

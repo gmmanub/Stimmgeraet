@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2026-12-25.2345">
-<link rel="stylesheet" href="css/band.css?v=2026-12-25.2345">
-<link rel="stylesheet" href="css/hilfe.css?v=2026-12-25.2345">
+<link rel="stylesheet" href="css/app.css?v=2026-12-26.0030">
+<link rel="stylesheet" href="css/band.css?v=2026-12-26.0030">
+<link rel="stylesheet" href="css/hilfe.css?v=2026-12-26.0030">
 </head>
 <body>
 
@@ -51,18 +51,18 @@
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <span class="tspace" id="cspur"></span>
+    <button class="csong none" id="csong" data-ta="stuecke.titel" aria-label="Stücke"><span></span></button>
+    <button class="fld" id="ctempo">– BPM</button>
     <button class="iconbtn flat" id="ccap" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></button>
-    <button class="iconbtn flat" id="cmet" aria-pressed="false" aria-label="Metronom einstellen">
-      <svg viewBox="0 0 24 24"><path d="M9.2 3.5h5.6L18.5 20.5h-13z M12 16l5-9.5 M8 16.5h8"/></svg>
-    </button>
     <button class="iconbtn flat big" id="cundo" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 0 1 0 10H12"/></svg></button>
     <button class="iconbtn flat" id="credo" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="M15 7l4.5 4.5L15 16M19 11.5H9.5a5 5 0 0 0 0 10H12"/></svg></button>
-    <button class="iconbtn flat" id="cfull" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button class="iconbtn flat" id="cmenuB" aria-label="Menü" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
   </div>
   <div class="cmenu" id="cmenu" role="menu">
+    <button role="menuitem" id="cfull"></button>
     <button role="menuitem" id="cmSet">Einstellungen</button>
     <button role="menuitem" id="cmSo" data-t="hilfe.sogehts"></button>
+    <button role="menuitem" id="cmGriffe"><i data-t="band.griffe"></i><span id="cmGriffeV"></span></button>
     <button role="menuitem" id="cmHelp">Bedienhilfe</button>
     <button role="menuitem" id="cmVoice">Sprachbefehle ansehen</button>
     <button role="menuitem" id="cmTest">Test-Mitschnitt<span id="cmTestV"></span></button>
@@ -75,23 +75,16 @@
     <button role="menuitem" id="cmVer">Neue Version laden</button>
     <button role="menuitem" id="creset" class="dng">Zurücksetzen</button>
   </div>
-  <div class="cbody" id="cbody">
-    <div class="cstat"><span class="banner" id="cbanner"></span><span id="cstat"></span><button class="csong none" id="csong" data-ta="stuecke.titel" aria-label="Stücke"><span></span></button></div>
-    <div class="clist" id="clist"><div class="cchips" id="cchips"></div><div class="cbig" id="cbig"></div></div>
-    <div class="cfields" id="cfields">
-      <button class="fld" id="ckapo">Kapo –</button>
-      <button class="fld" id="ctempo">– BPM</button>
-      <button class="fld" id="cedit" aria-pressed="false">Edit</button>
-    </div>
-    <div class="cspl" id="cspLage"><span><small id="cspWo"></small><b id="cspBund" aria-live="polite"></b></span><button id="cspMinus" data-ta="tab.tiefer">−</button><button id="cspPlus" data-ta="tab.hoeher">+</button></div>
-    <div class="cspe" id="cspEcho" hidden><span id="cspEchoN"></span><button id="cspEchoK"></button></div>
+  <div class="cmitte"><div class="cbody" id="cbody">
     <div class="cpop" id="ctempoPop">
       <p class="cpinfo" id="ctempoInfo"></p>
       <div class="cpg2"><button id="chalf">Tempo ÷2</button><button id="cdouble">Tempo ×2</button></div>
       <div class="cpg2"><button class="soon" data-soon="Taktart ändern">Taktart</button><button class="soon" data-soon="Takt beginnt hier">Takt beginnt hier</button></div>
+      <button class="soon" id="ckapo">Kapo –</button>
       <div class="cpsep"></div>
       <div class="cpmet"><span class="cplab">Metronom · nächste Aufnahme</span><button id="cmOn" class="cpsw" aria-pressed="false">aus</button></div>
       <div class="cpmet"><button id="cmMinus" class="cpst" aria-label="1 BPM langsamer">−</button><div class="cpbpm"><b id="cmBpm">80</b> BPM</div><button id="cmPlus" class="cpst" aria-label="1 BPM schneller">+</button></div>
+      <button id="cmet" aria-pressed="false" data-t="band.metroMehr"></button>
     </div>
     <div class="cstrip" id="cstrip" aria-label="Tablatur"></div>
     <div class="cstripnote" id="cstripnote"></div>
@@ -100,6 +93,8 @@
       <div class="chint" id="chint"></div><div class="cvoi idle" id="cvoi"></div>
       <button id="cview"></button><span id="chelp"></span>
     </div>
+  </div>
+    <div class="clist" id="clist"><div class="cchips" id="cchips"></div><div class="cbig" id="cbig"></div></div>
   </div>
   <div id="cpDim"></div>
   <div class="cpop cplayPop" id="cplayPop">
@@ -114,14 +109,17 @@
     <button class="cpsw cplLoop" id="cplLoop" aria-pressed="false"></button>
     <div class="cplHint" id="cplHint"></div>
   </div>
+  <div class="cstatR"><div class="cstat"><span class="banner" id="cbanner"></span><span id="cstat"></span></div></div>
+  <div class="cspl" id="cspLage"><span><small id="cspWo"></small><b id="cspBund" aria-live="polite"></b></span><button id="cspMinus" data-ta="tab.tiefer">−</button><button id="cspPlus" data-ta="tab.hoeher">+</button></div>
   <div class="cbot" id="cbot">
     <button class="rb lg say soon" id="csay" data-soon="Sprechen" aria-label="Sprechen"><svg viewBox="1 1 28 24" aria-hidden="true"><path d="M6 21v-3.2C3.7 16.4 2.3 14 2.3 11.2 2.3 7.1 5.5 4 9.5 4s7 2.9 7 6.6c0 .3.1.6.25.85l1.3 2.1c.25.4 0 .8-.45.8H16.5v2.4c0 1.3-1 2.2-2.3 2.1l-1.7-.15V21"/><g transform="translate(1 -0.5)"><path d="M20.2 12.6a3.4 3.4 0 0 1 0 4.4"/><path d="M22.5 10.9a6.2 6.2 0 0 1 0 7.8"/><path d="M24.8 9.2a9 9 0 0 1 0 11.2"/></g></svg></button>
-    <span class="rb sm" style="visibility:hidden" aria-hidden="true"></span>
-    <button class="rb sm soon" id="cplayb" data-soon="Abspielen" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
-    <button class="rb sm txt" id="cplay" aria-label="Spielweise"></button>
+    <button class="cfk" id="cplay" aria-label="Spielweise"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V6l10-2v11"/></svg><span></span></button>
+    <button class="cfk" id="cspEchoK"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.500" fill="currentColor"/><path d="M12 8.500a6 6 0 0 1 0 7M16 6a10 10 0 0 1 0 12" stroke-dasharray="2.500 3"/></svg><span id="cspEchoN"></span></button>
+    <button class="rb sm soon" id="cplayb" data-soon="Abspielen" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.500-6.500z"/></svg></button>
+    <button class="cfk" id="cedit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span data-t="akk.aendern"></span></button>
     <span class="ctime" id="ctime"></span>
-    <button class="rb lg rec" id="cmic" aria-pressed="false" aria-label="Aufnahme starten"><span class="dot"></span></button>
-    <button id="cspFertig" data-t="band.fertig"></button>
+    <button class="cfk rec" id="cmic" aria-pressed="false" aria-label="Aufnahme starten"><span class="dot"></span><span class="cfl" data-t="akk.aufnehmen"></span></button>
+    <button class="cfk fer" id="cspFertig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span data-t="band.fertig"></span></button>
   </div>
   <div class="cedbar" id="cedbar">
     <div class="cedtop"><span class="clab" id="cedInfo">Edit an · antippen zum Auswählen</span><button class="cedar cedall" id="cedAll" aria-label="Alles auswählen">Alle</button><button class="cedar" id="cedPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
@@ -140,14 +138,13 @@
   <div class="bv bve"><div class="bkopf"><button class="still" id="bEZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bBTitel"></h1></div>
     <div class="binhalt"><div class="breihe"><button id="bEinf" data-t="band.einfuegen"></button></div><textarea id="bText" spellcheck="false" autocapitalize="off" data-ta="band.block"></textarea><div id="bPruef"></div>
       <p class="bklang" id="bKlangN"></p><div class="breihe"><button id="bKlangK" data-t="band.klangWaehlen"></button><button class="haupt" id="bFertig" data-t="band.fertig"></button><input type="file" id="bKlangF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac" hidden></div></div></div>
-  <div class="bv bvp"><div class="bkopf"><button class="still" id="bPZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="bTitel"></h1><button class="still" id="bVollB" data-ta="band.vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="still" id="bMenue" data-ta="band.menue"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button></div>
-    <div class="bjetzt"><div><div id="bWo"></div><div class="bakk"><span id="bAk"></span><span id="bNx"></span></div></div><svg id="bGr" viewBox="0 0 92 100" role="img" data-ta="band.griffbild"></svg></div>
-    <div id="bKar"><div id="bKa"></div><div id="bKn"></div></div><div id="bMeld" role="status"></div><div id="bBlatt"></div>
-    <div id="bSagR"><div id="bSag" role="status"></div></div><div class="bbu"><button id="bBuZu" data-t="band.buehneZu"></button><button id="bBuM" data-ta="tempo.minus">−</button><b id="bBuT"></b><button id="bBuP" data-ta="tempo.plus">+</button></div>
-    <div class="bfuss"><canvas id="bWelle" role="slider" tabindex="0" data-ta="band.stelle" aria-valuemin="0"></canvas><div class="breihe"><button id="bVox" aria-pressed="false" data-ta="band.sprechen"><svg viewBox="1 1 28 24" aria-hidden="true"><path d="M6 21v-3.2C3.7 16.4 2.3 14 2.3 11.2 2.3 7.1 5.5 4 9.5 4s7 2.9 7 6.6c0 .3.1.6.25.85l1.3 2.1c.25.4 0 .8-.45.8H16.5v2.4c0 1.3-1 2.2-2.3 2.1l-1.7-.15V21"/><g transform="translate(1 -0.5)"><path d="M20.2 12.6a3.4 3.4 0 0 1 0 4.4"/><path d="M22.5 10.9a6.2 6.2 0 0 1 0 7.8"/><path d="M24.8 9.2a9 9 0 0 1 0 11.2"/></g></svg></button><button class="haupt" id="bPlay"></button><button id="bLoop" data-t="band.loop"></button><button id="bTempo"></button><button id="bSpurK"></button></div>
-      <div class="breihe"><button id="bTxt" data-t="band.text"></button><button id="bTabK" data-t="tab.knopf" style="display:none"></button><button id="bKarK" data-t="band.karaoke"></button><button id="bKlick" data-t="band.klick"></button><button id="bCapo"></button></div></div>
+  <div class="bv bvp"><div class="bkopf"><button class="still" id="bPZu" data-ta="band.zurueck"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="btit"><h1 id="bTitel"></h1><div id="bWo"></div></div><button class="still" id="bMenue" data-ta="band.menue"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button></div>
+    <div id="bKar"><div id="bKa"></div><div id="bKn"></div></div><div id="bMeld" role="status"></div><div class="bmitte"><div id="bBlatt"></div><div id="bLei"></div></div>
+    <div id="bSagR"><div id="bSag" role="status"></div></div>
+    <div class="bfuss"><div class="bll"><div id="bBla"></div><canvas id="bWelle" role="slider" tabindex="0" data-ta="band.stelle" aria-valuemin="0"></canvas></div>
+      <div class="bleist"><button id="bVox" class="bvox" aria-pressed="false" data-ta="band.sprechen"><svg viewBox="1 1 28 24" aria-hidden="true"><path d="M6 21v-3.2C3.7 16.4 2.3 14 2.3 11.2 2.3 7.1 5.5 4 9.5 4s7 2.9 7 6.6c0 .3.1.6.25.85l1.3 2.1c.25.4 0 .8-.45.8H16.5v2.4c0 1.3-1 2.2-2.3 2.1l-1.7-.15V21"/><g transform="translate(1 -0.5)"><path d="M20.2 12.6a3.4 3.4 0 0 1 0 4.4"/><path d="M22.5 10.9a6.2 6.2 0 0 1 0 7.8"/><path d="M24.8 9.2a9 9 0 0 1 0 11.2"/></g></svg></button><button id="bSicht" class="bfk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span data-t="band.ansicht"></span></button><button id="bBuZu" class="bfk bb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="band.beenden"></span></button><button id="bBuM" class="bfk bb bpm" data-ta="tempo.minus">−</button><button id="bPlay" class="bpl"></button><button id="bBuP" class="bfk bb bpm" data-ta="tempo.plus">+</button><b id="bBuT" class="bb"></b><button id="bUeben" class="bfk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v-2a3 3 0 0 1 3-3h13M17 4l3 3-3 3M20 12v2a3 3 0 0 1-3 3H4M7 20l-3-3 3-3"/></svg><span data-t="band.ueben"></span></button><button id="bSpurK" class="bfk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 4.500-9 4.500-9-4.500zM3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500"/></svg><span data-t="band.spuren"></span></button></div>
+      <div id="bAufL"><button id="bAufX" class="bfk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="band.verwerfen"></span></button><button id="bAufStopp" class="bpl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.500" fill="currentColor"/></svg></button><div class="baufz"><b id="bAufZeit">0:00</b><div class="bpeg"><i id="bPegel"></i></div><span id="bAufN"></span></div></div></div>
     <div id="bTipp"><div id="bTippTxt"></div><button class="haupt" id="bEins">1</button><div class="breihe" style="margin-top:8px"><button id="bTippX" data-t="band.abbrechen"></button><button id="bTippOk" data-t="band.tippFertig"></button></div></div></div>
-  <div id="bAufL"><div class="breihe bstell"><span class="bpunkt"></span><b id="bAufZeit">0:00</b><span id="bAufN"></span><div class="bpeg"><i id="bPegel"></i></div><button id="bAufX" data-ta="band.verwerfen">✕</button><button class="haupt" id="bAufStopp" data-t="band.stopp"></button></div></div>
   <input type="file" id="bSpurF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac" hidden><i id="bFarbe" hidden></i>
   <div id="bFen" role="dialog"><div></div></div>
 </section>
@@ -347,25 +344,26 @@
     </div>
   </div>
 </div>
-<script>const APP_VERSION='2026-12-25.2345';</script>
-<script src="js/grundlagen.js?v=2026-12-25.2345"></script>
-<script src="js/stimmgeraet.js?v=2026-12-25.2345"></script>
-<script src="js/uhr.js?v=2026-12-25.2345"></script>
-<script src="js/erkennung.js?v=2026-12-25.2345"></script>
-<script src="js/sicherung.js?v=2026-12-25.2345"></script>
-<script src="js/mitschnitt.js?v=2026-12-25.2345"></script>
-<script src="js/basic-pitch.js?v=2026-12-25.2345"></script>
-<script src="js/blatt.js?v=2026-12-25.2345"></script>
-<script src="js/abspielen.js?v=2026-12-25.2345"></script>
-<script src="js/speichern.js?v=2026-12-25.2345"></script>
-<script src="js/sprache.js?v=2026-12-25.2345"></script>
-<script src="js/aehnliche.js?v=2026-12-25.2345"></script>
-<script src="js/band-block.js?v=2026-12-25.2345"></script>
-<script src="js/band.js?v=2026-12-25.2345"></script>
-<script src="js/band-spuren.js?v=2026-12-25.2345"></script>
-<script src="js/tab-logik.js?v=2026-12-25.2345"></script>
-<script src="js/spur-tab.js?v=2026-12-25.2345"></script>
-<script src="js/hilfe.js?v=2026-12-25.2345"></script>
-<script src="js/start.js?v=2026-12-25.2345"></script>
+<script>const APP_VERSION='2026-12-26.0030';</script>
+<script src="js/grundlagen.js?v=2026-12-26.0030"></script>
+<script src="js/stimmgeraet.js?v=2026-12-26.0030"></script>
+<script src="js/uhr.js?v=2026-12-26.0030"></script>
+<script src="js/erkennung.js?v=2026-12-26.0030"></script>
+<script src="js/sicherung.js?v=2026-12-26.0030"></script>
+<script src="js/mitschnitt.js?v=2026-12-26.0030"></script>
+<script src="js/basic-pitch.js?v=2026-12-26.0030"></script>
+<script src="js/blatt.js?v=2026-12-26.0030"></script>
+<script src="js/abspielen.js?v=2026-12-26.0030"></script>
+<script src="js/speichern.js?v=2026-12-26.0030"></script>
+<script src="js/sprache.js?v=2026-12-26.0030"></script>
+<script src="js/aehnliche.js?v=2026-12-26.0030"></script>
+<script src="js/band-block.js?v=2026-12-26.0030"></script>
+<script src="js/band.js?v=2026-12-26.0030"></script>
+<script src="js/band-spuren.js?v=2026-12-26.0030"></script>
+<script src="js/tab-logik.js?v=2026-12-26.0030"></script>
+<script src="js/spur-tab.js?v=2026-12-26.0030"></script>
+<script src="js/band-rahmen.js?v=2026-12-26.0030"></script>
+<script src="js/hilfe.js?v=2026-12-26.0030"></script>
+<script src="js/start.js?v=2026-12-26.0030"></script>
 </body>
 </html>

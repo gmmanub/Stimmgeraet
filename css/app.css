@@ -109,7 +109,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .mini{min-height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);font-size:12px;color:var(--soft)}
 .cfields{display:flex;gap:6px;padding:0 12px}
 .fld{min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--soft);padding:0 8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ckapo,#cedit{flex:0 0 84px}#ctempo{flex:1}
+#ctempo{flex:none;min-height:36px;padding:0 10px;border-color:transparent;margin-right:2px}
 .fld[aria-pressed="true"],.fld.open,.cpop .on,.cchip.on{border-color:color-mix(in oklab,var(--acc) 65%,var(--line));background:color-mix(in oklab,var(--acc) 15%,var(--panel));color:var(--text)}
 .soon{opacity:.42}
 .cpop{display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:9;width:min(360px,calc(100vw - 16px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -159,10 +159,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .cbot{position:relative}
 .ctime{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;color:var(--soft2);font-variant-numeric:tabular-nums}
 #cmic{transition:transform .25s}
-#chords.rec #cmic{transform:scale(1.18)}
+
 #chords.rec .cbot>*:not(#cmic):not(.ctime){visibility:hidden}
 #chords.rec .ctime{display:block}
-#chords.rec #cundo,#chords.rec #credo,#chords.rec .cfields,#chords.rec .clist,#chords.rec .cpop{display:none}
+#chords.rec :is(#cundo,#credo,#ctempo,.clist,.cpop){display:none}
 .cedbar{display:none;flex:none;flex-direction:column;gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 #chords.edm .cedbar{display:flex}#chords.edm .cbot,#chords.edm .cplayPop{display:none}
 .cedbar .clab{font-size:12px}
@@ -340,8 +340,25 @@ html.crec #newver,html.ced #newver{display:none!important}
 #plFl{fill:rgb(15 25 36);mix-blend-mode:plus-lighter}html.day #plFl{fill:rgb(230 240 252);mix-blend-mode:multiply} /* ergibt --lauf auf --bg, Linien und Zahlen bleiben lesbar */#plHead{fill:var(--laufl)}#plStrich{color:var(--strich)}
 
 /* Akkord-Ansicht mit offener Band-Spur (js/spur-tab.js) */
-.cspl,.cspe,#cspFertig{display:none}#cspur{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#chords.spur :is(#cmet,#ccap,#ckapo,#csong,#cplay,#cmic,#clist,#cmTest,#cmStuecke,#cmSLoad,#cmStaende,#cmCapSave,#cmLoad,#cmRestore,#creset,#cmChk){display:none}#chords.spur #ctempo{pointer-events:none;flex:1}
-#chords.spur .cspl{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.cspl span{flex:1;min-width:0;line-height:1.25}.cspl small{display:block;font-size:14px;color:var(--soft)}.cspl b{font-size:18px;font-weight:700}.cspl button{width:52px;height:46px;flex:none;border:1px solid var(--line);border-radius:10px;font-size:22px;touch-action:manipulation}.cspl.on{border-color:var(--acc)}
-#chords.spur .cspe:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 14px;font-size:13px;color:var(--muted)}.cspe button{color:var(--acc);min-height:44px;padding:0 0 0 16px;font-size:14px}
-#chords.spur #cspFertig{display:block;min-height:50px;padding:0 24px;border-radius:14px;background:var(--acc);color:var(--bg);font-size:16px;font-weight:700}
+.cspl,#cspFertig,#cspEchoK{display:none}#cspur{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#chords.spur :is(#cmet,#ccap,#ckapo,#csong,#cplay,#cmic,#clist,#cmTest,#cmStuecke,#cmSLoad,#cmStaende,#cmCapSave,#cmLoad,#cmRestore,#creset,#cmChk){display:none}#chords.spur #ctempo{display:none}
+#chords.spur .cspl{display:flex;align-items:center;gap:8px;width:100%;max-width:680px;margin:0 auto;padding:8px 12px 0}.cspl span{flex:1;min-width:0;line-height:1.25}.cspl small{display:block;font-size:14px;color:var(--soft2)}.cspl b{font-size:18px;font-weight:700}.cspl button{width:56px;height:46px;flex:none;border-radius:12px;background:var(--panel);font-size:22px}.cspl.on b{color:var(--acc)}
+
+/* Rahmen wie in der Band (Manu 25.12.): Kopf mit Titel und Tempo, Akkordleiste über dem Blatt, unten fünf Knöpfe */
+#chords{--ac2:hsl(from var(--acc) h 58% 65%);--rot:#dd6f60}html.day #chords{--ac2:hsl(from var(--acc) h 58% 41%);--rot:#b2402f}
+#chords .ctbar{min-height:54px;padding:4px 6px 2px;border-bottom:1px solid var(--line)}#chords .ctbar .iconbtn{width:42px;height:44px}#credo.off{display:none}
+#cspur:empty{display:none}#cspur{padding-left:4px;line-height:1.25}#cspur small{display:block;font-size:13px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+#chords #csong{flex:1;width:auto;height:44px;padding:0 4px;border:0;text-align:left;font-size:18px;font-weight:700;align-self:center;margin:0}#chords #csong span{display:block;overflow:hidden;text-overflow:ellipsis}
+.cmitte{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}#chords>.cmitte{flex-shrink:1}#cbody{padding-top:var(--leih,0px)}#cstrip{border-top:0;margin-top:0}
+#chords .clist{position:absolute;left:0;right:0;top:0;z-index:2;padding:8px 12px 9px;background:var(--bg);border-bottom:1px solid var(--line);transition:transform .45s ease,opacity .35s}#chords .clist.weg{transform:translateY(-100%);opacity:0;pointer-events:none}#chords .clist.nie{display:none}
+.cchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cchips::-webkit-scrollbar{display:none}.cchip{flex:1 0 54px;max-width:84px;border-color:transparent;border-radius:10px;border-width:1.5px}
+/* Meldungen liegen über dem Blatt und verschieben nichts */
+.cstatR{position:relative;height:0;z-index:3}.cstat{position:absolute;left:12px;right:12px;bottom:8px;max-width:656px;margin-inline:auto;min-height:0;padding:0;justify-content:center;pointer-events:none}.cstat button{pointer-events:auto}#cstat{flex:0 1 auto;padding:5px 12px;border-radius:9px;background:color-mix(in oklab,var(--panel) 88%,transparent)}#cstat:empty{display:none}.cstat .banner.on{display:block;flex:0 1 auto;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac2) 28%,var(--bg));color:var(--text);font-size:15px}
+.cbot{width:100%;max-width:680px;margin:0 auto;padding:8px 10px calc(10px + env(safe-area-inset-bottom));gap:2px;border-top:0}#chords:not(.spur) .cbot::before{content:'';position:absolute;left:50%;top:0;width:100vw;margin-left:-50vw;border-top:1px solid var(--line)}
+.cfk{flex:0 1 66px;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;line-height:1.2;white-space:nowrap;color:var(--soft);border-radius:12px;touch-action:manipulation;user-select:none}.cfk svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cfk.an{color:var(--ac2)}
+.cbot .rb.say{width:52px;height:52px;margin:0 6px;border:0}#cplayb{width:62px;height:62px;border-radius:50%;background:var(--ac2);color:var(--bg)}#cplayb svg{width:30px;height:30px;fill:currentColor}#cplayb.on{background:var(--ac2)}
+#cmic .dot{width:22px;height:22px;border-radius:50%;background:var(--rot);box-shadow:0 0 0 2.5px var(--bg),0 0 0 4px var(--rot);margin:2px 0;transition:border-radius .2s}#cmic.on .dot{border-radius:5px;box-shadow:none}
+#chords.rec #cmic{width:62px;height:62px;flex:none;border-radius:50%;background:var(--rot)}#chords.rec #cmic .dot{background:var(--bg);width:20px;height:20px}#chords.rec .cfl{display:none}#cmic.b0{animation:cm0 .22s ease-out}#cmic.b1{animation:cm1 .18s ease-out}@keyframes cm0{from{box-shadow:0 0 0 8px color-mix(in srgb,var(--rot) 55%,transparent)}}@keyframes cm1{from{box-shadow:0 0 0 4px color-mix(in srgb,var(--rot) 40%,transparent)}}
+#chords.spur #cspEchoK{display:flex}#cspEchoK.leer{visibility:hidden}#chords.spur #cspFertig{display:flex}#cspFertig svg{width:46px;height:32px;padding:5px 0;border-radius:11px;background:var(--ac2);color:var(--bg);stroke-width:2.4}
+.cedbar{width:100%;max-width:680px;margin:0 auto}#cmGriffe i{font-style:normal}#chords.edm .cspl{border-top:1px solid var(--line)}#chords.spur:not(.edm) .cspl{position:relative}#chords.spur:not(.edm) .cspl::before{content:'';position:absolute;left:50%;top:0;width:100vw;margin-left:-50vw;border-top:1px solid var(--line)}
+#chords #csong.none{font-size:15px;font-weight:500}#cmenu{max-height:calc(100% - 60px);overflow-y:auto}#cmenu.on>button{flex:none}

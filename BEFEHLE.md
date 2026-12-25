@@ -158,3 +158,4 @@ Griff Em/A: x02033
 - `Noch mal` (= letzten Versuch in den Papierkorb legen und dieselbe Stelle gleich neu aufnehmen; auch `neuer Versuch`, `noch einmal aufnehmen`)
 - Fragen gehen an die Hilfe: `Wie kann ich langsamer üben?` · `Was ist Capo?` · `Hilfe`
 - `Karaoke an/aus` · `Text an/aus` · `nur Akkorde` · `Klick an/aus` · `Klick halb/normal/doppelt` · `Stimmgerät` · `Vorzähler an/aus` · `Capo` · `No Capo`
+- `Griffe immer/bei Pause/aus` · `gleitend scrollen` · `zeilenweise scrollen` · `Vollbild` · `Ansicht` · `Üben` (öffnen die Fenster)
