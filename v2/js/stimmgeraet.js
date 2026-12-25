@@ -16,6 +16,19 @@ function yin(buf,sr){
   const den=x0+x2-2*x1, shift=den?0.5*(x0-x2)/den:0;
   return sr/(tau+clamp(shift,-1,1));
 }
+// Feinmessung (Manu 25.12.): Steife Stahlsaiten haben leicht zu hohe Obertöne, die YIN um bis zu 3 Cent hochziehen.
+// Darum den Grundton freistellen (Tiefpass bei 1,5 × Ton, zweimal) und die Periode nur in der Nähe (±3 %) genau suchen. x: 8192 Werte, die erste Hälfte dient dem Einschwingen.
+const feinA=new Float32Array(8192);
+function fein(x,sr,f){
+  const n=x.length, y=feinA, w=2*Math.PI*1.5*f/sr, c=Math.cos(w), al=Math.sin(w)/Math.SQRT2, a0=1+al, b0=(1-c)/2/a0, a1=-2*c/a0, a2=(1-al)/a0;
+  y.set(x);
+  for(let q=0;q<2;q++){ let x1=0,x2=0,y1=0,y2=0; for(let i=0;i<n;i++){ const v=y[i], o=b0*(v+2*x1+x2)-a1*y1-a2*y2; x2=x1; x1=v; y2=y1; y1=o; y[i]=o; } }
+  // Normierte Übereinstimmung zweier gleich langer Stücke im Abstand tau: unabhängig vom Ausklingen der Saite
+  const W=2048, o=n-4096, T=sr/f, v=Math.max(2,Math.floor(T*.97)-1), b=Math.min(2046,Math.ceil(T*1.03)+1), g=t=>{ let s=0,p=0,q=0; for(let i=o;i<o+W;i++){ const u=y[i], z=y[i+t]; s+=u*z; p+=u*u; q+=z*z; } return s/Math.sqrt(p*q+1e-20); };
+  let best=-1, bw=-2; const G=[]; for(let t=v;t<=b;t++){ const k=g(t); G.push(k); if(k>bw){ bw=k; best=t; } }
+  const i=best-v; if(bw<.8||i<1||i>=G.length-1) return f;
+  const den=G[i-1]+G[i+1]-2*G[i]; return sr/(best+(den?clamp(.5*(G[i-1]-G[i+1])/den,-1,1):0));
+}
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
 
 // ---------- State ----------
@@ -40,12 +53,13 @@ function accept(f,now){
 function analyse(now){
   const {an,buf,ctx}=audio;
   an.getFloatTimeDomainData(buf);
-  let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i];
-  const rms=Math.sqrt(s/buf.length);
+  const jung=buf.subarray(buf.length-4096);
+  let s=0; for(let i=0;i<4096;i++) s+=jung[i]*jung[i];
+  const rms=Math.sqrt(s/4096);
   sig.level=clamp((Math.sqrt(rms)-0.05)*3.2,0,1);
   if(rms<0.004) return;
-  const f=yin(buf,ctx.sampleRate);
-  if(f&&f>60&&f<1100) accept(f,now);
+  const f=yin(jung,ctx.sampleRate);
+  if(f&&f>60&&f<1100) accept(fein(buf,ctx.sampleRate,f),now);
 }
 
 // Demo: simulated string being tuned (used when the microphone is blocked)
@@ -248,7 +262,7 @@ async function startTuner(){
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(run!==tunerRun){stream.getTracks().forEach(t=>t.stop()); try{ctx.close();}catch(_){} return;} // inzwischen geschlossen
     const src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser();
-    an.fftSize=4096; src.connect(an);
+    an.fftSize=8192; src.connect(an);
     await ctx.resume();
     audio={ctx,an,stream,buf:new Float32Array(an.fftSize)}; source='mic';
   }catch(e){ if(ctx) try{ctx.close();}catch(_){}; audio=null; }
