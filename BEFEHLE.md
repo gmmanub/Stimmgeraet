@@ -55,6 +55,12 @@ Takt 1 bis 2 kopieren nach Takt 9
 - `… kopieren auf alle ähnlichen` → Vorschlag (blau gestrichelt), dann „Übernehmen“.
 - Ohne Quelle: das Markierte.
 
+## Verbundene Takte (2.6)
+- `Takt 5 bis 8 ist wie Takt 1 bis 4` · `… ist genau dasselbe wie …` · `… ist das Gleiche wie …` · `… sind genauso wie …` · `… soll genau so sein wie …` · `Verbinde Takt 5 bis 8 mit Takt 1 bis 4`. Es gilt der Inhalt der **zuletzt** genannten Takte. Ohne Ziel: die markierten Takte (`gleich wie Takt 1`).
+- Nur ein Takt als Vorlage genannt (`Takt 5 bis 8 ist wie Takt 1`): die App fragt zurück. Verschieden viele Takte: Erklärung, nichts wird geändert.
+- Nach einer Korrektur: `übernehmen` · `ja` · `auch dort` · `überall` oder `nur hier` · `nein` · `so lassen`.
+- `Verbindung von Takt 5 lösen` · `Takt 5 bis 8 Verbindung entfernen` · `alle Verbindungen lösen`.
+
 ## Akkorde setzen
 - `Takt 5, 3 Em` – Akkord an der Stelle.
 - `Takt 5, 3 bis 6, 1 Em` – gilt dort, andere Akkorde in dem Bereich fallen weg.

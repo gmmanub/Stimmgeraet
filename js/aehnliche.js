@@ -1,5 +1,5 @@
 // =================== „Auf alle ähnlichen“: Takte am Klang vergleichen (Klangbild je Schlag), Vorschlag statt Automatik ===================
-function barFeat(k){ const B=sheetBars(), bb=B[k]; if(!bb) return null; const nb=bb.g.beats, len=(bb.b-bb.a)/nb, F=Array.from({length:nb},()=>null);
+function barFeat(k,B0){ const B=B0||sheetBars(), bb=B[k]; if(!bb) return null; const nb=bb.g.beats, len=(bb.b-bb.a)/nb, F=Array.from({length:nb},()=>null);
   const L=(CH.beatCh||[]).filter(x=>x.t>=bb.a-len*0.3&&x.t<bb.b-len*0.3);
   if(L.length){ L.forEach(x=>{ const j=clamp(Math.round((x.t-bb.a)/len),0,nb-1); if(!F[j]) F[j]=x.c.slice(); }); return {F,src:'klang'}; }
   // ohne Klangbild (Zupfen): Tonklassen der Töne je Schlag
@@ -159,7 +159,7 @@ $('#cclose').addEventListener('click',stopChords);
 // blattLeeren: gemeinsam für Zurücksetzen (leert das offene Stück auch im Speicher) und Stück wechseln/neu (Speicher bleibt)
 // Blatt leeren: löscht auch den Klang und geht nicht rückgängig, deshalb mit Rückfrage (Manu 26.12.)
 $('#creset').addEventListener('click',()=>{ if((CH.ev.length||PL.src.length)&&!confirm(t('akk.leerenFrage'))) return; NF.clearCur(); blattLeeren(); });
-function blattLeeren(){closeEdit(); ALIGN_UNDO=null; CH.lastJob=null; plReset(); NF.offer=null; NF.sig=''; NF.ksig=''; UNDO.length=0; REDO.length=0; if(!CAP.on) capClear(); else {CAP.chunks=[];CAP.n=0;CAP.segs=[CAP.seg];CAP.seg.wavStart=0;CAP.seg.ctxStart=null;LOG.length=0;}const d=CH.tNow; CH.tBase-=d; CH.tNow=0; CH.ev=[]; CH.onsets=[]; CH.beatCh=[]; CH.grids=CH.met?[newGrid(CH.tBase,CH.met.beat*CH.met.beats,CH.met.beats)]:[]; CH.stripKey=''; CH.follow=true; CH.key=''; if(CH.eng){const sr=CH.eng.sr,pref=CH.eng.pref; CH.eng=makeChordEngine(sr); CH.eng.pref=pref; CH.eng.onCommit=onChordCommit; CH.eng.NT.onNote=onNoteDetected; CH.eng.NT.onReplace=onNoteReplaced; CH.eng.learn=LEARN;}}
+function blattLeeren(){closeEdit(); ALIGN_UNDO=null; CH.lastJob=null; plReset(); NF.offer=null; NF.sig=''; NF.ksig=''; UNDO.length=0; REDO.length=0; if(!CAP.on) capClear(); else {CAP.chunks=[];CAP.n=0;CAP.segs=[CAP.seg];CAP.seg.wavStart=0;CAP.seg.ctxStart=null;LOG.length=0;}const d=CH.tNow; CH.tBase-=d; CH.tNow=0; CH.ev=[]; CH.verb=[]; CH.onsets=[]; CH.beatCh=[]; CH.grids=CH.met?[newGrid(CH.tBase,CH.met.beat*CH.met.beats,CH.met.beats)]:[]; CH.stripKey=''; CH.follow=true; CH.key=''; if(CH.eng){const sr=CH.eng.sr,pref=CH.eng.pref; CH.eng=makeChordEngine(sr); CH.eng.pref=pref; CH.eng.onCommit=onChordCommit; CH.eng.NT.onNote=onNoteDetected; CH.eng.NT.onReplace=onNoteReplaced; CH.eng.learn=LEARN;}}
 // Griffbild antippen: nächster Griff, wird für diesen Akkord gemerkt
 $('#cdiag').addEventListener('click',()=>{
   if(!CH.eng) return; const r=CH.eng.nextVoicing(); if(!r) return;

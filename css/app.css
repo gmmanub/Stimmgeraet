@@ -175,7 +175,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #cedbar.tgt .cedtgt{display:flex}#cedbar.tgt .cedrow,#cedbar.tgt .cedtop{display:none}
 #cedSim{display:none}#cedbar.tgtsim #cedSim{display:block}
 .cedprop{display:none;flex-direction:column;gap:6px}.cedprop .clab{font-size:13px;color:var(--soft)}.cedprop button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--soft)}
-#cedbar.prop .cedprop{display:flex}#cedbar.prop .cedrow,#cedbar.prop .cedtop,#cedbar.prop .cedtgt{display:none}
+#cedbar.prop #cedProp,#cedbar.wie #cedWieW{display:flex}#cedbar.wie :is(.cedrow,.cedtop,#cedWie){display:none}#cedbar.prop .cedrow,#cedbar.prop .cedtop,#cedbar.prop .cedtgt{display:none}
 .cedrow{display:flex;align-items:flex-end;gap:6px}.cedrow .cedg{flex:1;min-width:0}
 .cedg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cedg button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--soft);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -376,3 +376,8 @@ html.crec #newver,html.ced #newver{display:none!important}
 #gBak{--danger:#e08a8a}html.day #gBak{--danger:#a83a2a}#gBak p{font-size:14px}#bakBox{display:flex;flex-direction:column;gap:10px}#bakBox:empty{display:none}#bakBox:not(:empty){padding:14px;border-radius:14px;background:color-mix(in oklab,var(--acc) 8%,var(--panel))}
 #bakBox .row{min-height:48px;background:var(--panel)}#bakBox .rhaupt{border-color:var(--acc)}#bakBox .rrot{color:var(--danger)}#bakBox p{color:var(--text)}#bakBox .rfehl{color:var(--danger)}
 .rpaar{display:flex;gap:10px;flex-wrap:wrap}.rpaar .row{flex:1 0 auto;justify-content:center}.rbalken{height:8px;border-radius:4px;overflow:hidden;background:var(--line)}.rbalken i{display:block;height:100%;width:0;background:var(--acc)}
+/* Verbundene Takte: Knopf unter „Ändern“, Nachfrage über der unteren Leiste (blockiert nichts) */
+.cedwie{width:100%;min-height:44px;border-radius:10px;border:1px solid color-mix(in oklab,var(--acc) 55%,var(--line));background:var(--panel);font-size:14px;color:var(--text)}.cedwie[hidden],#cedbar.tgt .cedwie,#cedbar.prop .cedwie,#cedVor[hidden]{display:none}
+#cedWieW .clab{font-size:14px}#cedVor:not([hidden]),#cverbJa{border-color:color-mix(in oklab,var(--acc) 55%,var(--line))!important}#cedVor[hidden]+#cedWieX{grid-column:1/-1}
+.cverb{display:none;flex-direction:column;gap:8px;width:100%;max-width:680px;margin:0 auto;padding:10px 12px 8px;border-top:1px solid var(--line);background:var(--bg)}.cverb.on{display:flex}#chords:is(.edm,.rec) .cverb{display:none}
+.cverb p{font-size:15px;line-height:1.35;color:var(--text)}.cverb button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:15px;color:var(--text)}
