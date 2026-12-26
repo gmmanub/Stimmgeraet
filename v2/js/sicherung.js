@@ -1,8 +1,10 @@
 // =================== Metronom ===================
 function metCfg(){ return S.met=Object.assign({bpm:80,sig:4,und:false,on:false,cnt:true,vol:0.8},S.met||{}); }
+// Am Laptop sind beide Klicks über Kopfhörer viel zu laut (Manu 26.12.): dort rund 10 dB leiser, bis Klang und Regler gewählt sind
+function klickLeiser(){ return matchMedia('(hover:hover) and (pointer:fine)').matches?.3:1; }
 const MET={ctx:null,running:false,timer:0,n:0,t0:0,step:0.75,beats:4,und:false,prev:null,flashT:[]};
 // kind: 0 = Eins, 1 = Schlag, 2 = Und, 3 = schwacher Schlag (6/8)
-function metClick(ctx,t,kind,vol){
+function metClick(ctx,t,kind,vol){ vol*=klickLeiser(); // Klang und Lautstärke am Handy bleiben
   const f=[4000,3200,3200,3200][kind], a=[1,0.6,0.26,0.4][kind]*vol, d=[0.055,0.045,0.03,0.04][kind];
   const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=f;
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+0.002); g.gain.exponentialRampToValueAtTime(0.0005,t+d);
@@ -78,13 +80,13 @@ function metBpm(v){ metSet('bpm',clamp(Math.round(v),30,240)); }
 // =================== Version ===================
 let NEWVER=null, NEWVER_X=false;
 async function checkVersion(manual){
-  const info=$('#verInfo'); if(info) info.textContent='Version 2.4.4 · '+APP_VERSION;
+  const info=$('#verInfo'); if(info) info.textContent='Version 2.4.5 · '+APP_VERSION;
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); const txt=await r.text();
     const m=new RegExp('const APP_'+'VERSION=\'([^\']+)\'').exec(txt);
-    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.4.4 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
-    else if(manual&&info) info.textContent='Version 2.4.4 · '+APP_VERSION+' · das ist die neueste Version.';
-  }catch(e){ if(manual&&info) info.textContent='Version 2.4.4 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
+    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.4.5 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
+    else if(manual&&info) info.textContent='Version 2.4.5 · '+APP_VERSION+' · das ist die neueste Version.';
+  }catch(e){ if(manual&&info) info.textContent='Version 2.4.5 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
 }
 $('#newverGo').addEventListener('click',()=>location.replace(location.pathname+'?v='+Date.now()));
 $('#newverX').addEventListener('click',()=>{ $('#newver').classList.remove('on'); NEWVER_X=true; });

@@ -349,7 +349,7 @@ function labelParts(l){
   return {root:rootName(l.r),suf:''};
 }
 function stripSVG(){
-  const {dig:D,lab:Lb,gap:G,str:C,px:F}=LAY, top=Math.round(Lb+G+D*.62+6), left=30;
+  const D=tabZiffer(), {lab:Lb,gap:G,str:C,px:F}=LAY, top=Math.round(Lb+G+D*.62+6), left=30;
   const vw=($('#cstrip').clientWidth||360), W=Math.max(vw,left+CH.tNow*F+70), H=Math.round(top+5*C+D*.7+30);
   let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tablatur">`;
   for(let i=0;i<6;i++) o+=`<line x1="${left-8}" y1="${top+i*C}" x2="${W-4}" y2="${top+i*C}" stroke="var(--line)" stroke-width="${strW(i,1)}"/>`;

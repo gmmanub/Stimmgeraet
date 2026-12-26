@@ -93,7 +93,7 @@ async function bdStretch(){ if(!BD.ss){ const m=await import('../lib/signalsmith
 let bdKR={};
 function bdKlickRaster(){ const Z=BD.Z, nb=BD.S.nb, m=BD.st&&BD.st.klickMal||1; if(bdKR.Z===Z&&bdKR.m===m&&bdKR.nb===nb) return bdKR.K; const K=[]; for(let n=0;n<Z.length-1;n++){ const p=n%nb; if(m>=1||(nb%2?p===0:p%2===0)) K.push([Z[n],p===0]); if(m>1) K.push([(Z[n]+Z[n+1])/2,false]); } bdKR={Z,m,nb,K}; return K; }
 function bdKlickMal(m){ BD.st.klickMal=m; bdSichern(); if(!bdE().klick){ bdSetze({klick:true}); if(BD.gain) bsPegelNeu(); } return t('band.klick')+' '+t('band.klick'+(m<1?'Halb':m>1?'Doppelt':'Normal')); }
-function bdKlickTon(z,eins){ const c=UHR.ctx, o=c.createOscillator(), g=c.createGain(); o.frequency.value=eins?1760:1175; g.gain.setValueAtTime(.0001,z); g.gain.exponentialRampToValueAtTime(eins?.5:.32,z+.002); g.gain.exponentialRampToValueAtTime(.0001,z+.055); o.connect(g); g.connect(BD.aus); o.start(z); o.stop(z+.07); }
+function bdKlickTon(z,eins){ const c=UHR.ctx, o=c.createOscillator(), g=c.createGain(); o.frequency.value=eins?1760:1175; g.gain.setValueAtTime(.0001,z); g.gain.exponentialRampToValueAtTime((eins?.5:.32)*klickLeiser(),z+.002); g.gain.exponentialRampToValueAtTime(.0001,z+.055); o.connect(g); g.connect(BD.aus); o.start(z); o.stop(z+.07); }
 function bsAusgang(){ const c=UHR.audio(); if(!BD.gain||BD.gain.context!==c){ BD.aus=c.createGain(); BD.aus.connect(c.destination); BD.gain=c.createGain(); BD.gain.connect(BD.aus); BD.ss=null; BD.ssBuf=null; } }
 async function bdSpiel(x,ohneVor,auf){ if(!BD.buf||(BD.auf&&!auf)) return; const gen=++BD.gen; bdAus(); const c=UHR.audio(); if(!c) return; try{ await c.resume(); }catch(e){} if(gen!==BD.gen) return;
   bsAusgang();
