@@ -136,7 +136,7 @@ function sheetTimeAt(cx,cy){ const svg=$('#cstrip svg'); if(!svg||!SHEET.geo.len
 function inSheetView(){ return !CH.mic&&(CH.ev.length>0||!!CH.spur); }
 function viewUI(){}
 // Tempo halbieren / verdoppeln (z. B. 124 → 62 BPM, wenn Manu den Puls halb so schnell zählt); die App merkt sich die Wahl
-function tempoBtn(f){ if(!CH.grids.length) return; snap(); CH.grids.forEach(g=>tempoScale(g,f));
+function tempoBtn(f){ if(!CH.grids.length) return; snap(); tempoSkala(CH.grids,f);
   const pref=S.tempoPref||null; S.tempoPref=f<1?(pref==='double'?null:'half'):(pref==='half'?null:'double'); save();
   metFollowGrid(); CH.stripKey=''; bpBanner(`≈ ${Math.round(CH.grids[0].bpm)} BPM`,2500); }
 $('#chalf').addEventListener('click',()=>{ if(!CH.grids.length) return cMsg('Erst nach einer Aufnahme mit erkanntem Takt'); tempoBtn(0.5); closeCPops(); chordsUI(); }); $('#cdouble').addEventListener('click',()=>{ if(!CH.grids.length) return cMsg('Erst nach einer Aufnahme mit erkanntem Takt'); tempoBtn(2); closeCPops(); chordsUI(); });

@@ -12,16 +12,16 @@
 const imLager=new URL(location.href).searchParams.has('lager'); if(imLager){ const u=new URL(location.href); u.searchParams.delete('lager'); history.replaceState(history.state,'',u.href); }
 function lagerStand(){ if(imLager||!navigator.serviceWorker||!navigator.serviceWorker.controller) return; const u=new URL(location.href); u.searchParams.set('lager','1'); location.replace(u.href); }
 addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.rel==='stylesheet')) lagerStand(); },true);</script>
-<link rel="stylesheet" href="css/app.css?v=2026-12-27.0300">
-<link rel="stylesheet" href="css/schrift.css?v=2026-12-27.0300">
-<link rel="stylesheet" href="css/band.css?v=2026-12-27.0300">
-<link rel="stylesheet" href="css/hilfe.css?v=2026-12-27.0300">
+<link rel="stylesheet" href="css/app.css?v=2026-12-27.0500">
+<link rel="stylesheet" href="css/schrift.css?v=2026-12-27.0500">
+<link rel="stylesheet" href="css/band.css?v=2026-12-27.0500">
+<link rel="stylesheet" href="css/hilfe.css?v=2026-12-27.0500">
 </head>
 <body>
 
 <main id="home" class="screen drei">
   <div class="top">
-    <div class="brand">Gitarre<small>Version 2.6</small></div>
+    <div class="brand">Gitarre<small>Version 2.6.1</small></div>
     <button class="iconbtn" id="homeHf" data-ta="hilfe.sogehts" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button>
     <button class="iconbtn" id="homeSet" aria-label="Einstellungen öffnen">
       <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
@@ -355,30 +355,30 @@ addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.r
     </div>
   </div>
 </div>
-<script>const APP_VERSION='2026-12-27.0300';</script>
-<script src="js/grundlagen.js?v=2026-12-27.0300"></script>
-<script src="js/stimmgeraet.js?v=2026-12-27.0300"></script>
-<script src="js/uhr.js?v=2026-12-27.0300"></script>
-<script src="js/erkennung.js?v=2026-12-27.0300"></script>
-<script src="js/sicherung.js?v=2026-12-27.0300"></script>
-<script src="js/mitschnitt.js?v=2026-12-27.0300"></script>
-<script src="js/basic-pitch.js?v=2026-12-27.0300"></script>
-<script src="js/blatt.js?v=2026-12-27.0300"></script>
-<script src="js/abspielen.js?v=2026-12-27.0300"></script>
-<script src="js/speichern.js?v=2026-12-27.0300"></script>
-<script src="js/sprache.js?v=2026-12-27.0300"></script>
-<script src="js/aehnliche.js?v=2026-12-27.0300"></script>
-<script src="js/band-block.js?v=2026-12-27.0300"></script>
-<script src="js/band.js?v=2026-12-27.0300"></script>
-<script src="js/band-spuren.js?v=2026-12-27.0300"></script>
-<script src="js/tab-logik.js?v=2026-12-27.0300"></script>
-<script src="js/spur-tab.js?v=2026-12-27.0300"></script>
-<script src="js/verbunden.js?v=2026-12-27.0300"></script>
-<script src="js/opus.js?v=2026-12-27.0300"></script>
-<script src="js/zip.js?v=2026-12-27.0300"></script>
-<script src="js/alles-sichern.js?v=2026-12-27.0300"></script>
-<script src="js/band-rahmen.js?v=2026-12-27.0300"></script>
-<script src="js/hilfe.js?v=2026-12-27.0300"></script>
-<script src="js/start.js?v=2026-12-27.0300"></script>
+<script>const APP_VERSION='2026-12-27.0500';</script>
+<script src="js/grundlagen.js?v=2026-12-27.0500"></script>
+<script src="js/stimmgeraet.js?v=2026-12-27.0500"></script>
+<script src="js/uhr.js?v=2026-12-27.0500"></script>
+<script src="js/erkennung.js?v=2026-12-27.0500"></script>
+<script src="js/sicherung.js?v=2026-12-27.0500"></script>
+<script src="js/mitschnitt.js?v=2026-12-27.0500"></script>
+<script src="js/basic-pitch.js?v=2026-12-27.0500"></script>
+<script src="js/blatt.js?v=2026-12-27.0500"></script>
+<script src="js/abspielen.js?v=2026-12-27.0500"></script>
+<script src="js/speichern.js?v=2026-12-27.0500"></script>
+<script src="js/sprache.js?v=2026-12-27.0500"></script>
+<script src="js/aehnliche.js?v=2026-12-27.0500"></script>
+<script src="js/band-block.js?v=2026-12-27.0500"></script>
+<script src="js/band.js?v=2026-12-27.0500"></script>
+<script src="js/band-spuren.js?v=2026-12-27.0500"></script>
+<script src="js/tab-logik.js?v=2026-12-27.0500"></script>
+<script src="js/spur-tab.js?v=2026-12-27.0500"></script>
+<script src="js/verbunden.js?v=2026-12-27.0500"></script>
+<script src="js/opus.js?v=2026-12-27.0500"></script>
+<script src="js/zip.js?v=2026-12-27.0500"></script>
+<script src="js/alles-sichern.js?v=2026-12-27.0500"></script>
+<script src="js/band-rahmen.js?v=2026-12-27.0500"></script>
+<script src="js/hilfe.js?v=2026-12-27.0500"></script>
+<script src="js/start.js?v=2026-12-27.0500"></script>
 </body>
 </html>

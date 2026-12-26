@@ -151,7 +151,7 @@ async function capLoad(file,vorher){ if(CH.mic) return cMsg(t('speichern.erstSto
         return {t:e.t,type:e.type,r,qi:e.type==='chord'?qi:null,key:e.key,orig:e.orig,bass:e.bass,f:e.f,learned:e.learned,edited:e.edited,added:e.added,beat:e.beat}; });
       grids=js.grids; CH.song=null; }
     CH.ev=ev.map(e=>Object.assign({},e)).sort((a,b)=>a.t-b.t); CH.grids=(grids||[]).map(g=>Object.assign({},g,{lines:g.lines.slice(),t:g.t??g.lines[0],bar:g.bar,beats:g.beats,end:g.end}));
-    CH.onsets=tr?tr.onsets||[]:[]; CH.beatCh=tr?tr.beatCh||[]:[]; CH.verb=vbLese(tr&&tr.verb);
+    CH.onsets=tr?tr.onsets||[]:[]; CH.beatCh=tr?tr.beatCh||[]:[]; CH.verb=vbLese(tr&&tr.verb); gridsTrennen();
     if(js.play&&!tr) {} if(tr&&tr.play){ S.play=tr.play; save(); playUI(); }
     const tEnd=Math.max(0,...CH.ev.map(e=>e.t),...CH.grids.map(g=>g.end||0)); CH.tNow=tEnd+0.5; CH.tBase=CH.tNow;
     capClear(); if(pcm){ CAP.sr=sr; CAP.chunks=[pcm]; CAP.n=pcm.length; CAP.segs=js.segments||[]; } LOG.length=0; (js.live||[]).forEach(x=>LOG.push(x)); VOXLOG.length=0; (js.voice||[]).forEach(x=>VOXLOG.push(x));
