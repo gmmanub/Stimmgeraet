@@ -142,7 +142,7 @@ function bkArm(){ if(BK.armed) return; try{ history.pushState({gitarre:1},''); B
 function bkOpen(sel){ const el=$(sel); return el&&el.classList.contains('on')?el:null; }
 function bkStep(){
   if(typeof hilfeZurueck==='function'&&hilfeZurueck()) return true;
-  if(bkOpen('#tuner')){ const s=bkOpen('#sheet'); if(s) s.classList.remove('on'); else stopTuner(); return true; }
+  if(bkOpen('#tuner')){ const s=bkOpen('#sheet'); if(s) closeSheet(); else stopTuner(); return true; }
   if(bkOpen('#sheet')){ closeSheet(); return true; }
   if(typeof bandZurueck==='function'&&bandZurueck()) return true;
   if(typeof VOX!=='undefined'&&VOX.active){ voxFinish('Abgebrochen'); return true; }

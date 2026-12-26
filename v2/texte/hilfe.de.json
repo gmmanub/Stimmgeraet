@@ -751,6 +751,35 @@
    "tun": "Spuren"
   },
   {
+   "id": "platz",
+   "kap": "spuren",
+   "titel": "Fertige Spuren kleiner speichern",
+   "kurz": "Eine fertige Spur braucht danach nur noch etwa ein Sechstel des Platzes.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Bei der Spur auf ⋯ tippen, dann auf „Fertig – Platz sparen“."
+    },
+    {
+     "t": "Mit „Fertig“ bestätigen. In der Liste steht danach „fertig“ mit der neuen Größe."
+    }
+   ],
+   "fragen": [
+    "platz sparen",
+    "spur kleiner machen",
+    "spur komprimieren",
+    "spur verkleinern",
+    "spur ist zu groß",
+    "speicherplatz sparen",
+    "spur fertig"
+   ],
+   "tipp": "Tab, Lautstärke und Position bleiben. Das Original liegt noch 30 Tage im Papierkorb, „Zurückholen“ macht es rückgängig."
+  },
+  {
    "id": "umbenennen",
    "kap": "spuren",
    "titel": "Spuren umbenennen",
@@ -981,6 +1010,41 @@
    "tipp": "„Griff C2: 870080“ legt fest, welches Griffbild gezeigt wird."
   },
   {
+   "id": "sichern",
+   "kap": "anlegen",
+   "titel": "Alles sichern und wieder laden",
+   "kurz": "Eine Datei mit allen Stücken, Spuren, Einstellungen und Gelerntem, falls das Handy kaputtgeht oder für ein zweites Gerät.",
+   "ort": "start",
+   "schritte": [
+    {
+     "t": "Auf dem Startbildschirm oben rechts die Einstellungen öffnen.",
+     "z": "#homeSet"
+    },
+    {
+     "t": "Bei „Datensicherung“ auf „Alles sichern“ tippen und warten, bis alles gepackt ist.",
+     "z": "#bakSave"
+    },
+    {
+     "t": "„Speichern“ antippen und einen Ort wählen, zum Beispiel Google Drive."
+    },
+    {
+     "t": "Zurückholen: „Sicherung laden“, die ZIP-Datei wählen, dann „Nur Fehlendes ergänzen“."
+    }
+   ],
+   "fragen": [
+    "alles sichern",
+    "sicherung erstellen",
+    "sicherung laden",
+    "backup machen",
+    "datensicherung",
+    "sicherungskopie",
+    "daten auf neues handy übertragen",
+    "umziehen auf anderes gerät",
+    "alle stücke speichern"
+   ],
+   "tipp": "„Nur Fehlendes ergänzen“ überschreibt nichts Neueres. „Alles auf diesem Gerät ersetzen“ stellt den alten Stand her."
+  },
+  {
    "id": "papierkorb",
    "kap": "anlegen",
    "titel": "Löschen und zurückholen",
@@ -1034,11 +1098,9 @@
     "wav exportieren",
     "hochladen",
     "stück teilen",
-    "stück als datei",
-    "sichern",
-    "backup"
+    "stück als datei"
    ],
-   "tipp": "Die Stück-Datei ist auch deine Sicherungskopie.",
+   "tipp": "Alle Stücke auf einmal sicherst du mit „Alles sichern“ in den Einstellungen.",
    "bild": "export",
    "fenster": [
     "band.exportKnopf"
