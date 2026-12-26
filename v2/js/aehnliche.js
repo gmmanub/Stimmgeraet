@@ -142,7 +142,7 @@ $('#mUnd').addEventListener('click',()=>metSet('und',!metCfg().und));
 $('#mCnt').addEventListener('click',()=>metSet('cnt',!metCfg().cnt));
 document.querySelectorAll('#mSig button').forEach(b=>b.addEventListener('click',()=>metSet('sig',+b.dataset.v)));
 $('#mRange').addEventListener('input',e=>metBpm(+e.target.value));
-$('#mVol').addEventListener('input',e=>metSet('vol',+e.target.value/100));
+['#mVolR','#ctempoVol'].forEach(s=>$(s).append(klickRegler(klickProbe)));
 $('#mPrev').addEventListener('click',()=>metPreview(!MET.prev));
 $('#mMinus').addEventListener('click',()=>metBpm(metCfg().bpm-1)); $('#mPlus').addEventListener('click',()=>metBpm(metCfg().bpm+1)); // Gedrückthalten: js/grundlagen.js
 let mTaps=[];
@@ -157,7 +157,8 @@ $('#cclose').addEventListener('click',stopChords);
 
 // Reset: Verlauf und angezeigten Akkord leeren (gemerkte Griffe bleiben)
 // blattLeeren: gemeinsam für Zurücksetzen (leert das offene Stück auch im Speicher) und Stück wechseln/neu (Speicher bleibt)
-$('#creset').addEventListener('click',()=>{ NF.clearCur(); blattLeeren(); });
+// Blatt leeren: löscht auch den Klang und geht nicht rückgängig, deshalb mit Rückfrage (Manu 26.12.)
+$('#creset').addEventListener('click',()=>{ if((CH.ev.length||PL.src.length)&&!confirm(t('akk.leerenFrage'))) return; NF.clearCur(); blattLeeren(); });
 function blattLeeren(){closeEdit(); ALIGN_UNDO=null; CH.lastJob=null; plReset(); NF.offer=null; NF.sig=''; NF.ksig=''; UNDO.length=0; REDO.length=0; if(!CAP.on) capClear(); else {CAP.chunks=[];CAP.n=0;CAP.segs=[CAP.seg];CAP.seg.wavStart=0;CAP.seg.ctxStart=null;LOG.length=0;}const d=CH.tNow; CH.tBase-=d; CH.tNow=0; CH.ev=[]; CH.onsets=[]; CH.beatCh=[]; CH.grids=CH.met?[newGrid(CH.tBase,CH.met.beat*CH.met.beats,CH.met.beats)]:[]; CH.stripKey=''; CH.follow=true; CH.key=''; if(CH.eng){const sr=CH.eng.sr,pref=CH.eng.pref; CH.eng=makeChordEngine(sr); CH.eng.pref=pref; CH.eng.onCommit=onChordCommit; CH.eng.NT.onNote=onNoteDetected; CH.eng.NT.onReplace=onNoteReplaced; CH.eng.learn=LEARN;}}
 // Griffbild antippen: nächster Griff, wird für diesen Akkord gemerkt
 $('#cdiag').addEventListener('click',()=>{

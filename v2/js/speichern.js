@@ -109,7 +109,7 @@ $('#ksClose').addEventListener('click',()=>$('#ksheet').classList.remove('on'));
 $('#ksheet').addEventListener('click',e=>{ if(e.target.id==='ksheet') $('#ksheet').classList.remove('on'); });
 $('#ssClose').addEventListener('click',()=>$('#ssheet').classList.remove('on'));
 $('#ssheet').addEventListener('click',e=>{ if(e.target.id==='ssheet') $('#ssheet').classList.remove('on'); });
-$('#cmCapSave').addEventListener('click',()=>{ if(S.capture&&CAP.n){ capSave(); cMsg(t('speichern.testOk')); } });
+$('#cmCapSave').addEventListener('click',()=>{ if(CH.mic) return cMsg(t('speichern.erstStop')); capSave(); cMsg(t('speichern.testOk')); });
 setInterval(()=>{ SV.ui(); KS.ui(); },1500);
 // Dauerhaften Speicher beim Browser anfragen, damit er die Sicherung bei Platzmangel nicht von selbst löscht
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}

@@ -517,15 +517,15 @@ $('#chords').addEventListener('click',e=>{ const b=e.target.closest('[data-soon]
   if(!e.target.closest('.cpop')&&!e.target.closest('.fld')&&!e.target.closest('#cplay')) closeCPops();
   if(!e.target.closest('#cmenu')&&!e.target.closest('#cmenuB')) closeCMenu(); });
 $('#cmenuB').addEventListener('click',()=>{ const on=!$('#cmenu').classList.contains('on'); closeCPops(); $('#cmenu').classList.toggle('on',on); $('#cmenuB').setAttribute('aria-expanded',on); cmenuUI(); });
-function cmenuUI(){ fullUI(); cLeiUI(); $('#cmTestV').textContent=S.capture?'an':'aus'; $('#cmCapSave').style.display=S.capture&&CAP.n?'':'none'; if(typeof SV!=='undefined') SV.menuUI(); }
+function cmenuUI(){ fullUI(); cLeiUI(); chkUI(); $('#cmTestV').textContent=S.capture?'an':'aus'; capUI(); if(typeof SV!=='undefined') SV.menuUI(); }
 $('#cmenu').addEventListener('click',e=>{ if(e.target.closest('button')&&!e.target.closest('#cmGriffe')) setTimeout(closeCMenu,0); });
 $('#cmSet').addEventListener('click',()=>openSheet());
 // Stimmgerät über dem offenen Blatt (Manu 26.12.): Aufnahme, Musik und Probehören vorher aus, Kammerton normal; schließen führt zurück ins Blatt
 function cStimmen(){ if(CH.mic) chordMicOff(); if(PL.on) plStop(); metPreview(false); tuLied(null); startTuner(); }
 $('#cmStimm').addEventListener('click',cStimmen);
 function openHelp(){ txApply($('#hsheet')); $('#hsheet').classList.add('on'); }
-$('#cmHelp').addEventListener('click',openHelp);
-$('#cmVoice').addEventListener('click',openHelp);
+$('#cmVoice').addEventListener('click',()=>{ openHelp(); $('#hsprech').scrollIntoView({block:'start'}); });
+$('#cmTempo').addEventListener('click',()=>setTimeout(()=>{ metUI(); if(!$('#ctempoPop').classList.contains('on')) toggleCPop('#ctempoPop','#ctempo'); },0));
 $('#cmLoad').addEventListener('click',()=>$('#capFile').click());
 // Edit-Leiste: alles auswählen bzw. (wenn schon alles gewählt) alles abwählen
 $('#cedAll').addEventListener('click',()=>{ const B=sheetBars(); if(B.length&&CH.selBars.size===B.length){ CH.sel.clear(); CH.selBars.clear(); CH.stripKey=''; edUI(); return; } markBars(B.map((_,i)=>i)); });

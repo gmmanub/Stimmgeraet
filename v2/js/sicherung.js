@@ -1,11 +1,24 @@
 // =================== Metronom ===================
 function metCfg(){ return S.met=Object.assign({bpm:80,sig:4,und:false,on:false,cnt:true,vol:0.8},S.met||{}); }
-// Am Laptop sind beide Klicks über Kopfhörer viel zu laut (Manu 26.12.): dort rund 10 dB leiser, bis Klang und Regler gewählt sind
-function klickLeiser(){ return matchMedia('(hover:hover) and (pointer:fine)').matches?.3:1; }
+// Ein Klick für Band und Akkorde (Manu 26.12.): der Piepton der Band. Nur am Handy bleibt in Akkorde der hohe Klick, den die Erkennung wegfiltert.
+// Lautstärke S.klickVol (0–1), je Gerät gemerkt; Vorgabe am Laptop 25 % (Manu, über Kopfhörer), am Handy wie bisher.
+const mitMaus=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+function klickVol(){ const v=S.klickVol; return v!=null?clamp(+v||0,0,1):mitMaus()?.25:Math.min(1,metCfg().vol/.8); }
+function klickPiep(ctx,t,ziel,f,a){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(.0002,a*klickVol()),t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.055); o.connect(g); g.connect(ziel); o.start(t); o.stop(t+.07); }
+function klickSetze(v){ S.klickVol=clamp(Math.round(v*20)/20,.05,1); save(); klickUI(); return t('klick.gesagt',{p:Math.round(S.klickVol*100)}); }
+function klickUI(){ const p=Math.round(klickVol()*100); document.querySelectorAll('.klreg').forEach(z=>{ z.querySelector('input').value=p; z.querySelector('b').textContent=fmtNum(p)+' %'; }); }
+// Regler zum Einbauen; beim Loslassen ein kurzes Beispiel, wenn gerade kein Klick läuft
+function klickRegler(probe){ const z=document.createElement('div'), s=document.createElement('span'), i=document.createElement('input'), b=document.createElement('b'); z.className='klreg'; s.dataset.t=i.dataset.ta='klick.laut'; if(TX.ok) s.textContent=t('klick.laut'); i.type='range'; i.min=5; i.max=100; i.step=5; i.setAttribute('aria-label',TX.ok?t('klick.laut'):''); z.append(s,i,b);
+  i.oninput=()=>klickSetze(i.value/100); i.onchange=()=>{ if(!MET.running) try{ probe(); }catch(e){} }; const p=Math.round(klickVol()*100); i.value=p; b.textContent=fmtNum(p)+' %'; return z; }
+function klickProbe(){ const c=UHR.audio(); if(!c) return; c.resume(); [0,1,2,3].forEach(k=>metClick(c,c.currentTime+.08+k*.35,k?1:0)); }
+// Sprache: „Klick lauter“, „Metronom leiser“, „Klick 40 Prozent“
+function klickSprache(txt){ const r=' '+txt.toLowerCase()+' '; if(!/ (klick\w*|click|klik|metronom) /.test(r.replace(/[,.!?]/g,' '))) return null; const m=/(\d+) ?(%|prozent)/.exec(r); if(m) return klickSetze(m[1]/100);
+  const zu=/zu (laut|leise)/.exec(r); if(zu) return klickSetze(klickVol()*(zu[1]==='laut'?.65:1.5)); if(/ (lauter|laut) /.test(r.replace(/[,.!?]/g,' '))) return klickSetze(Math.max(klickVol()+.05,klickVol()*1.5)); if(/ (leiser|leise) /.test(r.replace(/[,.!?]/g,' '))) return klickSetze(klickVol()*.65); return null; }
 const MET={ctx:null,running:false,timer:0,n:0,t0:0,step:0.75,beats:4,und:false,prev:null,flashT:[]};
 // kind: 0 = Eins, 1 = Schlag, 2 = Und, 3 = schwacher Schlag (6/8)
-function metClick(ctx,t,kind,vol){ vol*=klickLeiser(); // Klang und Lautstärke am Handy bleiben
-  const f=[4000,3200,3200,3200][kind], a=[1,0.6,0.26,0.4][kind]*vol, d=[0.055,0.045,0.03,0.04][kind];
+function metClick(ctx,t,kind){
+  if(mitMaus()) return klickPiep(ctx,t,ctx.destination,kind?1175:1760,[.5,.32,.14,.22][kind]);
+  const f=[4000,3200,3200,3200][kind], a=Math.max(.0006,[.8,.48,.21,.32][kind]*klickVol()), d=[0.055,0.045,0.03,0.04][kind];
   const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=f;
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+0.002); g.gain.exponentialRampToValueAtTime(0.0005,t+d);
   o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+d+0.02);
@@ -29,7 +42,7 @@ function metStart(ctx,t0){
       let kind;
       if(MET.und){const b=Math.floor(MET.n/2); kind=MET.n%2?2:(b%MET.beats===0?0:1);}
       else {const b=MET.n%MET.beats; kind=b===0?0:(MET.beats===6?(b===3?1:3):1);}
-      if(t>=ctx.currentTime-0.01){ metClick(ctx,t,kind,c.vol); metFlash(ctx,t,kind); }
+      if(t>=ctx.currentTime-0.01){ metClick(ctx,t,kind); metFlash(ctx,t,kind); }
       MET.n++;
     }
   };
@@ -66,7 +79,7 @@ function metUI(){
   $('#mOn').setAttribute('aria-pressed',!!c.on);
   $('#mUnd').setAttribute('aria-pressed',!!c.und&&c.sig!=6); $('#mUnd').disabled=c.sig==6;
   $('#mCnt').setAttribute('aria-pressed',!!c.cnt);
-  $('#mBpm').textContent=c.bpm; $('#mRange').value=c.bpm; $('#mVol').value=Math.round(c.vol*100);
+  $('#mBpm').textContent=c.bpm; $('#mRange').value=c.bpm; klickUI();
   setSeg('#mSig',String(c.sig));
   $('#mPrev').textContent=MET.prev?'Stopp':'Probehören';
   $('#mPrev').classList.toggle('on',!!MET.prev);
@@ -80,13 +93,13 @@ function metBpm(v){ metSet('bpm',clamp(Math.round(v),30,240)); }
 // =================== Version ===================
 let NEWVER=null, NEWVER_X=false;
 async function checkVersion(manual){
-  const info=$('#verInfo'); if(info) info.textContent='Version 2.4.5 · '+APP_VERSION;
+  const info=$('#verInfo'); if(info) info.textContent='Version 2.4.6 · '+APP_VERSION;
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); const txt=await r.text();
     const m=new RegExp('const APP_'+'VERSION=\'([^\']+)\'').exec(txt);
-    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.4.5 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
-    else if(manual&&info) info.textContent='Version 2.4.5 · '+APP_VERSION+' · das ist die neueste Version.';
-  }catch(e){ if(manual&&info) info.textContent='Version 2.4.5 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
+    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.4.6 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
+    else if(manual&&info) info.textContent='Version 2.4.6 · '+APP_VERSION+' · das ist die neueste Version.';
+  }catch(e){ if(manual&&info) info.textContent='Version 2.4.6 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
 }
 $('#newverGo').addEventListener('click',()=>location.replace(location.pathname+'?v='+Date.now()));
 $('#newverX').addEventListener('click',()=>{ $('#newver').classList.remove('on'); NEWVER_X=true; });

@@ -97,3 +97,5 @@ html.day #band{--bac:#1f6aa8;--bac:hsl(from var(--acc) h 58% 41%);--bon:color-mi
 
 #bFen .bjn{display:flex;gap:8px}#bFen #bGer select{width:100%}
 #bFen #bGer .bwarn{margin-top:14px}
+#bFen.oben{background:none;align-items:flex-start;justify-content:flex-end}#bFen.oben>div{width:auto;min-width:230px;margin:52px 8px 0;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.35);max-height:calc(100% - 60px)}
+#bFen.oben h2,#bFen.oben .bfh{display:none}#bFen.oben button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;text-align:left;font-size:15px;font-weight:400}#bFen.oben button:not(.gefahr){color:var(--soft)}

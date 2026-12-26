@@ -132,6 +132,7 @@ function bkOpen(sel){ const el=$(sel); return el&&el.classList.contains('on')?el
 function bkStep(){
   if(typeof hilfeZurueck==='function'&&hilfeZurueck()) return true;
   if(bkOpen('#tuner')){ const s=bkOpen('#sheet'); if(s) s.classList.remove('on'); else stopTuner(); return true; }
+  if(bkOpen('#sheet')){ closeSheet(); return true; }
   if(typeof bandZurueck==='function'&&bandZurueck()) return true;
   if(typeof VOX!=='undefined'&&VOX.active){ voxFinish('Abgebrochen'); return true; }
   if(document.querySelector('#chords .cpop.on')){ closeCPops(); return true; }

@@ -357,7 +357,7 @@ function openSheet(scrollTo){
   $('#sheet').classList.add('on'); refreshSwatches(); requestAnimationFrame(drawWheel);
   if(scrollTo) requestAnimationFrame(()=>$(scrollTo).scrollIntoView({block:'start'}));
 }
-const closeSheet=()=>$('#sheet').classList.remove('on');
+const closeSheet=()=>{ $('#sheet').classList.remove('on'); if($('#band').classList.contains('on')&&BD.v==='spiel'&&BD.S){ bdNamenNeu(); bdNeuBild(); bdWelleNeu(); } }; // aus der Band geöffnet: Namen und Farben gleich nachziehen
 $('#homeSet').addEventListener('click',()=>openSheet());
 $('#tset').addEventListener('click',()=>openSheet());
 $('#tchip').addEventListener('click',()=>openSheet('#gTuning'));
