@@ -316,6 +316,16 @@ $('#cbanner').addEventListener('click',e=>{ if(e.target.id!=='cSayUndo') return;
 // Chrome beendet die Erkennung von sich aus (Stille, zeitweise auch mitten im Sprechen) → solange aktiv, gesichert neu starten.
 // Nach 15 s ohne Sprache hört die App von selbst auf. Android liefert manche Sätze doppelt → herausfiltern.
 function voxSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition; }
+// ---- Sprache immer übers eingebaute Mikro (Manu 26.12.): Steckt ein USB-Gerät wie der Spark, ist das oft das Standard-Mikro, dann käme die Gitarre statt der Stimme an.
+// Chrome am Rechner nimmt seit 135 eine Tonspur in start() an; am Handy (Android) nicht, dort bleibt das Standard-Mikro. Ein Strom für die ganze Zuhör-Zeit, sprachZu() schließt ihn.
+const VMIK={s:null,nr:0};
+const sprachGeht=()=>!/android/i.test(navigator.userAgent)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+function sprachGeraet(){ if(!BG.L.some(bsExtern)) return null; const l=BG.L.filter(g=>!bsExtern(g)&&!bsFunk(g.label)); return l.find(g=>/array|realtek|eingebaut|intern|built.?in/i.test(g.label))||l[0]||null; }
+function sprachZu(){ VMIK.nr++; if(VMIK.s) VMIK.s.getTracks().forEach(z=>z.stop()); VMIK.s=null; }
+async function sprachSpur(){ const nr=VMIK.nr, da=()=>VMIK.s&&VMIK.s.getAudioTracks().find(z=>z.readyState==='live'); if(da()) return da(); await bsGeraete(); if(!BG.L.length){ await bsGeraeteSicher(); if(nr!==VMIK.nr) return null; } const g=sprachGeraet(); if(!g) return null;
+  const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:g.deviceId}}}); if(nr!==VMIK.nr){ s.getTracks().forEach(z=>z.stop()); return null; } VMIK.s=s; return da()||null; }
+// Erkennung starten. gilt: läuft das Zuhören noch? fehler: Start ging gar nicht
+function sprachStart(r,gilt,fehler){ const los=z=>{ if(z) try{ return r.start(z); }catch(e){} try{ r.start(); }catch(e){ fehler(e); } }; if(!sprachGeht()) return los(null); sprachSpur().catch(()=>null).then(z=>{ if(gilt()) los(z); }); }
 function voxToggle(){ if(VOX.active) voxFinish(); else voxStart(); }
 function voxStart(){ if(CH.mic) return cMsg('Sprechen geht, wenn keine Aufnahme läuft'); if(!voxSR()) return cMsg('Sprechen geht in diesem Browser nicht · bitte Chrome nutzen');
   VOX.plResume=PL.on; if(PL.on) plStop(); VOX.active=true; VOX.final=[]; VOX.seg=''; VOX.segAlts=[]; VOX.txt=''; VOX.err=null; VOX.restarts=[]; VOX.lastSpeech=performance.now();
@@ -333,11 +343,11 @@ function voxListen(){ const SR=voxSR(); const r=new SR(); r.lang='de-DE'; r.inte
       if(hard||VOX.restarts.length>4){ voxFinish(VOX.err==='not-allowed'?'Mikrofon für Sprache nicht erlaubt':VOX.err==='network'?'Sprechen braucht Internet':null); return; }
       VOX.err=null; setTimeout(()=>{ if(VOX.active) try{ voxListen(); }catch(_){ voxFinish(null); } },150); return; }
     voxEval(); };
-  try{ r.start(); }catch(_){ voxFinish(null); } }
+  sprachStart(r,()=>VOX.active&&VOX.rec===r,()=>voxFinish(null)); }
 // Fertig: noch kurz auf die letzten Worte warten, dann ausführen
 function voxFinish(msg){ if(!VOX.active) return; VOX.active=false; clearInterval(VOX.tick); document.querySelectorAll('.say').forEach(b=>{ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); });
   VOX.endMsg=msg; VOX.done=false; const r=VOX.rec; if(r){ try{ r.stop(); }catch(_){ voxEval(); } setTimeout(()=>{ if(!VOX.done) voxEval(); },1500); } else voxEval(); }
-function voxEval(){ if(VOX.done) return; VOX.done=true; if(VOX.seg){ VOX.final.push(VOX.seg); VOX.seg=''; } const txt=VOX.final.join(' ').replace(/\s+/g,' ').trim(); VOX.final=[];
+function voxEval(){ if(VOX.done) return; VOX.done=true; sprachZu(); if(VOX.seg){ VOX.final.push(VOX.seg); VOX.seg=''; } const txt=VOX.final.join(' ').replace(/\s+/g,' ').trim(); VOX.final=[];
   if(!txt){ voxMsg(VOX.endMsg||'Nichts gehört',false); plAfterVox(); return; } voxRun(VOX.segAlts&&VOX.segAlts.length>1&&VOX.segAlts[0]===txt?VOX.segAlts:[txt]); VOX.segAlts=[]; plAfterVox(); }
 // Nach dem Zuhören: lief vorher etwas und hat der Befehl nichts zum Abspielen gesagt, geht es an derselben Stelle weiter (Loop bzw. Bereich bleiben)
 function plAfterVox(){ if(!VOX.plResume) return; VOX.plResume=false; if(PL.on) return; if(PL.loop){ const p=PL.pos; plPlay(p!=null&&p>=PL.loop.a&&p<PL.loop.e?p:PL.loop.a,PL.loop.e); } else plPlay(PL.pos,PL.end); }

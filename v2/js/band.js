@@ -281,14 +281,14 @@ function bdHoerLauf(){ const r=new (voxSR())(); r.lang=TX.lang; r.interimResults
   r.onerror=e=>{ if(meins()) BV.err=e.error; };
   r.onend=()=>{ if(!meins()) return; if(BV.ende) return bdHoerAus1(); const x=(BV.seg+' '+BV.inter).trim(); if(x) BV.final.push(x); BV.seg=BV.inter=''; const n=performance.now(); BV.neu=BV.neu.filter(z=>n-z<4000); BV.neu.push(n); // Chrome hört von selbst auf: weiter zuhören, bis die Stille um ist
     if((BV.err&&!['no-speech','aborted'].includes(BV.err))||BV.neu.length>4) return bdHoerAus1(); BV.err=null; setTimeout(()=>{ if(meins()&&!BV.ende) bdHoerLauf(); },120); };
-  try{ r.start(); }catch(e){ BV.err=BV.err||'start'; bdHoerAus1(); } }
+  sprachStart(r,()=>meins()&&!BV.ende,()=>{ BV.err=BV.err||'start'; bdHoerAus1(); }); }
 const bdHoerText=()=>BV.final.concat(BV.seg,BV.inter).join(' ').replace(/\s+/g,' ').trim();
 // Fertig: auf das Endergebnis der letzten Worte höchstens 0,9 s warten
 function bdHoerFertig(){ if(!BV.an||BV.ende) return; BV.ende=true; if(!BV.inter) return bdHoerAus1(); try{ BV.rec.stop(); }catch(e){} setTimeout(()=>{ if(BV.an&&BV.ende) bdHoerAus1(); },900); }
 function bdHoerAus1(){ if(!BV.an) return; const txt=bdHoerText(), F=BV.err, l=[...new Set(BV.alts.length&&BV.alts[0]===txt?BV.alts:[txt])]; bdHoerAus(); if(BD.st!==BV.st||BD.v!=='spiel') return; const los=()=>{ if(BV.weiter) bdSpiel(BD.pos,true); };
   if(!txt){ bdSag(t(F==='not-allowed'||F==='service-not-allowed'?'band.mikroVerboten':F==='network'?'band.spracheNetz':'band.nichtsGehoert')); return los(); } const q=l.find(hfIstFrage); if(q) return hfFrage(q); let a=null; for(const x of l){ a=bdBefehl(x); if(a) break; } bdSag(a||t('band.nichtVerstanden',{x:txt})); los(); }
 function bdHoerAb(){ if(!BV.an) return; bdHoerAus(); if(BV.weiter) bdSpiel(BD.pos,true); } // Abbrechen: die Musik läuft weiter wie vorher
-function bdHoerAus(){ BV.an=false; clearInterval(BV.tick); $('#bVox').setAttribute('aria-pressed','false'); bdSag(''); try{ BV.rec&&BV.rec.abort(); }catch(e){} }
+function bdHoerAus(){ BV.an=false; sprachZu(); clearInterval(BV.tick); $('#bVox').setAttribute('aria-pressed','false'); bdSag(''); try{ BV.rec&&BV.rec.abort(); }catch(e){} }
 
 // ---- Verdrahten ----
 { const an=(id,fn)=>$(id).addEventListener('click',fn); an('#launchBand',bandAuf); an('#bZu',bandZu); an('#bNeu',()=>{ BD.st=null; bdBlockAuf(null); }); an('#bLaden',()=>$('#bLadeF').click()); $('#bLadeF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; bdDateiWahl(f); };
