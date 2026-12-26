@@ -18,7 +18,13 @@ const SV={FORMAT:1,MAX:5,saved:null,
     a.href=URL.createObjectURL(blob); a.download=n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     SV.saved=sig; SV.when=Date.now(); SV.ui(); cMsg(t('speichern.ok',{n})); },
   // Datei laden: gehört sie (gleiche Kennung) zu einem Stück auf diesem Handy, wird dieses Stück geöffnet und mit dem Klang ersetzt; sonst entsteht ein neues Stück ohne Klang
-  async load(f){ if(CH.mic) return cMsg(t('speichern.erstStop')); let o=null; try{ o=JSON.parse(await f.text()); }catch(e){}
+  // WAV von „Mit Klang speichern“ (oder ein älterer Mitschnitt): gleicher Weg wie die Blatt-Datei, nur mit Klang
+  async loadKlang(f){ let nm=''; const da=await capLoad(f,async s=>{ const l=await NF.list(), e=s&&s.id&&l.find(x=>x.id===s.id);
+      if(e){ nm=e.name||s.title||''; if(e.id===NF.cur()?CH.ev.length&&!confirm(t('laden.ersetzen',{name:KS.label(e)})):e.nA+e.nT>0&&!confirm(t('laden.ersetzen',{name:KS.label(e)}))) return null; if(e.id!==NF.cur()) await KS.open(e.id,true); if(CH.ev.length) await SV.merke(NF.rec(),NF.blattSig(),e.id); }
+      else { await NF.save(true); const n=(s&&s.title)||(/^gitarre-mitschnitt/.test(f.name)?'':f.name.replace(/(_\d{4}-\d\d-\d\d_\d{4})?(_mit-Klang)?(\s*\(\d+\))?\.wav$/i,'').replace(/_/g,' ')); nm=n?KS.unique(n,l,null):''; }
+      NF.busy=true; return nm; }).finally(()=>{ NF.busy=false; });
+    if(!da) return; NF.offer=null; NF.ksig=''; await NF.save(true); await SV.merke(NF.rec(),NF.blattSig()); SV.saved=NF.blattSig(); SV.ui(); KS.ui(); cMsg(t('laden.okKlang',{name:nm||t('band.ohneTitel')})); },
+  async load(f){ if(CH.mic) return cMsg(t('speichern.erstStop')); if(/\.wav$/i.test(f.name)||/^audio\//.test(f.type)) return SV.loadKlang(f); let o=null; try{ o=JSON.parse(await f.text()); }catch(e){}
     if(!o||o.app!=='Gitarren-App'||!o.blatt||!o.blatt.ev) return cMsg(t('laden.keineDatei'));
     if((o.format||0)>SV.FORMAT) return cMsg(t('laden.zuNeu'));
     const b=o.blatt, l=await NF.list(), sid=b.song&&b.song.id, e=sid&&l.find(x=>x.id===sid);

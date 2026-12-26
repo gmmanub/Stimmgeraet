@@ -350,6 +350,7 @@ $('#aPlus').addEventListener('click',()=>setA4(S.a4+1));
 document.querySelectorAll('#aPre button').forEach(b=>b.addEventListener('click',()=>setA4(+b.dataset.v)));
 $('#hap').addEventListener('click',()=>{S.haptic=!S.haptic;save();refresh();});
 $('#cfT').addEventListener('click',()=>{S.chordFrets=S.chordFrets===false;save();refresh();CH.stripKey='';});
+$('#welT').addEventListener('click',()=>welleSetze(S.welle===false));
 $('#waveT').addEventListener('click',()=>{S.wave=!S.wave;save();refresh();});
 $('#sweetForce').addEventListener('click',()=>{S.sweetForce=!S.sweetForce;save();refresh();});
 
@@ -376,7 +377,7 @@ function refresh(){ if(typeof bakUI==='function') try{ bakUI(); }catch(_){}
   $('#aVal').textContent=S.a4+' Hz';
   document.querySelectorAll('#aPre button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.a4));
   $('#hap').setAttribute('aria-pressed',S.haptic);
-  $('#cfT').setAttribute('aria-pressed',S.chordFrets!==false);
+  $('#cfT').setAttribute('aria-pressed',S.chordFrets!==false); $('#welT').setAttribute('aria-pressed',S.welle!==false);
   if(typeof playUI==='function') playUI(); if(typeof capUI==='function') capUI();
   $('#sweetForce').setAttribute('aria-pressed',S.sweetForce);
   $('#waveT').setAttribute('aria-pressed',S.wave);

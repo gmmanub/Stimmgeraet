@@ -46,13 +46,13 @@ function sheetSVG(){
   const virt=!CH.grids.length, top0=Lb+G+D*.62+8, rowH=Math.round(top0+5*C+D*.7+18), head=virt?26:6, H=head+rows.length*rowH;
   let o=`<svg width="${SW}" height="${H}" viewBox="0 0 ${SW} ${H}" role="img" aria-label="Tablatur als Blatt">`;
   if(virt) o+=`<text x="${left}" y="17" font-size="12" fill="var(--muted)">Kein Takt erkannt · Standardraster 4/4</text>`;
-  let barNo=0; const pos=new Map(); // Ereignis -> {x,y0}
+  const WV=wellenAn()?plHuelle():null, wx=CH.pinching?4:2; let barNo=0; const pos=new Map(); // Ereignis -> {x,y0}
   SHEET.geo=[]; SHEET.geo.nb=(bars[0]&&bars[0].g.beats)||4; SHEET.w=SW; $('#cstrip').classList.toggle('wide',SW>vw);
   rows.forEach((rw,ri)=>{ const y0=head+ri*rowH, top=y0+top0;
     const tot=rw.reduce((a,bb)=>a+bb.need,0), sc=1;
     for(let i=0;i<6;i++) o+=`<line x1="${left}" y1="${top+i*C}" x2="${left+tot*sc}" y2="${top+i*C}" stroke="var(--line)" stroke-width="${strW(i,z)}"/>`;
     'TAB'.split('').forEach((ch,i)=>o+=`<text x="10" y="${top+(1+i*1.5)*C*0.95}" font-size="${Math.min(12,C*.65)}" fill="var(--muted)" text-anchor="middle">${ch}</text>`);
-    let x0=left; const nums=[];
+    let x0=left, zi=''; const nums=[], wo=[], wu=[], wm=top+2.5*C, wh=2.5*C*.65; // zi = Ziffern (über der Welle), wo/wu = Wellenform, Höhe 65 % (Manu 26.12.)
     rw.forEach(bb=>{ const w=bb.need, len=bb.b-bb.a; barNo++;
       o+=`<line x1="${x0}" y1="${top}" x2="${x0}" y2="${top+5*C}" stroke="var(--muted)" stroke-width="1.3"/>`;
       SHEET.geo.push({a:bb.a,b:bb.b,x0:x0+padL,w:w-padL-padR,xl:x0,xr:x0+w,y0,y1:y0+rowH});
@@ -74,14 +74,14 @@ function sheetSVG(){
             const up=pv?e.f>=pv.f:true, sym=e.art==='slide'?(up?'/':'\\'):e.art, pp=pv&&pos.get(pv), mx=pp&&pp.y===y?(pp.x+x)/2:x-D*.8;
             o+=`<text x="${mx}" y="${y-D*.75}" text-anchor="middle" font-size="${Math.round(D*.62)}" font-style="${e.art==='slide'?'normal':'italic'}" fill="var(--acc)" opacity=".85">${sym}</text>`; }
           if(sel) o+=`<rect x="${x-D*.8}" y="${y-D*.9}" width="${D*1.6}" height="${D*1.8}" rx="7" fill="var(--acc)" opacity=".22"/>`;
-          o+=`<rect x="${x-D*.42*n-1}" y="${y-D*.62}" width="${D*.84*n+2}" height="${D*1.15}" fill="${sel?'none':'var(--bg)'}"/><text x="${x}" y="${y+D*.36}" text-anchor="middle" font-size="${D}" font-weight="500" fill="var(--${e.echo?'muted':'acc'})">${e.f}</text>`;
+          o+=`<rect x="${x-D*.42*n-1}" y="${y-D*.62}" width="${D*.84*n+2}" height="${D*1.15}" fill="${sel?'none':'var(--bg)'}"/>`; zi+=`<text x="${x}" y="${y+D*.36}" text-anchor="middle" font-size="${D}" font-weight="500" fill="var(--${e.echo?'muted':'acc'})">${e.f}</text>`;
           o+=`<rect data-i="${i}" x="${x-D*.8}" y="${y-C*.5}" width="${D*1.6}" height="${C}" fill="transparent" style="cursor:pointer"/>`; return; }
         const p=labelParts(e);
         if(e.chk&&!sel) o+=`<rect x="${x-Math.max(Lb,D)*1.05}" y="${cy-Lb*1.05}" width="${Math.max(Lb,D)*2.1}" height="${top+5*C+D*.6-cy+Lb*1.05}" rx="8" pointer-events="none" fill="var(--hint)" fill-opacity=".10" stroke="var(--hint)" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="4 3"/>`;
         if(sel) o+=`<rect x="${x-Math.max(Lb,D)*1.1}" y="${cy-Lb*1.1}" width="${Math.max(Lb,D)*2.2}" height="${top+5*C+D*.7-cy+Lb*1.1}" rx="8" fill="var(--acc)" opacity=".18"/>`;
         o+=`<text x="${x}" y="${cy}" text-anchor="middle" font-size="${Lb}" font-weight="500" fill="var(--text)">${p.root}<tspan fill="var(--acc)" font-size="${Lb*.75}" dy="-${Lb*.18}">${p.suf}</tspan></text>`;
         if(e.f&&CF){ const D2=D*.82; e.f.forEach((f,s)=>{ if(f<0) return; const y=top+(5-s)*C, n=String(f).length;
-          o+=`<rect x="${x-D2*.42*n-1}" y="${y-D2*.62}" width="${D2*.84*n+2}" height="${D2*1.15}" fill="${sel?'none':'var(--bg)'}"/><text x="${x}" y="${y+D2*.36}" text-anchor="middle" font-size="${D2}" fill="var(--muted)">${f}</text>`; }); }
+          o+=`<rect x="${x-D2*.42*n-1}" y="${y-D2*.62}" width="${D2*.84*n+2}" height="${D2*1.15}" fill="${sel?'none':'var(--bg)'}"/>`; zi+=`<text x="${x}" y="${y+D2*.36}" text-anchor="middle" font-size="${D2}" fill="var(--${WV?'soft':'muted'})">${f}</text>`; }); }
         o+=`<rect data-i="${i}" x="${x-Math.max(Lb,D)*1.1}" y="${y0+12}" width="${Math.max(Lb,D)*2.2}" height="${top+5*C+C*.5-y0-12}" fill="transparent" style="cursor:pointer"/>`; });
       if(CH.spur){ let xe=-1e9; const fa=Lb*.8; (CH.spur.akk[bars.indexOf(bb)]||[]).forEach(([r,n])=>{ const x=Math.max(xe,x0+padL+r*(w-padL-padR)-fa*.3); xe=x+fa*(.62*n.length+.4); o+=`<text x="${x.toFixed(1)}" y="${cy}" font-size="${fa.toFixed(1)}" font-weight="600" fill="var(--text)" pointer-events="none">${txEsc(n)}</text>`; }); } // Akkorde vom Band-Stück
       // Taktnummer zuletzt: liegt über dem Akkord-Trefferfeld (antippen im Edit-Modus, lange drücken = Edit + Takt wählen)
@@ -92,11 +92,17 @@ function sheetSVG(){
         for(let k=0;k<nb*2;k++){ if(z<0.7||inner/nb<fs*1.6) break; /* rausgezoomt bzw. zu eng: keine Zählzeichen, nur Taktnummern (Manu 14.11.) */ if(k%2&&!half) continue; o+=`<text x="${x0+padL+k/(nb*2)*inner}" y="${yy}" text-anchor="middle" font-size="${k%2?fs*.9:fs}" fill="var(--muted)" opacity="${k%2?.45:.7}">${k%2?'+':k/2+1}</text>`; }
           const selB=CH.edm&&CH.selBars.has(bb.a.toFixed(3)); o+=`<text x="${x0+4*z}" y="${yy}" text-anchor="end" font-size="${fs*1.12}" font-weight="700" fill="${selB?'var(--acc)':'var(--soft)'}" pointer-events="none">${barNo}</text>`; }
       { const yb=top+5*C+C*.5+1, hb=y0+rowH+11-yb; o+=`<rect data-lineal="${bars.indexOf(bb)}" x="${x0}" y="${yb}" width="${w}" height="${hb}" fill="transparent"/>`; nums.push(`<rect data-barno="${bars.indexOf(bb)}" x="${x0-26}" y="${yb}" width="40" height="${hb}" fill="transparent" style="cursor:pointer"/>`); }
+      if(WV){ const iw=w-padL-padR, n=Math.max(1,Math.ceil(iw/wx)); for(let k=0;k<n;k++){ const a=bb.a+k/n*len, h=plAusschlag(WV,a,a+len/n)*wh, x=(x0+padL+k/n*iw).toFixed(1); wo.push(x+' '+(wm-h).toFixed(1)); wu.push(x+' '+(wm+h).toFixed(1)); } }
       x0+=w; });
+    if(wo.length) o+=`<path class="welle" d="M${wo.join('L')}L${wu.reverse().join('L')}Z" fill="var(--acc)" opacity=".35" pointer-events="none"/>`;
+    o+=`<g pointer-events="none">${zi}</g>`;
     o+=`<line x1="${x0}" y1="${top}" x2="${x0}" y2="${top+5*C}" stroke="var(--muted)" stroke-width="1.3"/>`; o+=nums.join(''); });
   return o+'</svg>';
 }
 const SHEET={geo:[],w:0};
+// Wellenform der Aufnahme hinter den Ziffern: nur in Akkorde, nicht im Tab einer Band-Spur (Manu 26.12.)
+function wellenAn(){ return S.welle!==false&&!CH.spur&&!CH.mic&&PL.src.length>0; }
+function welleSetze(an){ S.welle=!!an; save(); refresh(); CH.stripKey=''; renderStrip(); }
 // Höchstzahl Takte pro Zeile aus Breite und Zoom (Layout-Regel: nichts fest auf Handybreite). Schmal: ab 110 % ein Takt pro Zeile, sonst ≈ 150 px je Takt (Manu 26.12.); breit: ab 150 %, ≈ 82 px
 const blattBreit=()=>($('#cstrip').clientWidth||360)>=700;
 // Ziffern im Tab: auf breitem Bildschirm kleiner (Manu 26.12.)
@@ -517,7 +523,7 @@ $('#chords').addEventListener('click',e=>{ const b=e.target.closest('[data-soon]
   if(!e.target.closest('.cpop')&&!e.target.closest('.fld')&&!e.target.closest('#cplay')) closeCPops();
   if(!e.target.closest('#cmenu')&&!e.target.closest('#cmenuB')) closeCMenu(); });
 $('#cmenuB').addEventListener('click',()=>{ const on=!$('#cmenu').classList.contains('on'); closeCPops(); $('#cmenu').classList.toggle('on',on); $('#cmenuB').setAttribute('aria-expanded',on); cmenuUI(); });
-function cmenuUI(){ fullUI(); cLeiUI(); chkUI(); $('#cmTestV').textContent=S.capture?'an':'aus'; capUI(); if(typeof SV!=='undefined') SV.menuUI(); }
+function cmenuUI(){ fullUI(); cLeiUI(); chkUI(); capUI(); if(typeof SV!=='undefined') SV.menuUI(); }
 $('#cmenu').addEventListener('click',e=>{ if(e.target.closest('button')&&!e.target.closest('#cmGriffe')) setTimeout(closeCMenu,0); });
 $('#cmSet').addEventListener('click',()=>openSheet());
 // Stimmgerät über dem offenen Blatt (Manu 26.12.): Aufnahme, Musik und Probehören vorher aus, Kammerton normal; schließen führt zurück ins Blatt
@@ -526,7 +532,6 @@ $('#cmStimm').addEventListener('click',cStimmen);
 function openHelp(){ txApply($('#hsheet')); $('#hsheet').classList.add('on'); }
 $('#cmVoice').addEventListener('click',()=>{ openHelp(); $('#hsprech').scrollIntoView({block:'start'}); });
 $('#cmTempo').addEventListener('click',()=>setTimeout(()=>{ metUI(); if(!$('#ctempoPop').classList.contains('on')) toggleCPop('#ctempoPop','#ctempo'); },0));
-$('#cmLoad').addEventListener('click',()=>$('#capFile').click());
 // Edit-Leiste: alles auswählen bzw. (wenn schon alles gewählt) alles abwählen
 $('#cedAll').addEventListener('click',()=>{ const B=sheetBars(); if(B.length&&CH.selBars.size===B.length){ CH.sel.clear(); CH.selBars.clear(); CH.stripKey=''; edUI(); return; } markBars(B.map((_,i)=>i)); });
 // „Bitte drüberschauen“-Markierungen (Bernstein): alle auf einmal weg
@@ -534,9 +539,6 @@ $('#cedAll').addEventListener('click',()=>{ const B=sheetBars(); if(B.length&&CH
 function chkSeen(L){ let n=0; L.forEach(e=>{ if(e.chk){ delete e.chk; delete e.chkWhy; n++; } }); if(n) chkUI(); return n; }
 function chkUI(){ const n=CH.ev.filter(e=>e.chk).length, b=$('#cmChk'); if(b){ b.hidden=!n; $('#cmChkN').textContent=n?String(n):''; } }
 $('#cmChk').addEventListener('click',()=>{ const L=CH.ev.filter(e=>e.chk); if(!L.length) return; snap(); L.forEach(e=>{ delete e.chk; delete e.chkWhy; }); chkUI(); CH.stripKey=''; renderStrip(); cMsg(L.length+(L.length>1?' Markierungen':' Markierung')+' entfernt · Rückgängig oben'); });
-$('#capFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) capLoad(f); e.target.value=''; });
-$('#cmTest').addEventListener('click',()=>{ S.capture=!S.capture; save(); cmenuUI(); capUI(); cMsg(S.capture?'Test-Mitschnitt an · gilt ab der nächsten Aufnahme':'Test-Mitschnitt aus'); });
-$('#cmVer').addEventListener('click',async()=>{ await checkVersion(true); if(NEWVER) location.replace(location.pathname+'?v='+Date.now()); else cMsg('Das ist die neueste Version'); });
 $('#hclose').addEventListener('click',()=>$('#hsheet').classList.remove('on'));
 // Vollbild: blendet Browserleiste und Tabs aus (der Browser beendet es bei Zurück-Geste oder App-Wechsel)
 function fullUI(){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); $('#cfull').setAttribute('aria-pressed',on); $('#cfull').setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');

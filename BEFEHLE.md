@@ -84,7 +84,7 @@ Takt 1 bis 2 kopieren nach Takt 9
 ## Ansicht und Einstellungen
 - `Edit an` · `Edit aus` · `fertig`.
 - `geh zu Takt 12` · `zeig mir Takt 3` (beim Abspielen: dorthin springen).
-- `Zoom rein` · `Zoom raus` · `Zoom normal`.
+- `Zoom rein` · `Zoom raus` · `Zoom normal` · `Wellenform an/aus`.
 - `Stimmgerät` (auch `Tuner`, `Gitarre stimmen`) · `Klick lauter/leiser` · `Klick 40 Prozent` (auch `Metronom …`).
 - `Spielweise Zupfen` · `Spielweise Strummen` · `Spielweise Strummen mit Melodie`.
 - `Metronom an` · `Metronom aus`.

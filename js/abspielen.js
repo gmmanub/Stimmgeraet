@@ -53,7 +53,13 @@ function plToggle(){ if(PL.on){ plStop(); return; }
   // Markierte Takte gewinnen gegen einen alten Loop (Manu 14.11.): der Loop wandert auf die Markierung
   if(PL.loop){ const r=plSelRange(); if(r&&(Math.abs(r.a-PL.loop.a)>1e-3||Math.abs(r.e-PL.loop.e)>1e-3)){ PL.loop={a:r.a,e:r.e,txt:r.txt}; cMsg('Loop Takt '+r.txt); plPlay(r.a,r.e); return; } } if(!S.plHelp&&PL.src.length){ S.plHelp=1; save(); cMsg('Abspielen · Tipp: Taktnummer antippen springt dorthin'); } if(PL.loop){ const p=PL.pos; plPlay(p!=null&&p>=PL.loop.a&&p<PL.loop.e?p:PL.loop.a,PL.loop.e); return; } plPlay(); }
 function plSeek(t){ if(PL.loop&&(t<PL.loop.a-1e-3||t>=PL.loop.e)){ PL.loop=null; cMsg('Loop aus'); } if(PL.on) plPlay(t,PL.end!=null&&t<PL.end?PL.end:null); else PL.pos=t; }
-function plReset(){ plStop(); PL.loop=null; PL.src=[]; PL.tl=null; PL.pos=null; plDraw(null); }
+// Lautheit der Aufnahme für die Wellenform im Blatt: ein Wert je 10 ms (0–1), aus den Quellen gerechnet und bis zur nächsten Änderung gemerkt
+function plHuelle(){ if(!PL.src.length) return null; const sig=PL.src.map(x=>x.t0.toFixed(3)+':'+x.n).join(','); if(PL.hu&&PL.hu.sig===sig) return PL.hu; const T0=PL.src[0].t0, E=new Float32Array(Math.ceil((plEndT()-T0)*100)+2);
+  PL.src.forEach(s=>{ const st=s.sr/100, o=Math.round((s.t0-T0)*100), T=s.pcm?[s.pcm]:s.chunks?s.chunks:[plSamples(s)], f=s.pcm?1/32768:1; let i=0,k=0,sum=0,nx=st; for(const c of T){ for(let j=0;j<c.length&&i<s.n;j++,i++){ const v=c[j]*f; sum+=v*v; if(i>=nx){ if(o+k>=0&&o+k<E.length) E[o+k]=Math.sqrt(sum/st); sum=0; k++; nx+=st; } } } });
+  const q=Array.from(E).filter(x=>x>1e-5).sort((a,b)=>a-b), mx=q[Math.floor(q.length*.985)]||0; for(let i=0;i<E.length;i++) E[i]=mx?Math.min(1.15,Math.pow(E[i]/mx,.8)):0; return PL.hu={sig,T0,E}; }
+// Ausschlag zwischen zwei Blattzeiten (der höchste, damit beim Rauszoomen kein Anschlag verloren geht)
+function plAusschlag(H,a,b){ let i=Math.max(0,Math.floor((a-H.T0)*100)), e=Math.min(H.E.length,Math.max(i+1,Math.floor((b-H.T0)*100))), m=0; if(b<H.T0) return 0; for(;i<e;i++) if(H.E[i]>m) m=H.E[i]; return m; }
+function plReset(){ plStop(); PL.hu=null; PL.loop=null; PL.src=[]; PL.tl=null; PL.pos=null; plDraw(null); }
 // Ton leiser, solange zugehört wird (damit die Spracherkennung Manu versteht)
 function plDuck(on){ if(!PL.ctx||!PL.gain) return; const g=PL.gain.gain, n=PL.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(on?0.2:1,n,0.08); }
 // Abspielen (Manu 25.12.): laufender Takt zart hinterlegt (#plFl), unten springt eine Linie je Schlag weiter (#plHead). Pause: dünner Strich an der Stelle, an der es weitergeht (#plStrich, wie der Abspielkopf in After Effects).
