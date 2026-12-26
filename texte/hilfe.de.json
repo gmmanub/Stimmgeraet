@@ -200,15 +200,14 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Unten „Üben“ antippen.",
+     "t": "Unten „Loop“ antippen: Der Teil, in dem du bist, läuft im Kreis. Nochmal antippen schaltet ihn aus.",
      "z": "#bUeben"
     },
     {
-     "t": "Bei „Loop“ den Takt oder den Teil wählen. Mit „von“ und „bis“ stellst du es genau ein.",
-     "z": "#bsLoop"
+     "t": "Andere Takte: lange auf „Loop“ drücken (am Laptop Rechtsklick) und mit „von“ und „bis“ einstellen."
     },
     {
-     "t": "Ausschalten: dort „aus“."
+     "t": "Beim nächsten Mal nimmt der Knopf wieder deinen letzten Loop."
     }
    ],
    "fragen": [
@@ -237,8 +236,12 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Unten „Üben“ antippen.",
-     "z": "#bUeben"
+     "t": "Oben ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Tempo und Klick“ wählen. Kürzer: unten lange auf „Loop“ drücken, am Laptop Rechtsklick.",
+     "z": "#bFen|band.tempoKlick"
     },
     {
      "t": "Das Tempo wählen. 75 % ist ein guter Anfang, dann Stück für Stück schneller.",
@@ -345,15 +348,19 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Unten „Üben“ antippen.",
-     "z": "#bUeben"
+     "t": "Oben ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Tempo und Klick“ wählen. Kürzer: unten lange auf „Loop“ drücken, am Laptop Rechtsklick.",
+     "z": "#bFen|band.tempoKlick"
     },
     {
      "t": "Bei „Klick“ auf „an“ tippen. Darunter stehen dann halb oder doppelt so schnell und der Vorzähler.",
      "z": "#bsKlick"
     },
     {
-     "t": "Nur ein Metronom: „Metronom ohne Lied“. Schneller geht es, wenn du lange auf „Üben“ drückst.",
+     "t": "Nur ein Metronom: „Metronom ohne Lied“.",
      "z": "#bsMetro"
     }
    ],
@@ -1288,7 +1295,7 @@
    "griffe"
   ],
   "#bUeben": [
-   "Loop, Tempo und Klick. Der Knopf zeigt, was an ist. Lange drücken: Metronom ohne Lied.",
+   "Loop an und aus. Lange drücken oder Rechtsklick: Loop einstellen, Tempo und Klick.",
    "loop"
   ],
   "#bLei": [

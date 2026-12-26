@@ -161,3 +161,4 @@ Griff Em/A: x02033
 - Fragen gehen an die Hilfe: `Wie kann ich langsamer üben?` · `Was ist Capo?` · `Hilfe`
 - `Karaoke an/aus` · `Text an/aus` · `nur Akkorde` · `Klick an/aus` · `Klick halb/normal/doppelt` · `Stimmgerät` · `Vorzähler an/aus` · `Capo` · `No Capo`
 - `Griffe immer/bei Pause/aus` · `gleitend scrollen` · `zeilenweise scrollen` · `Vollbild` · `Ansicht` · `Üben` (öffnen die Fenster)
+- `Loop mir die Bridge` · `zweiten Refrain loopen` · `letzten Refrain loopen` · `wiederhole das Intro` · `übe den Refrain` · `Loop an` (letzter Loop) · `Loop aus`. Ohne Nummer: der Teil, in dem man ist, sonst der nächste.

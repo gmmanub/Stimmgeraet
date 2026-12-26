@@ -13,7 +13,7 @@ function bdLeiUI(){ const L=$('#bLei'), an=bdLeiAn(); L.style.display=an?'':'non
 function bdGriffGross(c){ const f=bdGriff(c); bdFenster(bdName(c),k=>{ if(!f) return k.append(bdEl('p','',t('band.keinGriff'))); const d=bdEl('div','bgross2'); d.innerHTML=`<svg viewBox="0 0 92 100" role="img" aria-label="${t('band.griffbild')}">${bdGriffBild(f)}</svg>`; k.append(d); }); }
 
 // ---- Fußleiste ----
-function bdFuss(){ const e=bdE(), p=$('#bPlay'), an=!!BD.an; if(p.an!==an||!p.firstChild){ p.an=an; p.innerHTML=an?RI.pause:RI.play; } p.setAttribute('aria-label',t(an?'band.pauseKnopf':'band.play')); const T=[BD.loop?t('band.loop'):'',Math.abs(BD.rate-1)>1e-3?bdProz():''].filter(Boolean), u=$('#bUeben'); u.lastElementChild.textContent=T.join(' ')||(e.klick?t('band.klickAn'):t('band.ueben')); u.classList.toggle('an',!!(T.length||e.klick)); bdLeiUI(); }
+function bdFuss(){ const e=bdE(), p=$('#bPlay'), an=!!BD.an; if(p.an!==an||!p.firstChild){ p.an=an; p.innerHTML=an?RI.pause:RI.play; } p.setAttribute('aria-label',t(an?'band.pauseKnopf':'band.play')); const u=$('#bUeben'); u.lastElementChild.textContent=t('band.loop')+(Math.abs(BD.rate-1)>1e-3?' '+bdProz():''); u.classList.toggle('an',!!BD.loop); u.setAttribute('aria-pressed',!!BD.loop); bdLeiUI(); }
 
 // ---- Fenster: eine Zeile mit Auswahl ----
 function bdZeileF(k,id,name,O,get,set){ const z=bdEl('div','bzf'), s=bdEl('div','bzs'); z.id=id; z.append(bdEl('span','bzn',name),s); s.setAttribute('role','group'); s.setAttribute('aria-label',name); const ui=()=>{ const w=get(); [...s.children].forEach((b,i)=>b.setAttribute('aria-pressed',O[i][0]===w)); }; O.forEach(([v,x])=>{ const b=bdEl('button','',x); b.onclick=()=>{ set(v); if(z.isConnected) ui(); }; s.append(b); }); ui(); k.append(z); return ui; }
@@ -41,8 +41,8 @@ function bdUeben(){ bdFenster(t('band.ueben'),k=>{ const h=bdEl('div'); k.append
 // ---- Liedleiste: Blase über dem Finger ----
 function bdBlase(x){ const b=$('#bBla'), W=$('#bWelle'); if(x==null||!BD.buf){ b.style.display='none'; return; } let s=bdZ(x); if(BD.Z){ const q=bbPos(BD.Z,x)+.004, g=q>=0&&BD.S.segs.find(z=>q<z.b+z.l); if(g) s=BD.S.teile[g.teil].name+', '+t('band.taktN',{n:Math.floor(q/BD.S.nb)+1})+(g.c?', '+bdName(g.c):''); } b.textContent=s; b.style.display='block'; const w=b.offsetWidth/2+6, B=W.clientWidth; b.style.left=clamp(x/bdEnde()*B,w-6,B-w+6)+W.offsetLeft+'px'; }
 
-{ const an=(id,fn)=>$(id).addEventListener('click',fn); an('#bSicht',bdAnsicht); an('#bUeben',bdUeben);
-  // Abkürzungen: lange auf „Ansicht“ = Tab an/aus, lange auf „Üben“ = Metronom ohne Lied
-  langDruck($('#bSicht'),()=>{ if(!spSpur()) return bdSag(t('tab.nochKeiner')); bdSetze({tab:!bdE().tab}); bdTabBild(); bdNeuBild(); bdSag(t('tab.knopf')+' '+(bdE().tab?bsName(spSpur()):t('band.aus'))); }); langDruck($('#bUeben'),()=>bdMetronom());
+{ const an=(id,fn)=>$(id).addEventListener('click',fn); an('#bSicht',bdAnsicht); an('#bUeben',bdLoopKnopf);
+  // Abkürzungen: lange auf „Ansicht“ = Tab an/aus, lange auf „Loop“ (oder Rechtsklick) = Fenster Loop, Tempo und Klick
+  langDruck($('#bSicht'),()=>{ if(!spSpur()) return bdSag(t('tab.nochKeiner')); bdSetze({tab:!bdE().tab}); bdTabBild(); bdNeuBild(); bdSag(t('tab.knopf')+' '+(bdE().tab?bsName(spSpur()):t('band.aus'))); }); { let zu=0; const auf=()=>{ if(Date.now()-zu<800) return; zu=Date.now(); bdSag(''); bdUeben(); }; langDruck($('#bUeben'),auf); $('#bUeben').addEventListener('contextmenu',e=>{ if(e.pointerType!=='touch') auf(); }); }
   // Laptop: Leertaste = Play/Pause
   document.addEventListener('keydown',e=>{ if(e.key!==' '||e.repeat||BD.v!=='spiel'||!$('#band').classList.contains('on')||$('#bFen').classList.contains('on')||$('#tuner').classList.contains('on')||document.querySelector('#hf.on,#hfBuch.on')||BD.tipp||BD.auf||e.target.closest('input,textarea,select')) return; e.preventDefault(); $('#bPlay').click(); }); }
