@@ -394,6 +394,11 @@ Ziel: Band-Aufnahme und Blatt (Akkorde, Griffe, Text) laufen in der App zusammen
 - **Datenschutz:** Band-Aufnahmen, Texte und Stück-Dateien nie in dieses öffentliche Repo.
 
 ### A · Läuft gerade (Akkord-Chat, Plan „Ordnung“)
+- ▶ **WICHTIG (Manu 26.12.: „ganz wichtig“): Korrektur an ähnlichen Stellen übernehmen.** Nach einer Korrektur (Ton geändert, gelöscht, andere Saite; ebenso Akkord) bietet die App an: „Auch an 3 ähnlichen Stellen ändern? Takt 5, 9, 13“. Noch nicht gebaut, erst Vorschau, dann Manus Freigabe.
+  - **Warum:** Das Lernen am Klang einzelner Töne greift praktisch nie, und der Klang trennt falsche und richtige Töne nicht (gemessen 26.12., Übergabe-Notiz). Darum vergleicht die App hier Takt und Stelle, und Manu entscheidet.
+  - **Ähnlich heißt (Vorschlag):** Takt klingt ähnlich (vorhandener Vergleich `barFeat`/`simStart`, bisher nur für kopierte ganze Takte), dort an derselben Zählzeit derselbe erkannte Ton. Erst an Manus Aufnahmen messen, wie viele Stellen richtig gefunden werden.
+  - **Bedienung (Vorschlag):** wie „Auf alle ähnlichen“: blau gestrichelt, Stellen einzeln abwählbar, ein Rückgängig für alle zusammen. Kein Fenster, das unterbricht; ohne ähnliche Stelle keine Frage. Selbst korrigierte Stellen nie überschreiben. Per Sprache („auch an den ähnlichen Stellen“, „überall ändern“).
+  - **Mitdenken:** gilt auch für den Tab der Band-Spuren (gleiche Ansicht).
 1. ✅ Takterkennung nach dem Stoppen, Blatt-Ansicht, erster Akkord auf der Eins, Verschieben im Blatt, Spielweise in drei Stufen.
 2. ✅ Akkorde pro Schlag aus der Aufnahme, D/F♯ und add9, Akkorde eintragen, Bass, Tempo ÷2/×2, Lernen (auch Löschen), Namensvorliebe, Griffe wählbar, Wortschatz der Sitzung, feste Zeilen, Rückgängig oben, Durchklicken, Ton davor/danach, Zoomen im Blatt, Datensicherung, Prüfsatz.
 3. ✅ **Version 1** (fertig, letzte Version 2026-11-14.0215, von Manu am Handy getestet): Sprache (feste Befehle), Zählzeichen, Sechzehntel, Abgleich mit den gehörten Anschlägen, Kopieren/Verschieben, Takte auswählen, „auf alle ähnlichen“ (Details in Abschnitt 7).
