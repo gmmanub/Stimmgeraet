@@ -91,9 +91,10 @@ function renderEdit(){
 // Speichert das rohe Mikrofonsignal und den erkannten Tab in EINER WAV-Datei (Zusatzblock „tabj“ mit JSON).
 const LOG=[]; // unveränderliches Protokoll der Live-Erkennung
 function logEv(e,what){ if(LOG.length<5000) LOG.push(Object.assign({what},e.type==='note'?{t:+e.t.toFixed(3),type:'note',m:e.m,s:e.s,f:e.f,art:e.art||'pick'}:{t:+e.t.toFixed(3),type:e.type,key:e.key,orig:e.orig,learned:!!e.learned})); }
+if(S.capture){ delete S.capture; save(); } // alter Schalter „Test-Mitschnitt“
 const CAP={on:false,node:null,mute:null,chunks:[],n:0,segs:[],seg:null,sr:48000,max:48000*600};
 function capStart(ctx,src){
-  if(!S.capture||!src) return;
+  if(!S.capture||!src) return; // ohne Schalter seit 2.4.7: „Mit Klang speichern“ nimmt den Klang aus PL.src
   CAP.sr=ctx.sampleRate; CAP.max=CAP.sr*600;
   try{
     const node=ctx.createScriptProcessor(4096,1,1), mute=ctx.createGain(); mute.gain.value=0;
@@ -131,7 +132,8 @@ function sessionJSON(){ if(!CH.song) CH.song={id:uid(),created:new Date().toISOS
     tracks:[{id:CH.song.track.id,kind:'gitarre',owner:CH.song.track.owner,rev:CH.song.track.rev,changed:new Date().toISOString(),play:playMode(),
       events:CH.ev.map(e=>{ const o=Object.assign({},e); o.t=r3(e.t); return o; }),onsets:(CH.onsets||[]).map(r3),beatCh:(CH.beatCh||[]).map(x=>({t:r3(x.t),c:x.c.map(v=>+(+v).toFixed(4))})),audio:'wav-data'}]}; }
 // Mitschnitt laden (WAV mit Tab-Block): Blatt steht wieder genau so da, ohne neue Erkennung; Klang bleibt für erneutes Speichern
-async function capLoad(file){ if(CH.mic) return cMsg('Erst die Aufnahme stoppen');
+// vorher(lied) läuft nach dem Lesen und vor dem Ersetzen: sichert das offene Stück, fragt nach, gibt den Namen zurück oder null = abgebrochen
+async function capLoad(file,vorher){ if(CH.mic) return cMsg(t('speichern.erstStop'));
   try{ const buf=await file.arrayBuffer(), v=new DataView(buf); const tag=o=>String.fromCharCode(v.getUint8(o),v.getUint8(o+1),v.getUint8(o+2),v.getUint8(o+3));
     if(tag(0)!=='RIFF'||tag(8)!=='WAVE') throw new Error('keine WAV-Datei');
     let o=12, sr=48000, pcm=null, js=null;
@@ -139,6 +141,7 @@ async function capLoad(file){ if(CH.mic) return cMsg('Erst die Aufnahme stoppen'
       if(id==='fmt ') sr=v.getUint32(d+4,true); else if(id==='data') pcm=new Int16Array(buf.slice(d,d+len-(len%2))); else if(id==='tabj') js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,d,len)));
       o=d+len+(len&1); }
     if(!js) throw new Error('kein Tab in der Datei (nur mit Klang gespeicherte Stücke der App)');
+    const name=vorher?await vorher(js.session&&js.session.song):null; if(vorher&&name==null) return;
     closeEdit(); setEditMode(false); CH.lastJob=null; let ev, grids, tr=null;
     if(js.session&&js.session.tracks&&js.session.tracks[0]){ const S0=js.session; tr=S0.tracks[0]; ev=tr.events; grids=S0.song.grids||js.grids;
       CH.song={id:S0.song.id,name:S0.song.title||'',created:S0.song.created,track:{id:tr.id,owner:tr.owner||'manu',rev:tr.rev||0}};
@@ -153,6 +156,7 @@ async function capLoad(file){ if(CH.mic) return cMsg('Erst die Aufnahme stoppen'
     const tEnd=Math.max(0,...CH.ev.map(e=>e.t),...CH.grids.map(g=>g.end||0)); CH.tNow=tEnd+0.5; CH.tBase=CH.tNow;
     capClear(); if(pcm){ CAP.sr=sr; CAP.chunks=[pcm]; CAP.n=pcm.length; CAP.segs=js.segments||[]; } LOG.length=0; (js.live||[]).forEach(x=>LOG.push(x)); VOXLOG.length=0; (js.voice||[]).forEach(x=>VOXLOG.push(x));
     UNDO.length=0; REDO.length=0; CH.rowPlan=null; CH.view='sheet'; metFollowGrid(); plReset(); plFromCap(); CH.stripKey=''; CH.key=''; CH.listKey=''; CH.bigK=null; undoUI(); capUI(); chordsUI();
+    if(vorher){ if(CH.song) CH.song.name=name; else CH.song=NF.newSong(name); return true; }
     const nT=CH.ev.filter(e=>e.type==='note').length, nA=CH.ev.length-nT; cMsg(`Mitschnitt geladen: ${nA} Akkorde, ${nT} Töne${CH.grids[0]?' · ≈ '+gridBpm()+' BPM':''}`);
   }catch(e){ cMsg('Laden ging nicht: '+(e&&e.message||e)); } }
 // Mit Klang speichern: immer das, was gerade im Blatt liegt, auch wenn der Test-Mitschnitt bei der Aufnahme aus war (Manu 26.12.)

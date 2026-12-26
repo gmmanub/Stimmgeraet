@@ -341,7 +341,7 @@ html.crec #newver,html.ced #newver{display:none!important}
 
 /* Akkord-Ansicht mit offener Band-Spur (js/spur-tab.js) */
 .cspl,#cspFertig,#cspEchoK{display:none}#cspur{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#chords.spur :is(#cmet,#ccap,#ckapo,#csong,#cplay,#cmic,#clist,#cmTest,#cmStuecke,#cmSLoad,#cmStaende,#cmCapSave,#cmLoad,#cmRestore,#creset,#cmChk){display:none}#chords.spur #ctempo{display:none}
+#chords.spur :is(#cmet,#ccap,#ckapo,#csong,#cplay,#cmic,#clist,#cmStuecke,#cmSLoad,#cmStaende,#cmCapSave,#cmRestore,#creset,#cmChk){display:none}#chords.spur #ctempo{display:none}
 #chords.spur .cspl{display:flex;align-items:center;gap:8px;width:100%;max-width:680px;margin:0 auto;padding:8px 12px 0}.cspl span{flex:1;min-width:0;line-height:1.25}.cspl small{display:block;font-size:14px;color:var(--soft2)}.cspl b{font-size:18px;font-weight:700}.cspl button{width:56px;height:46px;flex:none;border-radius:12px;background:var(--panel);font-size:22px}.cspl.on b{color:var(--acc)}
 
 /* Rahmen wie in der Band (Manu 25.12.): Kopf mit Titel und Tempo, Akkordleiste über dem Blatt, unten fünf Knöpfe */
