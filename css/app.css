@@ -197,8 +197,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #cmet.b1{animation:mb1 .18s ease-out}
 @keyframes mb0{from{background:color-mix(in oklab,var(--acc) 55%,var(--panel))}to{background:var(--panel)}}
 @keyframes mb1{from{background:color-mix(in oklab,var(--acc) 25%,var(--panel))}to{background:var(--panel)}}
-#msheet,#hsheet,#ssheet,#ksheet,#nsheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
-#msheet.on,#hsheet.on,#ssheet.on,#ksheet.on,#nsheet.on{display:flex}
+#msheet,#hsheet,#ssheet,#ksheet,#nsheet,#mikro{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+#msheet.on,#hsheet.on,#ssheet.on,#ksheet.on,#nsheet.on,#mikro.on{display:flex}
+#mikro{z-index:12}#mikro .sheet{gap:14px}#mikroK p{font-size:15px;line-height:1.5;color:var(--soft,var(--text))}#mikroK p+p{margin-top:10px}#mikroK .mklein{font-size:13px;color:var(--muted)}#mikroK:empty{display:none}#mikroNo{min-height:46px;font-size:15px}#mikroNo[hidden]{display:none}#banner.on{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--text)}#banner button{margin-left:auto;min-height:38px}
 .hlist{display:flex;flex-direction:column;gap:10px;padding-left:18px;font-size:14px;line-height:1.45;color:var(--text)}
 .hlist b{font-weight:500}
 .mbig{display:flex;align-items:center;justify-content:center;gap:14px}

@@ -32,7 +32,7 @@ function fein(x,sr,f){
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
 
 // ---------- State ----------
-let running=false, raf=0, last=0, lastAna=0, source='demo', audio=null, wake=null;
+let running=false, raf=0, last=0, lastAna=0, source='', audio=null, wake=null;
 const sig={f:0,level:0,lastSeen:-1e9};
 const view={target:null,idx:-1,cents:0,pos:0,vel:0,ph:0,act:0,lvl:0,lockT:0,locked:false,noteKey:'',flat:false,fest:-1,ort:{s:-1,f:0},ok:[0,0,0,0,0,0].map(()=>false),okT:0,saiKey:''};
 let hist=[], pend=0, pendF=0;
@@ -60,26 +60,6 @@ function analyse(now){
   if(rms<0.004) return;
   const f=yin(jung,ctx.sampleRate);
   if(f&&f>60&&f<1100) accept(fein(buf,ctx.sampleRate,f),now);
-}
-
-// Demo: simulated string being tuned (used when the microphone is blocked)
-const demo={i:5,phase:'pause',t:0.5,start:0};
-function demoStep(dt,now){
-  const T=tuning(), strings=(T.m||TUNINGS[0].m);
-  demo.t+=dt;
-  if(demo.phase==='pause'){
-    sig.level*=Math.exp(-dt*3);
-    if(demo.t>1.4){demo.phase='tune';demo.t=0;demo.i=(demo.i+1)%6;demo.start=(Math.random()<.5?-1:1)*(14+Math.random()*30);}
-    return;
-  }
-  const t=demo.t;
-  const c=t<3.4?demo.start*Math.exp(-t*1.25)+Math.sin(t*7)*0.8:Math.sin(t*5)*0.5;
-  const off=SWEET[effSweet()][demo.i];
-  const f=tuA4()*Math.pow(2,(strings[demo.i]-69)/12)*Math.pow(2,(c+off)/1200);
-  sig.level=0.95*Math.exp(-t*0.42);   // ein Anschlag, klingt vollständig aus
-  sig.f=f;
-  if(sig.level>0.05) sig.lastSeen=now; // leise Saite wird nicht mehr erkannt
-  if(t>9){demo.phase='pause';demo.t=0;}
 }
 
 // Auf ein Lied stimmen (Manu 25.12.): aus der Band geöffnet, gilt der Kammerton der Aufnahme. S.a4 (ganze App) bleibt unberührt.
@@ -244,7 +224,6 @@ function frame(now){
   if(!running) return;
   const dt=Math.min(0.05,(now-last)/1000||0.016); last=now;
   if(source==='mic'){ if(now-lastAna>18){lastAna=now;analyse(now);} }
-  else demoStep(dt,now);
   update(dt,now);
   view.ph+=dt*9;
   drawMeter(dt); updateDOM();
@@ -260,10 +239,10 @@ document.addEventListener('visibilitychange',()=>{
 
 let tunerRun=0, tunerResume=false;
 async function startTuner(){
-  const run=++tunerRun; tunerResume=false;
+  const run=++tunerRun; tunerResume=false; mikroZu();
   $('#tuner').classList.add('on');
   hist=[]; sig.lastSeen=-1e9; sig.level=0; view.noteKey=''; view.locked=false; view.pos=-62; view.vel=0; view.idx=-1; view.fest=-1; view.ok.fill(false); view.okT=0; SK.glut=0; SK.licht=.16; $('#tfest').textContent=''; tuSaitenUI();
-  source='demo'; let ctx=null;
+  source=''; let ctx=null, zu=null;
   try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
   try{
     if(!ctx||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw 0;
@@ -273,16 +252,15 @@ async function startTuner(){
     an.fftSize=8192; src.connect(an);
     await ctx.resume();
     audio={ctx,an,stream,buf:new Float32Array(an.fftSize)}; source='mic';
-  }catch(e){ if(ctx) try{ctx.close();}catch(_){}; audio=null; }
+  }catch(e){ if(ctx) try{ctx.close();}catch(_){}; audio=null; zu=e; }
   if(run!==tunerRun) return;
   const b=$('#banner');
-  b.textContent='Vorschau mit simulierter Gitarre: In dieser Ansicht ist das Mikrofon gesperrt. So siehst du Anzeige, Dämpfung und Einrasten.';
-  b.classList.toggle('on',source!=='mic');
-  getWake();
+  b.textContent=''; b.classList.toggle('on',source!=='mic');
+  if(source==='mic') getWake(); else { const k=document.createElement('button'); k.className='mini'; k.textContent=t('band.mikroNochmal'); k.onclick=startTuner; b.append(mikroFenster(zu,startTuner),k); }
   running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);
 }
 function stopTuner(){
-  tunerRun++; running=false; cancelAnimationFrame(raf);
+  mikroZu(); tunerRun++; running=false; cancelAnimationFrame(raf);
   if(audio){try{audio.stream.getTracks().forEach(t=>t.stop());audio.ctx.close();}catch(e){} audio=null;}
   if(wake){try{wake.release();}catch(e){} wake=null;}
   $('#tuner').classList.remove('on');

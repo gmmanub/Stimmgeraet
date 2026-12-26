@@ -294,9 +294,6 @@ function beatChords(job,g,evs){
   storeBeatCh(job,res.chr.map((c,i)=>({t:bt[i]&&bt[i].t,c})).filter(x=>x.t!=null));
   return applyBeatChords(job,evs,bt.map(b=>b.t),res.chords);
 }
-// Melodie-Töne je Schlag (nur bei „Strummen + Melodie“): diese Töne zählen nicht für den Akkord
-function melodyMask(evs,T){ if(playMode()!=='melody') return null; const ns=evs.filter(e=>e.type==='note');
-  return i=>{ const a=T[i]-0.05, b=T[i+1]??T[i]+0.5; return ns.filter(e=>e.t>=a&&e.t<b&&e.s>=3).map(e=>e.m); }; }
 // Akkord-Wortschatz der Sitzung: Hat Manu einen früheren Durchgang korrigiert, sind dessen Akkorde wahrscheinlicher, andere unwahrscheinlicher
 function sessionVocab(job){ const prev=CH.ev.filter(e=>e.t<job.tBase-0.1);
   if(!prev.some(e=>e.edited||e.added)) return {};

@@ -5,23 +5,23 @@ const SV={FORMAT:1,MAX:5,saved:null,
   jsonStr(o){ return JSON.stringify(o,(k,v)=>ArrayBuffer.isView(v)?Array.from(v):v); },
   async staende(id){ id=id||NF.cur(); if(!id) return []; let l=null; try{ l=await NF.get('staende:'+id); }catch(e){} return Array.isArray(l)?l:[]; },
   // Stand merken: nur wenn sich seit dem letzten gemerkten Stand etwas geändert hat; die ältesten fallen weg
-  async merke(rec,sig,id){ id=id||NF.ensure(); const l=await SV.staende(id); if(l.length&&l[l.length-1].sig===sig) return l; l.push({sig,rec}); while(l.length>SV.MAX+1) l.shift(); await NF.put('staende:'+id,l); return l; },
+  async merke(rec,sig,id){ id=id||NF.ensure(); const l=await SV.staende(id); if(l.length&&NF.abdruck(l[l.length-1].rec)===NF.abdruck(rec)) return l; l.push({sig,rec}); while(l.length>SV.MAX+1) l.shift(); await NF.put('staende:'+id,l); return l; },
   name(){ const n=((CH.song&&CH.song.name)||'Session').replace(/[^\wäöüÄÖÜß-]+/g,'_'); const d=new Date(), p=x=>String(x).padStart(2,'0');
     return n+'_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes()); },
   async save(){ if(CH.mic) return cMsg(t('speichern.erstStop'));
     if(!CH.ev.length&&!PL.src.length) return cMsg(t('speichern.nichts'));
     // erstes Speichern: nach dem Namen fragen (Manu 14.11.)
     if(!CH.song||!CH.song.name){ const n=await KS.ask(t('stuecke.wieHeisst'),t('speichern.knopf'),''); if(n==null) return; NF.ensure(); CH.song.name=n; KS.ui(); }
-    const sig=NF.blattSig(), rec=NF.rec(); await NF.save(true); const l=await SV.merke(rec,sig);
+    const sig=NF.blattSig(), rec=NF.rec(); const da=await NF.save(true)!==false, l=await SV.merke(rec,sig);
     const file={format:SV.FORMAT,app:'Gitarren-App',version:APP_VERSION,when:rec.when,blatt:rec,staende:l.slice(0,-1).map(x=>x.rec)};
     const blob=new Blob([SV.jsonStr(file)],{type:'application/json'}), n=SV.name()+'.json', a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download=n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    SV.saved=sig; SV.when=Date.now(); SV.ui(); cMsg(t('speichern.ok',{n})); },
+    SV.saved=sig; SV.when=Date.now(); SV.ui(); cMsg(t(da?'speichern.ok':'speichern.nurDatei',{n})); },
   // Datei laden: gehört sie (gleiche Kennung) zu einem Stück auf diesem Handy, wird dieses Stück geöffnet und mit dem Klang ersetzt; sonst entsteht ein neues Stück ohne Klang
   // WAV von „Mit Klang speichern“ (oder ein älterer Mitschnitt): gleicher Weg wie die Blatt-Datei, nur mit Klang
   async loadKlang(f){ let nm=''; const da=await capLoad(f,async s=>{ const l=await NF.list(), e=s&&s.id&&l.find(x=>x.id===s.id);
-      if(e){ nm=e.name||s.title||''; if(e.id===NF.cur()?CH.ev.length&&!confirm(t('laden.ersetzen',{name:KS.label(e)})):e.nA+e.nT>0&&!confirm(t('laden.ersetzen',{name:KS.label(e)}))) return null; if(e.id!==NF.cur()) await KS.open(e.id,true); if(CH.ev.length) await SV.merke(NF.rec(),NF.blattSig(),e.id); }
-      else { await NF.save(true); const n=(s&&s.title)||(/^gitarre-mitschnitt/.test(f.name)?'':f.name.replace(/(_\d{4}-\d\d-\d\d_\d{4})?(_mit-Klang)?(\s*\(\d+\))?\.wav$/i,'').replace(/_/g,' ')); nm=n?KS.unique(n,l,null):''; }
+      if(e){ nm=e.name||s.title||''; if(e.id===NF.cur()?CH.ev.length&&!confirm(t('laden.ersetzen',{name:KS.label(e)})):e.nA+e.nT>0&&!confirm(t('laden.ersetzen',{name:KS.label(e)}))) return null; if(e.id!==NF.cur()&&!await KS.open(e.id,true)) return null; if(CH.ev.length) await SV.merke(NF.rec(),NF.blattSig(),e.id); }
+      else { if(await NF.save(true)===false) return null; const n=(s&&s.title)||(/^gitarre-mitschnitt/.test(f.name)?'':f.name.replace(/(_\d{4}-\d\d-\d\d_\d{4})?(_mit-Klang)?(\s*\(\d+\))?\.wav$/i,'').replace(/_/g,' ')); nm=n?KS.unique(n,l,null):''; }
       NF.busy=true; return nm; }).finally(()=>{ NF.busy=false; });
     if(!da) return; NF.offer=null; NF.ksig=''; await NF.save(true); await SV.merke(NF.rec(),NF.blattSig()); SV.saved=NF.blattSig(); SV.ui(); KS.ui(); cMsg(t('laden.okKlang',{name:nm||t('band.ohneTitel')})); },
   async load(f){ if(CH.mic) return cMsg(t('speichern.erstStop')); if(/\.wav$/i.test(f.name)||/^audio\//.test(f.type)) return SV.loadKlang(f); let o=null; try{ o=JSON.parse(await f.text()); }catch(e){}
@@ -33,9 +33,9 @@ const SV={FORMAT:1,MAX:5,saved:null,
     if(e){ id=e.id; name=e.name||(b.song.name)||fname;
       if(id===NF.cur()){ if(CH.ev.length&&!confirm(t('laden.ersetzen',{name:KS.label(e)}))) return; }
       else if(e.nA+e.nT>0&&!confirm(t('laden.ueberschreiben',{name:KS.label(e)}))) return;
-      if(id!==NF.cur()) await KS.open(id,true);
+      if(id!==NF.cur()&&!await KS.open(id,true)) return;
       if(CH.ev.length) await SV.merke(NF.rec(),NF.blattSig(),id); }
-    else { name=KS.unique((b.song&&b.song.name)||fname,l,null); await NF.save(true); NF.busy=true; blattLeeren(); NF.busy=false;
+    else { name=KS.unique((b.song&&b.song.name)||fname,l,null); if(await NF.save(true)===false) return; NF.busy=true; blattLeeren(); NF.busy=false;
       id=sid||uid(); }
     NF.offer=Object.assign({},b,{song:Object.assign(NF.newSong(name),b.song||{},{id,name})}); await NF.restore(); await NF.save(true); await SV.merke(NF.rec(),NF.blattSig(),id);
     if(Array.isArray(o.staende)&&o.staende.length){ const s=await SV.staende(id); const have=new Set(s.map(x=>x.rec.when)); o.staende.forEach(r=>{ if(!have.has(r.when)) s.unshift({sig:'',rec:r}); }); while(s.length>SV.MAX+1) s.shift(); await NF.put('staende:'+id,s); }
@@ -81,15 +81,15 @@ const KS={
       li.append(b,r,d); ul.appendChild(li); });
     let info=''; try{ const q=await navigator.storage.estimate(); info=t('stuecke.platz',{u:Math.max(1,Math.round(q.usage/1048576)),q:(q.quota/1073741824).toLocaleString('de-DE',{maximumFractionDigits:1})}); }catch(e){}
     $('#kinfo').textContent=info; $('#ksheet').classList.add('on'); },
-  // anderes Stück öffnen: das offene wird vorher gesichert, darum keine Rückfrage
-  async open(id,quiet){ if(CH.mic) return cMsg(t('speichern.erstStop')); await NF.save(true); NF.busy=true;
+  // anderes Stück öffnen: das offene wird vorher gesichert, darum keine Rückfrage. Klappt das nicht (Speicher voll), bleibt es offen, sonst wäre es weg. Rückgabe: true = geöffnet
+  async open(id,quiet){ if(CH.mic){ cMsg(t('speichern.erstStop')); return false; } NF.fz=0; if(await NF.save(true)===false) return false; NF.busy=true;
     try{ const e=(await NF.list()).find(x=>x.id===id); let b=null; try{ b=await NF.get('blatt:'+id); }catch(x){}
       blattLeeren(); CH.song=Object.assign(NF.newSong(e?e.name:''),b&&b.song||{},{id,name:e?e.name:''}); NF.ksig=id+'|';
       if(b&&b.ev&&b.ev.length){ NF.offer=Object.assign({},b,{song:CH.song}); await NF.restore(); }
       await NF.put('aktuell',id); NF.sig=NF.blattSig(); SV.saved=NF.sig; KS.ui(); SV.ui();
-      if(!quiet) cMsg(t(PL.src.length?'stuecke.geoeffnetKlang':'stuecke.geoeffnet',{name:KS.label(e)})); }
+      if(!quiet) cMsg(t(PL.src.length?'stuecke.geoeffnetKlang':'stuecke.geoeffnet',{name:KS.label(e)})); return true; }
     finally{ NF.busy=false; } },
-  async neu(){ if(CH.mic) return cMsg(t('speichern.erstStop')); await NF.save(true); NF.busy=true; try{ blattLeeren(); CH.song=NF.newSong(); NF.ksig=CH.song.id+'|'; NF.sig=NF.blattSig(); SV.saved=NF.sig; } finally{ NF.busy=false; }
+  async neu(){ if(CH.mic) return cMsg(t('speichern.erstStop')); NF.fz=0; if(await NF.save(true)===false){ $('#ksheet').classList.remove('on'); return; } NF.busy=true; try{ blattLeeren(); CH.song=NF.newSong(); NF.ksig=CH.song.id+'|'; NF.sig=NF.blattSig(); SV.saved=NF.sig; } finally{ NF.busy=false; }
     $('#ksheet').classList.remove('on'); KS.ui(); SV.ui(); cMsg(t('stuecke.neuOk')); },
   async rename(e){ const n=await KS.ask(t('stuecke.umbenennenTitel'),t('stuecke.umbenennen'),e.name||'',e.id); if(n==null) return;
     if(e.id===NF.cur()){ CH.song.name=n; await NF.save(true); }

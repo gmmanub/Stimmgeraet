@@ -1,0 +1,4 @@
+/* M PLUS Rounded 1c, selbst ausgeliefert (2.5.1): Latein, Satzzeichen, Pfeile, ♪ ♭ ♯. SIL Open Font License, siehe LIZENZEN.md. Neue Sonderzeichen in Texten: tests/band/offline.js meldet, was fehlt. */
+@font-face{font-family:"M PLUS Rounded 1c";font-style:normal;font-weight:400;font-display:swap;src:url(../schrift/mplus-rounded-400.woff2) format("woff2")}
+@font-face{font-family:"M PLUS Rounded 1c";font-style:normal;font-weight:500;font-display:swap;src:url(../schrift/mplus-rounded-500.woff2) format("woff2")}
+@font-face{font-family:"M PLUS Rounded 1c";font-style:normal;font-weight:700;font-display:swap;src:url(../schrift/mplus-rounded-700.woff2) format("woff2")}

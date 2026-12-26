@@ -218,10 +218,10 @@ function bpToTab(raw,job){
 }
 
 async function chordMicOn(){
-  const run=++CH.run; CH.mic=true; CH.view='strip'; CH.micMsg=''; setMicUI();
-  let ctx=null, demo=true, stream=null;
+  mikroZu(); const run=++CH.run; CH.mic=true; CH.view='strip'; CH.micMsg=''; setMicUI();
+  let ctx=null, zu=null, stream=null;
   try{ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
-  if(!ctx){$('#cbanner').textContent='Audio wird von diesem Browser nicht unterstützt.';$('#cbanner').classList.add('on');CH.mic=false;setMicUI();return;}
+  if(!ctx){CH.mic=false; CH.micMsg=mikroFenster({name:'KeinTon'},null); setMicUI(); return;}
   metPreview(false);
   const an=ctx.createAnalyser(); an.fftSize=16384; an.smoothingTimeConstant=0;
   // Tiefpass vor der Analyse: blendet die hohen Metronom-Klicks (3,2/4 kHz) aus
@@ -231,20 +231,13 @@ async function chordMicOn(){
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw 0;
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    demo=false;
-  }catch(e){}
+  }catch(e){ zu=e; }
   if(run!==CH.run){ // inzwischen gestoppt oder geschlossen
     try{if(stream) stream.getTracks().forEach(t=>t.stop());}catch(e){} try{ctx.close();}catch(e){} return;
   }
-  if(!demo){
-    const src=ctx.createMediaStreamSource(stream); src.connect(lp1); CH.stream=stream; CH.src=src;
-    const raw=ctx.createAnalyser(); raw.fftSize=32768; raw.smoothingTimeConstant=0; src.connect(raw); CH.raw=raw; CH.RB=new Float32Array(raw.fftSize);
-  }
-  else{
-    const mute=ctx.createGain(); mute.gain.value=0; an.connect(mute); mute.connect(ctx.destination);
-    let i=0; const play=()=>{const [r,qi]=DEMO_SEQ[i%DEMO_SEQ.length]; demoStrum(ctx,lp1,r,qi,ctx.currentTime+0.05); i++;};
-    play(); CH.demoTimer=setInterval(play,2400);
-  }
+  if(!stream){ try{ctx.close();}catch(e){} chordMicOff(mikroFenster(zu,chordMicOn)); return; }
+  const src=ctx.createMediaStreamSource(stream); src.connect(lp1); CH.stream=stream; CH.src=src;
+  const raw=ctx.createAnalyser(); raw.fftSize=32768; raw.smoothingTimeConstant=0; src.connect(raw); CH.raw=raw; CH.RB=new Float32Array(raw.fftSize);
   CH.ctx=ctx;
   try{await ctx.resume();}catch(e){}
   if(run!==CH.run) return; // chordMicOff hat bereits aufgeräumt
@@ -263,14 +256,13 @@ async function chordMicOn(){
     CH.grids.push(newGrid(CH.tBase,beat*beats,beats));
     CH.counting=true; metStart(ctx,t0);
   }
-  if(!demo){ capStart(ctx,CH.src); bpStart(ctx,CH.src); }
-  $('#cbanner').textContent='Vorschau mit simulierter Gitarre: In dieser Ansicht ist das Mikrofon gesperrt. Die Akkorde werden aus einem künstlichen Gitarrenklang erkannt.';
-  $('#cbanner').classList.toggle('on',demo);
+  capStart(ctx,CH.src); bpStart(ctx,CH.src);
+  $('#cbanner').classList.remove('on');
   let w=null; try{if('wakeLock' in navigator) w=await navigator.wakeLock.request('screen');}catch(e){}
   if(run!==CH.run){try{if(w) w.release();}catch(e){}} else CH.wake=w;
 }
 function chordMicOff(msg){
-  CH.run++; CH.mic=false; CH.micMsg=msg||''; clearInterval(CH.demoTimer);
+  CH.run++; CH.mic=false; CH.micMsg=msg||'';
   metStop(); capStop(); bpStop(); CH.src=null; const g=CH.grids[CH.grids.length-1]; if(g&&g.end==null) g.end=CH.tNow;
   CH.met=null; CH.counting=false; CH.raw=null; CH.key='';
   try{if(CH.stream) CH.stream.getTracks().forEach(t=>t.stop());}catch(e){}
@@ -380,7 +372,7 @@ function pressEnd(){
   st.addEventListener('contextmenu',e=>e.preventDefault());
 }
 // Ausrichten: Akkorde auf Viertel, Lauf-Töne auf Achtel (mit Rückgängig)
-let ALIGN_UNDO=null, alignT=0;
+let ALIGN_UNDO=null;
 function alignUI(){ const b=$('#calign'); if(!b) return; const can=CH.grids.length>0&&CH.ev.length>0; b.classList.toggle('soon',!can); }
 // Spielweise für die neue Ton-Erkennung: Strummen (Anschläge zusammenfassen) oder Zupfen (alle Töne behalten)
 const PLAYN={strum:'Strummen',melody:'Strummen + Melodie',pick:'Zupfen'};

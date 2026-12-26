@@ -357,7 +357,6 @@ function voxEval(){ if(VOX.done) return; VOX.done=true; sprachZu(); if(VOX.seg){
   if(!txt){ voxMsg(VOX.endMsg||'Nichts gehört',false); plAfterVox(); return; } voxRun(VOX.segAlts&&VOX.segAlts.length>1&&VOX.segAlts[0]===txt?VOX.segAlts:[txt]); VOX.segAlts=[]; plAfterVox(); }
 // Nach dem Zuhören: lief vorher etwas und hat der Befehl nichts zum Abspielen gesagt, geht es an derselben Stelle weiter (Loop bzw. Bereich bleiben)
 function plAfterVox(){ if(!VOX.plResume) return; VOX.plResume=false; if(PL.on) return; if(PL.loop){ const p=PL.pos; plPlay(p!=null&&p>=PL.loop.a&&p<PL.loop.e?p:PL.loop.a,PL.loop.e); } else plPlay(PL.pos,PL.end); }
-function voxStop(){ voxFinish(null); }
 document.querySelectorAll('#csay,#csay2').forEach(b=>{ b.classList.remove('soon'); delete b.dataset.soon; b.setAttribute('aria-pressed','false'); b.addEventListener('click',voxToggle); });
 window.__vox=(t)=>voxRun([t]); // für Tests
 

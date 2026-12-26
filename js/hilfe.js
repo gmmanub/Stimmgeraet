@@ -1,7 +1,7 @@
 // =================== Hilfe: Karten, Suche, Sprachfragen, „Zeig’s mir“, „Was ist das?“ und Handbuch ===================
 // Eine Quelle für alles: texte/hilfe.de.json (Karten mit Schritten, Frageformen und Knöpfen). Keine KI: Fragen werden über Wörter, Stämme und gleichbedeutende Wörter mit den Karten verglichen.
 const HF={d:null,laedt:null,df:null,z:null,was:false};
-function hfLade(){ return HF.laedt||(HF.laedt=fetch('texte/hilfe.de.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{ HF.d=j; hfIndex(); return j; }).catch(e=>{ HF.laedt=null; throw e; })); }
+function hfLade(){ return HF.laedt||(HF.laedt=fetch('texte/hilfe.de.json?v='+APP_VERSION,{cache:'no-cache'}).then(r=>r.json()).then(j=>{ HF.d=j; hfIndex(); return j; }).catch(e=>{ HF.laedt=null; throw e; })); }
 // ---- Suche ----
 const HF_WEG=new Set('wie wo was wann warum wieso wozu kann kannst könnte könnt ich du man mir mich dir er sie es wir das die der den dem des ein eine einen einer einem eines und oder im in am an auf aus zu zum zur mit von vom für ist sind war gibt geht gehts mach mache macht machen machst bitte mal denn hier da so nicht noch nur bei beim wenn dass soll will möchte muss app hier jetzt dann eigentlich irgendwie bekomme kriege finde funktioniert'.split(' '));
 function hfStamm(w){ w=w.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss'); if(w.length>5) w=w.replace(/(ungen|ung|eren|ern|est|en|er|es|em|st|e|n|s|t)$/,''); return w; }

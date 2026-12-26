@@ -6,7 +6,7 @@ const AS={lauf:null,datei:null,plan:null,laedt:false,neu:false,mb:new Map(),nr:0
 const asEl=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
 const asMB=n=>fmtNum(n/1e6,n<9.95e6?1:0)+' MB', asN=(k,n)=>t(k+(n===1?'1':'N'),{n:fmtNum(n)});
 const asWann=w=>{ const d=new Date(w); return isNaN(d)?'?':d.toLocaleDateString(TX.lang,{day:'numeric',month:'numeric'})+(d.getFullYear()!==new Date().getFullYear()?d.getFullYear():'')+', '+d.toLocaleTimeString(TX.lang,{hour:'2-digit',minute:'2-digit'}); };
-const asDa=k=>BA.tu('readonly',s=>s.getKey(k)), asNF=(modus,fn)=>BA.tu.call(NF,modus,fn); // BA.tu meldet auch „kein Platz mehr“, NF.put nicht
+const asDa=k=>BA.tu('readonly',s=>s.getKey(k)), asNF=(modus,fn)=>BA.tu.call(NF,modus,fn); // wirft bei „kein Platz mehr“, NF.put meldet es im Blatt
 const asLeer=e=>!(e.nA||e.nT||e.klang);
 async function asBestand(){ return {band:(await BA.liste()).filter(s=>!s.weg),akk:(await NF.list()).filter(e=>!asLeer(e))}; }
 // Erwartete Größe; je Spur und Akkord-Stück gemerkt, damit das Fenster beim nächsten Mal sofort Bescheid weiß
