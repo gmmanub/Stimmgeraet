@@ -366,3 +366,6 @@ html.crec #newver,html.ced #newver{display:none!important}
 /* Stimmgerät aus der Band: auf das Lied oder normal stimmen */
 .tlied{display:none;justify-content:center;gap:8px;padding:0 14px}.tlied.on{display:flex}
 .tlied button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;color:var(--muted);font-size:15px}.tlied button[aria-pressed=true]{color:var(--text);border-color:var(--acc)}
+.cmenu button[hidden],.cpop [hidden]{display:none}.mtrenn{display:block;height:1px;flex:none;background:var(--line);margin:4px 12px}
+.klreg{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--soft)}.klreg input{flex:1;min-width:0;height:30px;accent-color:var(--acc)}.klreg b{min-width:44px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+#chords.spur #cmTempo{display:none}

@@ -79,7 +79,7 @@
      "t": "Datei auf dem Handy herunterladen."
     },
     {
-     "t": "„Datei laden“ antippen und die Datei auswählen.",
+     "t": "„Stück laden“ antippen und die Datei auswählen.",
      "z": "#bLaden"
     },
     {
@@ -88,6 +88,7 @@
    ],
    "fragen": [
     "datei laden",
+    "stück laden",
     "stück importieren",
     "spur vom bassisten laden",
     "datei von der band öffnen",
@@ -327,7 +328,7 @@
      "t": "„Spur senden oder sichern“ wählen und die Datei verschicken oder in euren Ordner legen."
     },
     {
-     "t": "Die anderen laden sie mit „Datei laden“."
+     "t": "Die anderen laden sie mit „Stück laden“."
     }
    ],
    "fragen": [
@@ -360,6 +361,9 @@
      "z": "#bsKlick"
     },
     {
+     "t": "Zu laut oder zu leise? Den Regler „Klick-Lautstärke“ ziehen. Er gilt auch in Akkorde, jedes Gerät merkt sich seinen eigenen Wert."
+    },
+    {
      "t": "Nur ein Metronom: „Metronom ohne Lied“.",
      "z": "#bsMetro"
     }
@@ -373,6 +377,9 @@
     "taktgeber",
     "klick schneller",
     "klick doppelt",
+    "klick leiser",
+    "klick lauter",
+    "klick zu laut",
     "klick halb",
     "metronom ohne lied",
     "nur metronom"
@@ -1200,7 +1207,7 @@
     "welcher akkord ist das",
     "töne erkennen"
    ],
-   "tipp": "Eine ausführliche Bedienhilfe findest du dort im Menü ⋯."
+   "tipp": "Alle Handgriffe und Sprachbefehle stehen dort im Menü ⋯ unter „Sprachbefehle“."
   },
   {
    "id": "hell",

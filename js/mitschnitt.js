@@ -109,7 +109,7 @@ function capStart(ctx,src){
 function capFrame(ctx){ if(CAP.on&&CAP.seg) CAP.seg.offset=CH.tNow-ctx.currentTime; }
 function capStop(){ try{ if(CAP.node){CAP.node.disconnect(); CAP.mute.disconnect();} }catch(e){} CAP.node=null; CAP.mute=null; CAP.on=false; CAP.seg=null; capUI(); }
 function capClear(){ CAP.chunks=[]; CAP.n=0; CAP.segs=[]; LOG.length=0; capUI(); }
-function capUI(){ const b=$('#cmCapSave'); if(!b) return; const ok=!!S.capture&&CAP.n>0; b.style.display=ok?'':'none'; if(ok) b.textContent=`Test-Mitschnitt speichern (${Math.round(CAP.n/CAP.sr)} s)`; }
+function capUI(){ const b=$('#cmCapSave'); if(!b) return; const ok=!CH.mic&&(PL.src.length>0||CAP.n>0); b.style.display=ok?'':'none'; if(ok) b.textContent=t('speichern.klangKnopf'); }
 function tabJSON(){
   const nm=e=>{const p=labelParts(e);return p.root+p.suf;};
   return {app:'Gitarren-App',when:new Date().toISOString(),a4:S.a4,notation:S.notation,tune:CH.eng?+CH.eng.tune.toFixed(3):0,
@@ -126,7 +126,7 @@ function tabJSON(){
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function sessionJSON(){ if(!CH.song) CH.song={id:uid(),created:new Date().toISOString(),track:{id:uid(),owner:'manu',rev:0}}; CH.song.track.rev++;
   const r3=x=>+x.toFixed(3);
-  return {format:'gitarre-session',v:1,song:{id:CH.song.id,title:'',created:CH.song.created,owner:'manu',tempo:gridBpm(),beats:(CH.grids[0]||{}).beats||+metCfg().sig||4,kapo:0,ablauf:S.ablauf||null,ablaufOn:S.ablaufOn!==false,
+  return {format:'gitarre-session',v:1,song:{id:CH.song.id,title:CH.song.name||'',created:CH.song.created,owner:'manu',tempo:gridBpm(),beats:(CH.grids[0]||{}).beats||+metCfg().sig||4,kapo:0,ablauf:S.ablauf||null,ablaufOn:S.ablaufOn!==false,
     grids:CH.grids.map(g=>Object.assign({},g,{lines:g.lines.map(r3)}))},
     tracks:[{id:CH.song.track.id,kind:'gitarre',owner:CH.song.track.owner,rev:CH.song.track.rev,changed:new Date().toISOString(),play:playMode(),
       events:CH.ev.map(e=>{ const o=Object.assign({},e); o.t=r3(e.t); return o; }),onsets:(CH.onsets||[]).map(r3),beatCh:(CH.beatCh||[]).map(x=>({t:r3(x.t),c:x.c.map(v=>+(+v).toFixed(4))})),audio:'wav-data'}]}; }
@@ -138,10 +138,10 @@ async function capLoad(file){ if(CH.mic) return cMsg('Erst die Aufnahme stoppen'
     while(o+8<=buf.byteLength){ const id=tag(o), len=v.getUint32(o+4,true), d=o+8;
       if(id==='fmt ') sr=v.getUint32(d+4,true); else if(id==='data') pcm=new Int16Array(buf.slice(d,d+len-(len%2))); else if(id==='tabj') js=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,d,len)));
       o=d+len+(len&1); }
-    if(!js) throw new Error('kein Tab in der Datei (nur Test-Mitschnitte der App)');
+    if(!js) throw new Error('kein Tab in der Datei (nur mit Klang gespeicherte Stücke der App)');
     closeEdit(); setEditMode(false); CH.lastJob=null; let ev, grids, tr=null;
     if(js.session&&js.session.tracks&&js.session.tracks[0]){ const S0=js.session; tr=S0.tracks[0]; ev=tr.events; grids=S0.song.grids||js.grids;
-      CH.song={id:S0.song.id,created:S0.song.created,track:{id:tr.id,owner:tr.owner||'manu',rev:tr.rev||0}};
+      CH.song={id:S0.song.id,name:S0.song.title||'',created:S0.song.created,track:{id:tr.id,owner:tr.owner||'manu',rev:tr.rev||0}};
       if(S0.song.ablauf){ S.ablauf=S0.song.ablauf; S.ablaufOn=S0.song.ablaufOn!==false; save(); } }
     else { // ältere Mitschnitte: Akkord aus dem Schlüssel
       ev=(js.events||[]).map(e=>{ if(e.type==='note') return Object.assign({},e,{key:'note|'+e.m}); const k=String(e.key||'').split('|'), r=+k[1], qi=k[2]===''||k[2]==null?null:+k[2];
@@ -155,7 +155,10 @@ async function capLoad(file){ if(CH.mic) return cMsg('Erst die Aufnahme stoppen'
     UNDO.length=0; REDO.length=0; CH.rowPlan=null; CH.view='sheet'; metFollowGrid(); plReset(); plFromCap(); CH.stripKey=''; CH.key=''; CH.listKey=''; CH.bigK=null; undoUI(); capUI(); chordsUI();
     const nT=CH.ev.filter(e=>e.type==='note').length, nA=CH.ev.length-nT; cMsg(`Mitschnitt geladen: ${nA} Akkorde, ${nT} Töne${CH.grids[0]?' · ≈ '+gridBpm()+' BPM':''}`);
   }catch(e){ cMsg('Laden ging nicht: '+(e&&e.message||e)); } }
-function capSave(){
+// Mit Klang speichern: immer das, was gerade im Blatt liegt, auch wenn der Test-Mitschnitt bei der Aufnahme aus war (Manu 26.12.)
+function capSave(){ if(!PL.src.length) return capDatei(); const alt={chunks:CAP.chunks,n:CAP.n,segs:CAP.segs,sr:CAP.sr}, T=plTL(), q=new Int16Array(T.data.length); for(let i=0;i<q.length;i++){ const v=Math.max(-1,Math.min(1,T.data[i])); q[i]=v<0?v*32768:v*32767; }
+  Object.assign(CAP,{chunks:[q],n:q.length,sr:T.sr,segs:[{wavStart:0,ctxStart:0,offset:T.T0,met:false}]}); try{ return capDatei(); } finally{ Object.assign(CAP,alt); } }
+function capDatei(){
   if(!CAP.n) return;
   const json=new TextEncoder().encode(JSON.stringify(tabJSON())), jl=json.length+(json.length&1);
   const dataLen=CAP.n*2, total=44+dataLen+8+jl, buf=new ArrayBuffer(total), v=new DataView(buf); let o=0;
@@ -164,7 +167,7 @@ function capSave(){
   str('data'); u32(dataLen); for(const c of CAP.chunks){ new Int16Array(buf,o,c.length).set(c); o+=c.length*2; }
   str('tabj'); u32(json.length); new Uint8Array(buf,o,json.length).set(json);
   const blob=new Blob([buf],{type:'audio/wav'}), a=document.createElement('a'), d=new Date();
-  a.href=URL.createObjectURL(blob); a.download=`gitarre-mitschnitt-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.wav`;
+  a.href=URL.createObjectURL(blob); a.download=CH.song&&CH.song.name?SV.name()+'_mit-Klang.wav':`gitarre-mitschnitt-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.wav`;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},4000);
 }
 
