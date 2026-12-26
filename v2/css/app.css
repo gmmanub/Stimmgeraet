@@ -362,3 +362,7 @@ html.crec #newver,html.ced #newver{display:none!important}
 #chords.spur #cspEchoK{display:flex}#cspEchoK.leer{visibility:hidden}#chords.spur #cspFertig{display:flex}#cspFertig svg{width:46px;height:32px;padding:5px 0;border-radius:11px;background:var(--ac2);color:var(--bg);stroke-width:2.4}
 .cedbar{width:100%;max-width:680px;margin:0 auto}#cmGriffe i{font-style:normal}#chords.edm .cspl{border-top:1px solid var(--line)}#chords.spur:not(.edm) .cspl{position:relative}#chords.spur:not(.edm) .cspl::before{content:'';position:absolute;left:50%;top:0;width:100vw;margin-left:-50vw;border-top:1px solid var(--line)}
 #chords #csong.none{font-size:15px;font-weight:500}#cmenu{max-height:calc(100% - 60px);overflow-y:auto}#cmenu.on>button{flex:none}
+
+/* Stimmgerät aus der Band: auf das Lied oder normal stimmen */
+.tlied{display:none;justify-content:center;gap:8px;padding:0 14px}.tlied.on{display:flex}
+.tlied button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;color:var(--muted);font-size:15px}.tlied button[aria-pressed=true]{color:var(--text);border-color:var(--acc)}
