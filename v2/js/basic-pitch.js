@@ -277,7 +277,7 @@ async function beatAnalyze(job){
   // Akkorde pro Schlag aus der Aufnahme bestimmen (nicht beim Zupfen: dort bleiben die Live-Akkorde)
   let nc=0; if(playMode()!=='pick'){ try{ nc=pbRes?applyBeatChords(job,evs,pbRes.times,pbRes.chords):beatChords(job,g,evs); }catch(e){} }
   const evs2=CH.ev.filter(e=>e.t>=tA&&e.t<=tB);
-  const n=quantizeEvents(g,evs2); if(pbRes&&pbRes.ablauf&&pbRes.ablauf.ok) abDedupe(tA,tB);
+  const n=quantizeEvents(g,evs2); if(pbRes&&pbRes.ablauf&&pbRes.ablauf.ok) abDedupe(tA,tB); vbAnnehmen();
   CH.view='sheet'; CH.stripKey=''; CH.key=''; undoUI(); alignUI(); checkVersion(false);
   const am=pbRes&&pbRes.ablauf?ablaufMsg(pbRes.ablauf):'';
   metFollowGrid(); bpBanner(`≈ ${Math.round(g.bpm)} BPM · ${g.beats}/4${nc?' · '+nc+' Akkordwechsel':''} · ${n} Stellen auf Zählzeiten gesetzt`+(am?' · '+am:''),am?9000:4000);
@@ -348,7 +348,7 @@ function ablaufReapply(){ if(!ablaufOn()) return 'Ablauf ist aus';
   if(!ar||!ar.ok) return 'Ablauf gemerkt · passt nicht zu dieser Aufnahme, Akkorde bleiben';
   snap(); CH.ev.forEach(e=>{ if(evs.includes(e)&&e.type!=='note'){ delete e.chk; delete e.chkWhy; delete e.part; delete e.abPass; } });
   applyBeatChords(job,evs,bt,ar.res.chords);
-  quantizeEvents(g,CH.ev.filter(e=>e.t>=tA&&e.t<=tB)); abDedupe(tA,tB); CH.rowPlan=null; CH.stripKey=''; CH.key=''; CH.listKey=''; chordsUI();
+  quantizeEvents(g,CH.ev.filter(e=>e.t>=tA&&e.t<=tB)); abDedupe(tA,tB); vbAnnehmen(); CH.rowPlan=null; CH.stripKey=''; CH.key=''; CH.listKey=''; chordsUI();
   return ablaufMsg(ar); }
 // Von Hand gesetzte/bearbeitete Akkorde haben Vorrang: ein erkannter Akkord an derselben Stelle fällt weg (Liedteil-Name wandert mit)
 function abDedupe(tA,tB){ const hand=CH.ev.filter(e=>e.type!=='note'&&(e.edited||e.added)&&e.t>=tA&&e.t<=tB);

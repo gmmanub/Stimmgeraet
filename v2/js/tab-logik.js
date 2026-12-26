@@ -1,7 +1,8 @@
 // =================== Tab zu einer Band-Spur (Manu 25.12.): erkennen, in der Akkord-Ansicht bearbeiten, im Player zeigen ===================
-// Gespeichert an der Spur: p.tab={v:1,klang,toene:[{t,m,s,f,art,la,lm,lk,lg,neu,echo}]} – wandert in Stück- und Spur-Datei mit. t = Sekunden ab Spuranfang (Verschieben der Spur nimmt den Tab mit).
+// Gespeichert an der Spur: p.tab={v:1,klang,toene:[{t,m,s,f,art,la,lm,lk,lg,neu,echo,vk,vn,chk}],verb} – wandert in Stück- und Spur-Datei mit. t = Sekunden ab Spuranfang (Verschieben der Spur nimmt den Tab mit).
 // la/lm/lk = Saite/Bund, Ton und Spielart, wie die App sie gesetzt hat. Weicht der Ton davon ab (oder neu:1), ist er von Hand geändert und bleibt beim Umstellen der Lage stehen.
 // lg = Lage („gespielt um Bund …“), echo:1 = als Echo ausgeblendet, echo:2 = Echo, aber gezeigt.
+// vk/vn/verb = verbundene Takte (js/verbunden.js), chk:1 = bernstein, bitte prüfen.
 // CH.spur ist gesetzt, solange die Akkord-Ansicht eine Spur zeigt; dann schreibt NF nichts in die Akkord-Stücke, gelernt wird auch nichts.
 
 // ---- Reine Logik (auch im Test ohne Browser) ----
@@ -20,6 +21,6 @@ function spOrdne(R,x,sr){ const N=[]; R.filter(n=>spOrte(n.m).length).sort((a,b)
   N.forEach((n,i)=>{ if(M[i].an>=10) return; for(let j=i-1;j>=0&&n.t-N[j].t<=.5;j--){ if(n.t-N[j].t<.15||![0,12,-12].includes(n.m-N[j].m)) continue; if(M[Q[j]].laut-M[i].laut>=8.5){ Q[i]=Q[j]; n.echo=1; break; } }
     if(!n.echo){ const p=N.slice(0,i).filter(q=>!q.echo).pop(); if(p&&n.t-p.t<.6&&Math.abs(n.m-p.m)<=2&&n.m!==p.m) n.leg=1; } }); return N; }
 // Tab aus einer Datei: nur bekannte Felder, nur Zahlen im gültigen Bereich
-function spPruef(T){ if(!T||!Array.isArray(T.toene)) return null; const z=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b; const L=T.toene.slice(0,5000).filter(n=>n&&z(n.t,-600,7200)&&z(n.s,0,5)&&z(n.f,0,24)).map(n=>{ const s=Math.round(n.s), f=Math.round(n.f), o={t:n.t,s,f,m:SP_OFFEN[s]+f,art:['pick','slide','h','p'].includes(n.art)?n.art:'pick'}; if(/^[0-5]\/\d{1,2}$/.test(n.la)) o.la=n.la; if(z(n.lm,0,127)) o.lm=n.lm; if(['pick','slide','h','p'].includes(n.lk)) o.lk=n.lk; if(z(n.lg,0,24)) o.lg=n.lg; if(n.neu) o.neu=1; if(n.echo===1||n.echo===2) o.echo=n.echo; return o; }); return {v:1,klang:String(T.klang||'').slice(0,40),toene:L}; }
+function spPruef(T){ if(!T||!Array.isArray(T.toene)) return null; const z=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b; const L=T.toene.slice(0,5000).filter(n=>n&&z(n.t,-600,7200)&&z(n.s,0,5)&&z(n.f,0,24)).map(n=>{ const s=Math.round(n.s), f=Math.round(n.f), o={t:n.t,s,f,m:SP_OFFEN[s]+f,art:['pick','slide','h','p'].includes(n.art)?n.art:'pick'}; if(/^[0-5]\/\d{1,2}$/.test(n.la)) o.la=n.la; if(z(n.lm,0,127)) o.lm=n.lm; if(['pick','slide','h','p'].includes(n.lk)) o.lk=n.lk; if(z(n.lg,0,24)) o.lg=n.lg; if(n.neu) o.neu=1; if(n.echo===1||n.echo===2) o.echo=n.echo; if(/^[a-z0-9]{1,16}$/.test(n.vk)) o.vk=n.vk; if(n.vn) o.vn=1; if(n.chk) o.chk=1; return o; }), V=typeof vbLese==='function'?vbLese(T.verb):[]; return Object.assign({v:1,klang:String(T.klang||'').slice(0,40),toene:L},V.length?{verb:V}:{}); }
 
 if(typeof module!=='undefined') module.exports={spOrte,spLege,spBesteLage,spMass,spOrdne,spPruef};

@@ -154,7 +154,7 @@ function bkStep(){
   if(bkOpen('#cmenu')){ closeCMenu(); return true; }
   for(const s of ['#hsheet','#msheet','#sheet']){ const el=bkOpen(s); if(el){ el.classList.remove('on'); return true; } }
   if(bkOpen('#esheet')){ closeEdit(); return true; }
-  if(typeof ED!=='undefined'&&ED.tgt){ const b=document.querySelector('#cedbar .cedtgt button'); if(b) b.click(); else ED.tgt=null; return true; }
+  if(typeof ED!=='undefined'&&ED.tgt){ const b=$('#cedCancel'); if(b) b.click(); else ED.tgt=null; return true; }
   if(CH.edm){ const d=$('#cedDone'); if(d) d.click(); else setEditMode(false); return true; }
   if(CH.mic){ chordMicOff(); return true; }
   if(PL.on){ plStop(); return true; }
@@ -187,12 +187,12 @@ const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
       await this.put('stuecke',l); await this.del('blatt'); await this.del('klang'); await this.del('staende'); })().catch(()=>{}); return this.mig; },
   async list(){ await this.migrate(); const l=await this.get('stuecke'); return Array.isArray(l)?l:[]; },
   async setEntry(e){ const l=await this.list(), i=l.findIndex(x=>x.id===e.id); if(i<0) l.push(e); else Object.assign(l[i],e); return this.put('stuecke',l); },
-  rec(){ return {when:new Date().toISOString(),ev:CH.ev.map(e=>Object.assign({},e)),grids:CH.grids,onsets:CH.onsets||[],beatCh:CH.beatCh||[],ablauf:S.ablauf||null,ablaufOn:S.ablaufOn!==false,tNow:CH.tNow,song:CH.song?Object.assign({},CH.song):null,play:S.play}; },
+  rec(){ return {when:new Date().toISOString(),verb:vbKopie(CH.verb),ev:CH.ev.map(e=>Object.assign({},e)),grids:CH.grids,onsets:CH.onsets||[],beatCh:CH.beatCh||[],ablauf:S.ablauf||null,ablaufOn:S.ablaufOn!==false,tNow:CH.tNow,song:CH.song?Object.assign({},CH.song):null,play:S.play}; },
   // Fingerabdruck des Inhalts: ändert sich bei jeder Änderung am Blatt und ist bei gleichem Inhalt immer gleich, auch nach Rückgängig und Neuladen (2.5.1, vorher nur gezählt)
   abdruck(o){ let a=0xdeadbeef, b=0x41c6ce57; const s=x=>{ x=String(x)+'|'; for(let i=0;i<x.length;i++){ const c=x.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } };
-    o.ev.forEach(e=>{ for(const k in e){ const v=e[k]; if(v==null) continue; s(k); s(typeof v!=='object'?v:Array.isArray(v)?(k==='f'?v.join():v.length):JSON.stringify(v)); } s(';'); }); s(JSON.stringify(o.grids||[])); s(JSON.stringify(o.ablauf||null)); s(o.ablaufOn!==false);
+    o.ev.forEach(e=>{ for(const k in e){ const v=e[k]; if(v==null) continue; s(k); s(typeof v!=='object'?v:Array.isArray(v)?(k==='f'?v.join():v.length):JSON.stringify(v)); } s(';'); }); s(JSON.stringify(o.grids||[])); s(JSON.stringify(o.ablauf||null)); s(o.ablaufOn!==false); if(o.verb&&o.verb.length) s(JSON.stringify(o.verb));
     return (o.song?o.song.id+(o.song.name||''):'')+':'+o.ev.length+':'+(a>>>0).toString(36)+(b>>>0).toString(36); },
-  blattSig(){ return this.abdruck({ev:CH.ev,grids:CH.grids,ablauf:S.ablauf,ablaufOn:S.ablaufOn,song:CH.song})+':'+PL.src.length; },
+  blattSig(){ return this.abdruck({verb:CH.verb,ev:CH.ev,grids:CH.grids,ablauf:S.ablauf,ablaufOn:S.ablaufOn,song:CH.song})+':'+PL.src.length; },
   // Rückgabe: true = liegt sicher, false = Fehlschlag, undefined = nichts zu tun
   async save(force){ if(CH.spur) return spSichern(); if(this.busy) return; if(!CH.ev.length&&!PL.src.length) return; // leeres Blatt überschreibt keine Sicherung
     if(this.offer){ this.offer=null; const y=$('#nfYes'); if(y) $('#cbanner').classList.remove('on'); } // neu aufgenommen statt wiederhergestellt: die neue Sitzung wird gesichert
@@ -213,7 +213,7 @@ const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
     bn.appendChild(y); bn.appendChild(n); bn.classList.add('on'); y.onclick=()=>this.restore(); n.onclick=()=>{ this.offer=null; bn.classList.remove('on'); }; },
   // Klang nur, wenn er zu diesem Stück gehört (gleiche Kennung)
   async restore(){ const b=this.offer; this.offer=null; if(!b) return; const sid=b.song&&b.song.id; let k=null; try{ if(sid) k=await this.get('klang:'+sid); }catch(e){}
-    closeEdit(); setEditMode(false); plReset(); CH.ev=b.ev.map(e=>Object.assign({},e)).sort((x,y)=>x.t-y.t); CH.grids=(b.grids||[]).map(g=>Object.assign({},g,{lines:g.lines.slice()})); CH.onsets=b.onsets||[]; CH.beatCh=b.beatCh||[]; CH.song=b.song?Object.assign({},b.song):null;
+    closeEdit(); setEditMode(false); plReset(); CH.ev=b.ev.map(e=>Object.assign({},e)).sort((x,y)=>x.t-y.t); CH.grids=(b.grids||[]).map(g=>Object.assign({},g,{lines:g.lines.slice()})); CH.onsets=b.onsets||[]; CH.beatCh=b.beatCh||[]; CH.verb=vbLese(b.verb); CH.song=b.song?Object.assign({},b.song):null;
     if(b.ablauf){ S.ablauf=b.ablauf; S.ablaufOn=b.ablaufOn; } if(b.play) S.play=b.play; save(); try{ playUI(); }catch(e){}
     const tEnd=Math.max(0,...CH.ev.map(e=>e.t),...CH.grids.map(g=>g.end||0)); CH.tNow=Math.max(b.tNow||0,tEnd+0.5); CH.tBase=CH.tNow;
     if(k&&k.src) k.src.forEach(s=>PL.src.push({t0:s.t0,sr:s.sr,n:s.pcm.length,pcm:s.pcm,buf:null})); PL.src.sort((x,y)=>x.t0-y.t0); this.ksig=k?k.sig:(sid||'')+'|';

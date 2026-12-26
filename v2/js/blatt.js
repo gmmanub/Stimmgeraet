@@ -73,6 +73,7 @@ function sheetSVG(){
           if(e.art&&e.art!=='pick'){ let pv=null; for(let k=i-1;k>=0;k--){const q=CH.ev[k]; if(q.type==='note'){ if(q.s===e.s&&e.t-q.t<1.5) pv=q; break; } }
             const up=pv?e.f>=pv.f:true, sym=e.art==='slide'?(up?'/':'\\'):e.art, pp=pv&&pos.get(pv), mx=pp&&pp.y===y?(pp.x+x)/2:x-D*.8;
             o+=`<text x="${mx}" y="${y-D*.75}" text-anchor="middle" font-size="${Math.round(D*.62)}" font-style="${e.art==='slide'?'normal':'italic'}" fill="var(--acc)" opacity=".85">${sym}</text>`; }
+          if(e.chk&&!sel) o+=`<rect x="${x-D*.8}" y="${y-D*.85}" width="${D*1.6}" height="${D*1.7}" rx="7" pointer-events="none" fill="var(--hint)" fill-opacity=".12" stroke="var(--hint)" stroke-opacity=".85" stroke-width="1.4" stroke-dasharray="4 3"/>`;
           if(sel) o+=`<rect x="${x-D*.8}" y="${y-D*.9}" width="${D*1.6}" height="${D*1.8}" rx="7" fill="var(--acc)" opacity=".22"/>`;
           o+=`<rect x="${x-D*.42*n-1}" y="${y-D*.62}" width="${D*.84*n+2}" height="${D*1.15}" fill="${sel?'none':'var(--bg)'}"/>`; zi+=`<text x="${x}" y="${y+D*.36}" text-anchor="middle" font-size="${D}" font-weight="500" fill="var(--${e.echo?'muted':'acc'})">${e.f}</text>`;
           o+=`<rect data-i="${i}" x="${x-D*.8}" y="${y-C*.5}" width="${D*1.6}" height="${C}" fill="transparent" style="cursor:pointer"/>`; return; }
@@ -87,10 +88,11 @@ function sheetSVG(){
       // Taktnummer zuletzt: liegt über dem Akkord-Trefferfeld (antippen im Edit-Modus, lange drücken = Edit + Takt wählen)
       if(CH.edm&&ED.prop){ const bi=bars.indexOf(bb), nbb=bb.g.beats; ED.prop.forEach(pr=>{ const a=Math.max(pr.pos,bi*nbb), b=Math.min(pr.pos+pr.len,(bi+1)*nbb); if(b<=a) return;
         const xa=x0+(a-bi*nbb)/nbb*w, xb=x0+(b-bi*nbb)/nbb*w; o+=`<rect x="${xa}" y="${y0+4}" width="${xb-xa}" height="${top+5*C-y0}" pointer-events="none" fill="var(--sim)" fill-opacity="${pr.on?.16:.05}" stroke="var(--sim)" stroke-opacity="${pr.on?.7:.25}" stroke-dasharray="4 3"/>`; }); }
+      if(VB.vor&&ED.tgt==='wie'){ const bi=bars.indexOf(bb); if(bi>=VB.vor.k&&bi<VB.vor.k+VB.vor.n) o+=`<rect x="${x0+1}" y="${y0+4}" width="${w-2}" height="${top+5*C-y0}" pointer-events="none" fill="var(--sim)" fill-opacity=".16" stroke="var(--sim)" stroke-opacity=".7" stroke-dasharray="4 3"/>`; }
       // Zählzeichen unter dem Tab (dezent): 1 + 2 + … ; in schmalen Takten nur die Schläge
       { const nb=bb.g.beats, yy=top+5*C+D*.95, fs=Math.max(9,9.5*fz), inner=w-padL-padR, half=inner/(nb*2)>=fs*1.1;
         for(let k=0;k<nb*2;k++){ if(z<0.7||inner/nb<fs*1.6) break; /* rausgezoomt bzw. zu eng: keine Zählzeichen, nur Taktnummern (Manu 14.11.) */ if(k%2&&!half) continue; o+=`<text x="${x0+padL+k/(nb*2)*inner}" y="${yy}" text-anchor="middle" font-size="${k%2?fs*.9:fs}" fill="var(--muted)" opacity="${k%2?.45:.7}">${k%2?'+':k/2+1}</text>`; }
-          const selB=CH.edm&&CH.selBars.has(bb.a.toFixed(3)); o+=`<text x="${x0+4*z}" y="${yy}" text-anchor="end" font-size="${fs*1.12}" font-weight="700" fill="${selB?'var(--acc)':'var(--soft)'}" pointer-events="none">${barNo}</text>`; }
+          const selB=CH.edm&&CH.selBars.has(bb.a.toFixed(3)); o+=`<text x="${x0+4*z}" y="${yy}" text-anchor="end" font-size="${fs*1.12}" font-weight="700" fill="${selB?'var(--acc)':'var(--soft)'}" pointer-events="none">${barNo}</text>`+vbZeichen(bars.indexOf(bb),bars,x0+2,yy+fs*1.75,w,fs*1.05); }
       { const yb=top+5*C+C*.5+1, hb=y0+rowH+11-yb; o+=`<rect data-lineal="${bars.indexOf(bb)}" x="${x0}" y="${yb}" width="${w}" height="${hb}" fill="transparent"/>`; nums.push(`<rect data-barno="${bars.indexOf(bb)}" x="${x0-26}" y="${yb}" width="40" height="${hb}" fill="transparent" style="cursor:pointer"/>`); }
       if(WV){ const iw=w-padL-padR, n=Math.max(1,Math.ceil(iw/wx)); for(let k=0;k<n;k++){ const a=bb.a+k/n*len, h=plAusschlag(WV,a,a+len/n)*wh, x=(x0+padL+k/n*iw).toFixed(1); wo.push(x+' '+(wm-h).toFixed(1)); wu.push(x+' '+(wm+h).toFixed(1)); } }
       x0+=w; });
@@ -278,12 +280,12 @@ function zoomUI(){}
 function zoomReset(){ if(inSheetView()){ CH.sz=1; S.sz=1; CH.zpKeep=false; CH.zp=null; save(); CH.stripKey=''; renderStrip(); } else { LAY.px=PX0; S.px=PX0; save(); CH.stripKey=''; } cMsg('Zoom zurückgesetzt'); }
 // =================== Rückgängig ===================
 const UNDO=[], REDO=[];
-function stateNow(){ return {ev:CH.ev.map(e=>Object.assign({},e,{f:Array.isArray(e.f)?e.f.slice():e.f})),grids:CH.grids.map(g=>Object.assign({},g,{lines:g.lines.slice()}))}; }
+function stateNow(){ return {verb:vbKopie(CH.verb),ev:CH.ev.map(e=>Object.assign({},e,{f:Array.isArray(e.f)?e.f.slice():e.f})),grids:CH.grids.map(g=>Object.assign({},g,{lines:g.lines.slice()}))}; }
 function snap(){ if(CH.mic) return; UNDO.push(stateNow()); if(UNDO.length>40) UNDO.shift(); REDO.length=0; undoUI(); }
 function undoUI(){ const b=$('#cundo'), r=$('#credo'); if(b) b.classList.toggle('off',!(UNDO.length&&!CH.mic)); if(r) r.classList.toggle('off',!(REDO.length&&!CH.mic)); }
 function flashBtn(b){ b.classList.add('flash'); setTimeout(()=>b.classList.remove('flash'),450); }
-$('#credo').addEventListener('click',()=>{ const u=REDO.pop(); if(!u) return; flashBtn($('#credo')); UNDO.push(stateNow()); closeEdit(); CH.ev=u.ev; CH.grids=u.grids; CH.sel.clear(); CH.selBars.clear(); edUI(); CH.stripKey=''; CH.key=''; undoUI(); alignUI(); });
-$('#cundo').addEventListener('click',()=>{ const u=UNDO.pop(); if(!u) return; flashBtn($('#cundo')); REDO.push(stateNow()); closeEdit(); CH.ev=u.ev; CH.grids=u.grids; CH.sel.clear(); CH.selBars.clear(); edUI(); ALIGN_UNDO=null; CH.stripKey=''; CH.key=''; undoUI(); alignUI(); });
+$('#credo').addEventListener('click',()=>{ const u=REDO.pop(); if(!u) return; flashBtn($('#credo')); UNDO.push(stateNow()); closeEdit(); CH.ev=u.ev; CH.grids=u.grids; CH.verb=u.verb; CH.sel.clear(); CH.selBars.clear(); edUI(); CH.stripKey=''; CH.key=''; undoUI(); alignUI(); });
+$('#cundo').addEventListener('click',()=>{ const u=UNDO.pop(); if(!u) return; flashBtn($('#cundo')); REDO.push(stateNow()); closeEdit(); CH.ev=u.ev; CH.grids=u.grids; CH.verb=u.verb; CH.sel.clear(); CH.selBars.clear(); edUI(); ALIGN_UNDO=null; CH.stripKey=''; CH.key=''; undoUI(); alignUI(); });
 
 // =================== Takte und Verschieben ===================
 function newGrid(t0,bar,beats){ return {t:t0,bar,beats,lines:[t0],end:null}; }
@@ -384,7 +386,7 @@ $('#cplayPop').addEventListener('click',e=>{ const o=e.target.closest('.opt'); i
 playUI();
 // Ausrichten: mit Auswahl nur das Gewählte, sonst das ganze Stück
 $('#calign').addEventListener('click',()=>{ if(!(CH.grids.length&&CH.ev.length)){ cMsg('Ausrichten geht erst, wenn ein Takt erkannt ist'); return; }
-  const L=CH.sel.size?[...CH.sel]:CH.ev; snap(); L.forEach(e=>e.t=snapT(e.t,e.type==='note'?gridDiv():1));
+  const L=CH.sel.size?[...CH.sel]:CH.ev; snap(); L.forEach(e=>e.t=snapT(e.t,e.type==='note'?gridDiv():1)); vbAnnehmen(true);
   CH.ev.sort((a,b)=>a.t-b.t); if(CH.sel.size) resolveSel(); CH.stripKey=''; alignUI(); edUI(); cMsg(CH.sel.size?'Gewähltes an Zählzeiten ausgerichtet':'Ganzes Stück an Zählzeiten ausgerichtet'); });
 
 // =================== Akkord-Ansicht: Felder, Menü, Auswahlfenster, Akkordliste, Edit-Modus ===================
@@ -429,10 +431,10 @@ function selAnchor(){ const L=selList(); return selIsBars()?posOf(barStartOf(L[0
 function placeAt(t){ const kind=ED.tgt; ED.tgt=null; const bars=kind==='move'?selIsBars():CLIP.bars, anc=kind==='move'?selAnchor():CLIP.anchor;
   const r=placePos(kind,targetPos(t,anc,bars)); if(r) cMsg(r+' · Rückgängig oben'); edUI(); }
 // Verschieben ('move', die Auswahl) oder Einfügen ('paste', die Zwischenablage) an die musikalische Position tp; gibt die Meldung zurück
-function placePos(kind,tp){ let items, bars;
-  if(kind==='move'){ const L=selList(); if(!L.length) return null; bars=selIsBars(); const a0=selAnchor(); items=L.map(e=>({e,off:posOf(e.t)-a0}));
+function placePos(kind,tp){ let items, bars, wandern=[], wanderZu=null;
+  if(kind==='move'){ const L=selList(); if(!L.length) return null; bars=selIsBars(); const a0=selAnchor(); if(bars){ const M=sheetBars().filter(b=>CH.selBars.has(b.a.toFixed(3))); wandern=CH.verb.flatMap(g=>g.orte).filter(o=>{ const m=(o.a+o.b)/2; return M.some(b=>m>=b.a&&m<b.b); }); wanderZu=x=>Math.max(0,timeOf(tp+posOf(x)-a0)); } items=L.map(e=>({e,off:posOf(e.t)-a0}));
     snap(); items.forEach(it=>{ it.e.t=Math.max(0,timeOf(tp+it.off)); it.e.edited=true; }); CH.selBars.clear(); }
-  else { if(!CLIP.items) return null; bars=CLIP.bars; items=CLIP.items; snap(); const add=CLIP.items.map(it=>{ const e=JSON.parse(JSON.stringify(it.e)); e.t=Math.max(0,timeOf(tp+it.off)); e.edited=true; e.added=true; delete e.learned; delete e.lid; return e; });
+  else { if(!CLIP.items) return null; bars=CLIP.bars; items=CLIP.items; snap(); const add=CLIP.items.map(it=>{ const e=JSON.parse(JSON.stringify(it.e)); e.t=Math.max(0,timeOf(tp+it.off)); e.edited=true; e.added=true; ['learned','lid','tr','vk','vn','eid'].forEach(k=>delete e[k]); return e; });
     CH.sel.clear(); CH.selBars.clear(); add.forEach(e=>{ CH.ev.push(e); CH.sel.add(e); }); }
   CH.ev.sort((a,b)=>a.t-b.t);
   // am Ziel: Gewähltes verdrängt Gleiches auf derselben Saite/Stelle; ganze Takte ersetzen die Zieltakte komplett; von Hand korrigierte Stellen nur nach Rückfrage
@@ -440,7 +442,7 @@ function placePos(kind,tp){ let items, bars;
   const S0=selList(), victim=o=>!CH.sel.has(o)&&((span&&o.t>=span[0]&&o.t<span[1])||S0.some(e=>Math.abs(e.t-o.t)<0.03&&(e.type==='note'?o.type==='note'&&o.s===e.s:o.type!=='note')));
   const hand=CH.ev.filter(o=>victim(o)&&o.edited&&!o.added);
   if(hand.length&&!confirm(hand.length+(hand.length>1?' von Hand korrigierte Stellen':' von Hand korrigierte Stelle')+' am Ziel überschreiben?')){ const u=UNDO.pop(); if(u){ CH.ev=u.ev; CH.grids=u.grids; } CH.sel.clear(); CH.stripKey=''; edUI(); undoUI(); cMsg('Nichts geändert'); return null; }
-  CH.ev=CH.ev.filter(o=>!victim(o)); const nbL=(sheetBars()[0]||{g:{beats:4}}).g.beats, bI=Math.floor(tp/nbL+1e-6), bt=tp-bI*nbL, sub=bt-Math.floor(bt+1e-6), lab='Takt '+(bI+1)+' · '+(Math.floor(bt+1e-6)+1)+(Math.abs(sub-0.5)<0.05?'+':Math.abs(sub-0.25)<0.05?'e':Math.abs(sub-0.75)<0.05?'a':'');
+  CH.ev=CH.ev.filter(o=>!victim(o)); if(wandern.length) vbWandert(wandern,wanderZu); const nbL=(sheetBars()[0]||{g:{beats:4}}).g.beats, bI=Math.floor(tp/nbL+1e-6), bt=tp-bI*nbL, sub=bt-Math.floor(bt+1e-6), lab='Takt '+(bI+1)+' · '+(Math.floor(bt+1e-6)+1)+(Math.abs(sub-0.5)<0.05?'+':Math.abs(sub-0.25)<0.05?'e':Math.abs(sub-0.75)<0.05?'a':'');
   CH.stripKey=''; CH.key=''; undoUI(); return (kind==='move'?'Verschoben':'Eingefügt')+(lab?' nach '+lab:''); }
 function sheetBarKey(t){ const bb=sheetBars().find(b=>t>=b.a-1e-3&&t<b.b-1e-3); return bb?bb.a.toFixed(3):''; }
 function barStartOf(t){ const bb=sheetBars().find(b=>t>=b.a-1e-3&&t<b.b-1e-3); return bb?bb.a:t; }
@@ -461,7 +463,7 @@ function nudgeSel(d){ const L=selList(); if(!L.length) return cMsg('Erst etwas a
   const lab=countLabel(L[0].t); if(lab) cMsg(lab); }
 $('#cedL').addEventListener('click',()=>nudgeSel(-1)); $('#cedR').addEventListener('click',()=>nudgeSel(1));
 // Antippen im Edit-Modus: auswählen statt bearbeiten; im Ziel-Modus: Ziel setzen
-function editTap(e){ if(ED.tgt){ const t=sheetTimeAt(e.clientX,e.clientY); if(t!=null) placeAt(t); return; }
+function editTap(e){ if(ED.tgt){ const t=sheetTimeAt(e.clientX,e.clientY); if(t!=null) ED.tgt==='wie'?vbTipp(t):placeAt(t); return; }
   const bn=e.target.closest('[data-barno]'); if(bn){ if(ED.prop){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, k=+bn.dataset.barno; const pr=ED.prop.find(x=>k*nb<x.pos+x.len&&(k+1)*nb>x.pos); if(pr){ pr.on=!pr.on; CH.stripKey=''; propUI(); } return; } barToggle(+bn.dataset.barno); return; }
   let h=e.target.closest('[data-i]');
   if(!h){ const svg=e.target.ownerSVGElement||e.target.closest('svg'); if(svg){ const r=svg.getBoundingClientRect(), k=svg.viewBox.baseVal.width/r.width, px=(e.clientX-r.left)*k, py=(e.clientY-r.top)*k; let bd=1e9;

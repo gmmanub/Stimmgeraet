@@ -243,7 +243,7 @@ function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r
 function voxDo(t){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, P=voxPos(t), cur=ED.ev||(CH.sel.size===1?[...CH.sel][0]:null);
   const strM=/ ?S(\d) /.exec(' '+t+' '), str=strM?+strM[1]:null;
   if(/PLAY|STOPP|TEMPOX|LOOP/.test(t)) return voxPlay(t);
-  { const xr=voxExtra(t,P,cur,nb); if(xr) return xr; }
+  { const xr=vbSprache(t)||voxExtra(t,P,cur,nb); if(xr) return xr; }
   if(/RÜCKGÄNGIG/.test(t)||/^zurück\b/.test(t)){ const m=/(\d+) (?:x )?RÜCKGÄNGIG/.exec(t), n=Math.min(20,m?+m[1]:1); let k=0; for(;k<n&&UNDO.length;k++) $('#cundo').click(); return {ok:1,txt:k>1?k+' Schritte rückgängig':(k?'Rückgängig':'Nichts zum Zurücknehmen'),nosnap:1}; }
   if(/WIEDERHOL/.test(t)){ $('#credo').click(); return {ok:1,txt:'Wiederholt',nosnap:1}; }
   if(/CHKWEG/.test(t)){ const n=CH.ev.filter(e=>e.chk).length; if(!n) return {ok:1,txt:'Keine Hinweise da',nosnap:1}; $('#cmChk').click(); return {ok:1,txt:n+(n>1?' Hinweise':' Hinweis')+' entfernt',nosnap:1}; }
@@ -307,7 +307,7 @@ function voxRun(alts){ if(typeof hfIstFrage==='function'&&hfIstFrage(alts[0]||''
   const isCmd=x=>/takt|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|SPEICHERKLANG|WELLE(AN|AUS)|STIMMGERAET|HILFE|NFRESTORE|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
   for(const raw of alts){ const P0=voxNorm(raw).split(/ (?:und dann|danach|dann) /), parts=[]; P0.forEach(x=>{ if(parts.length&&!isCmd(x)) parts[parts.length-1]+=' , '+x; else parts.push(x); }); const sim=[];
     // Trockenlauf geht nicht ohne Seiteneffekte – nimm die erste Variante, deren erster Teil erkannt wird
-    best={raw,parts}; if(parts.some(x=>/takt|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|S\d|bund|slide|hammeron|pulloff|anschlag|moll|dur|MARKWEG|ALLESIM/.test(x))) break; }
+    best={raw,parts}; if(parts.some(x=>/takt|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|S\d|bund|slide|hammeron|pulloff|anschlag|moll|dur|MARKWEG|ALLESIM|nur hier|übernehm|verbind/.test(x))) break; }
   if(!best) return; let n0=UNDO.length; const done=[], bad=[];
   for(const part of best.parts){ const r=voxDo(part.trim()); (r.ok?done:bad).push(r.txt); if(!r.ok) break; }
   // Nicht selbst markiert? Dann nach dem Befehl aufräumen: Auswahl weg, zurück in die vorige Ansicht (ausdrücklich Markiertes bleibt)

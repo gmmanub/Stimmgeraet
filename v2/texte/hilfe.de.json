@@ -751,6 +751,41 @@
    "tun": "Spuren"
   },
   {
+   "id": "verbinden",
+   "kap": "spuren",
+   "titel": "Gleiche Takte verbinden",
+   "kurz": "Kommt etwas mehrmals vor, korrigierst du es nur einmal. Geht im Tab einer Spur und in „Akkorde“.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Tab der Spur öffnen: „Spuren“, dann „Tab“.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "„Ändern“ antippen und die Takte wählen, die gleich sein sollen (Taktnummern antippen)."
+    },
+    {
+     "t": "„Gleich wie …“ antippen, dann im Blatt den ersten Takt der Vorlage."
+    },
+    {
+     "t": "Änderst du später einen dieser Takte, fragt die App: „Übernehmen“ oder „Nur hier“."
+    }
+   ],
+   "fragen": [
+    "takte verbinden",
+    "gleiche takte",
+    "takt ist gleich wie",
+    "korrektur übernehmen",
+    "an allen stellen ändern",
+    "wiederholung nur einmal korrigieren",
+    "verbindung lösen",
+    "kettchen unter dem takt",
+    "was heißt nur hier"
+   ],
+   "tipp": "Per Sprache: „Takt 5 bis 8 ist wie Takt 1 bis 4“. Zum Trennen die Takte wählen und „Verbindung lösen“ antippen.",
+   "tun": "Spuren"
+  },
+  {
    "id": "platz",
    "kap": "spuren",
    "titel": "Fertige Spuren kleiner speichern",
