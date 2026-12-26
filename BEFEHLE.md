@@ -85,6 +85,7 @@ Takt 1 bis 2 kopieren nach Takt 9
 - `Edit an` · `Edit aus` · `fertig`.
 - `geh zu Takt 12` · `zeig mir Takt 3` (beim Abspielen: dorthin springen).
 - `Zoom rein` · `Zoom raus` · `Zoom normal`.
+- `Stimmgerät` (auch `Tuner`, `Gitarre stimmen`).
 - `Spielweise Zupfen` · `Spielweise Strummen` · `Spielweise Strummen mit Melodie`.
 - `Metronom an` · `Metronom aus`.
 - `speichern` · `Hilfe` / `Was kann ich sagen?` · `letzte Sitzung wiederherstellen`.

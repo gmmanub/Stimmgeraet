@@ -16,10 +16,10 @@ function sheetBars(){ const bars=[];
 function sheetSVG(){
   // Zoom im Blatt (CH.sz): Schrift, Saitenabstand und Mindestabstand der Töne wachsen mit; Takte pro Zeile ergeben sich daraus
   // Schrift nur bis 72 % verkleinern (bleibt lesbar), Abstände folgen dem Zoom voll; die Takte pro Zeile ergeben sich so, dass nichts überdeckt
-  const z=sheetZ(), fz=Math.max(z,0.72), D=LAY.dig*fz, Lb=LAY.lab*fz, G=LAY.gap*fz, C=LAY.str*fz, cw=D*.62, gp=Math.max(4,6*z), left=24, padL=10*z, padR=3*z;
+  const z=sheetZ(), fz=Math.max(z,0.72), D=tabZiffer()*fz, Lb=LAY.lab*fz, G=LAY.gap*fz, C=LAY.str*fz, cw=D*.62, gp=Math.max(4,6*z), left=24, padL=10*z, padR=3*z;
   // Zeilenaufteilung während der Geste erst bei ≥ 10 % Zoomänderung neu (weniger Zucken), beim Loslassen genau
   // Zeilenaufteilung: während der Geste erst bei ≥ 10 % neu, beim Loslassen so lassen, wie sie gerade aussieht (kein Springen)
-  let zp=CH.zp; if(zp==null||(!CH.pinching&&!CH.zpKeep)||Math.abs(z/zp-1)>0.1) zp=CH.zp=z;
+  let zp=CH.zp; if(zp==null||(!CH.pinching&&!CH.zpKeep)||Math.abs(z/zp-1)>0.1||einTakt(z,zp)!==einTakt(zp)) zp=CH.zp=z;
   const vw=($('#cstrip').clientWidth||360)-4, avail=vw-left-4;
   const CF=S.chordFrets!==false&&playMode()!=='pick'; const bars=sheetBars(); if(!bars.length) return '<svg width="10" height="10"></svg>';
   // benötigte Breite je Takt (nichts darf sich überdecken)
@@ -97,8 +97,13 @@ function sheetSVG(){
   return o+'</svg>';
 }
 const SHEET={geo:[],w:0};
-// Höchstzahl Takte pro Zeile aus Breite und Zoom (Layout-Regel: nichts fest auf Handybreite; ≈ 82 px je Takt bei Zoom 100 %)
-function maxPerRow(avail,z){ if((z||1)>=1.5) return 1; /* stark gezoomt: ein Takt pro Zeile (Manu 14.11.) */ return clamp(Math.floor((avail||($('#cstrip').clientWidth||360)-28)/(82*(z||1))),1,16); }
+// Höchstzahl Takte pro Zeile aus Breite und Zoom (Layout-Regel: nichts fest auf Handybreite). Schmal: ab 110 % ein Takt pro Zeile, sonst ≈ 150 px je Takt (Manu 26.12.); breit: ab 150 %, ≈ 82 px
+const blattBreit=()=>($('#cstrip').clientWidth||360)>=700;
+// Ziffern im Tab: auf breitem Bildschirm kleiner (Manu 26.12.)
+function tabZiffer(){ return LAY.dig*(blattBreit()?.8:1); }
+// ein Takt pro Zeile? Mit vorigem Zoom zp: erst knapp unter der Grenze zurück, damit es unter den Fingern nicht hin und her springt
+function einTakt(z,zp){ const g=blattBreit()?1.5:1.1; return z>=(zp!=null&&zp>=g?g-.05:g)-1e-6; }
+function maxPerRow(avail,z){ if(einTakt(z||1)) return 1; /* gezoomt: ein Takt pro Zeile (Manu 14.11.) */ return clamp(Math.floor((avail||($('#cstrip').clientWidth||360)-28)/((blattBreit()?82:150)*(z||1))),1,16); }
 const SZ_MIN=0.4, SZ_MAX=1.9;
 function sheetZ(){ return clamp(CH.sz||S.sz||1,SZ_MIN,SZ_MAX); }
 // Saitenstärke: hohe e (oben, i=0) dünn, tiefe E (unten) etwas kräftiger – dezent
@@ -352,6 +357,8 @@ function pressEnd(){
   const zsEnd=()=>{ if(!ZS) return; setSheetZ(ZS.z,ZS.cy); CH.pinching=false; CH.zpKeep=true; ZS=null; S.sz=sheetZ(); save(); TAP.noTapUntil=performance.now()+400; setTimeout(()=>{ const h=$('#touchKeep'); if(h) h.innerHTML=''; },0); };
   window.addEventListener('touchend',e=>{ if(ZS&&e.touches.length<2) zsEnd(); });
   window.addEventListener('touchcancel',zsEnd);
+  // Laptop: Strg + Mausrad bzw. zwei Finger auf dem Touchpad zoomen das Blatt (nicht die ganze Seite)
+  st.addEventListener('wheel',e=>{ if(!e.ctrlKey||!inSheet()) return; e.preventDefault(); CH.zpKeep=false; setSheetZ(sheetZ()*Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-60,60)*.003),e.clientY); S.sz=sheetZ(); save(); },{passive:false});
   // Touch-Ereignisse hängen am berührten Element; der Tab wird beim Ziehen neu gezeichnet, deshalb die Zuhörer direkt dort anbringen
   const onMove=e=>{ const t=e.touches[0]; if(t&&pressMove(t.clientX,t.clientY)) e.preventDefault(); };
   const onEnd=e=>{ const el=e.currentTarget; el.removeEventListener('touchmove',onMove); el.removeEventListener('touchend',onEnd); el.removeEventListener('touchcancel',onEnd); pressEnd(); };
@@ -513,6 +520,9 @@ $('#cmenuB').addEventListener('click',()=>{ const on=!$('#cmenu').classList.cont
 function cmenuUI(){ fullUI(); cLeiUI(); $('#cmTestV').textContent=S.capture?'an':'aus'; $('#cmCapSave').style.display=S.capture&&CAP.n?'':'none'; if(typeof SV!=='undefined') SV.menuUI(); }
 $('#cmenu').addEventListener('click',e=>{ if(e.target.closest('button')&&!e.target.closest('#cmGriffe')) setTimeout(closeCMenu,0); });
 $('#cmSet').addEventListener('click',()=>openSheet());
+// Stimmgerät über dem offenen Blatt (Manu 26.12.): Aufnahme, Musik und Probehören vorher aus, Kammerton normal; schließen führt zurück ins Blatt
+function cStimmen(){ if(CH.mic) chordMicOff(); if(PL.on) plStop(); metPreview(false); tuLied(null); startTuner(); }
+$('#cmStimm').addEventListener('click',cStimmen);
 function openHelp(){ txApply($('#hsheet')); $('#hsheet').classList.add('on'); }
 $('#cmHelp').addEventListener('click',openHelp);
 $('#cmVoice').addEventListener('click',openHelp);
