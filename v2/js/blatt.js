@@ -8,7 +8,7 @@ function sheetBars(){ const bars=[];
   sheetGrids().forEach((g,gi)=>{ gridExtend(g); const L=g.lines.slice(); const end=g.end==null?CH.tNow:g.end;
     if(!g.auto&&L[L.length-1]<end-1e-3) L.push(L[L.length-1]+g.bar);
     for(let k=0;k+1<L.length;k++) bars.push({a:L[k],b:L[k+1],g,gi}); });
-  bars.forEach(bb=>bb.ev=CH.ev.filter(e=>e.t>=bb.a-1e-3&&e.t<bb.b-1e-3));
+  bars.forEach(bb=>{ bb.ev=CH.ev.filter(e=>e.t>=bb.a-1e-3&&e.t<bb.b-1e-3); if(DR.active) bb.ev.sort((a,b)=>a.t-b.t); }); // beim Ziehen ist CH.ev noch unsortiert
   if(!CH.spur) while(bars.length&&!bars[0].ev.length) bars.shift(); // Band-Spur: Takt 1 bleibt Takt 1
   if(!CH.spur) while(bars.length>1&&!bars[bars.length-1].ev.length) bars.pop();
   return bars;
@@ -61,7 +61,7 @@ function sheetSVG(){
       for(let s=0;s<6;s++) o+=`<rect data-str="${s}" data-bar="${bars.indexOf(bb)}" data-x0="${x0+padL}" data-w="${w-padL-padR}" x="${x0}" y="${top+(5-s)*C-C/2}" width="${w}" height="${C}" fill="transparent"/>`;
       // Anzeige-Positionen: würde sich etwas überdecken, rückt das Spätere nach rechts (Zeit bleibt gleich)
       const XS=new Map(), endS=new Array(6).fill(x0+1); let endL=-1e9; // Zahlen auf der Eins halten Abstand zum Taktstrich (sonst überdeckt ihr Hintergrund den Strich)
-      bb.ev.forEach(e=>{ let x=x0+padL+(e.t-bb.a)/len*(w-padL-padR);
+      bb.ev.forEach(e=>{ let x=x0+padL+(e.t-bb.a)/len*(w-padL-padR); if(DR.active&&e===DR.ev){ XS.set(e,x); return; } // was am Finger hängt, steht genau dort
         if(e.type==='note'){ const ww=cw*String(e.f).length; x=Math.max(x,endS[e.s]+gp+ww/2); endS[e.s]=x+ww/2; }
         else { const fr=(CF&&e.f)?e.f:[]; fr.forEach((f,s)=>{ if(f>=0) x=Math.max(x,endS[s]+gp+cw*.82*String(f).length/2); }); x=Math.max(x,endL+gp+lw(e)/2);
           fr.forEach((f,s)=>{ if(f>=0) endS[s]=x+cw*.82*String(f).length/2; }); endL=x+lw(e)/2; }
@@ -94,6 +94,7 @@ function sheetSVG(){
       { const yb=top+5*C+C*.5+1, hb=y0+rowH+11-yb; o+=`<rect data-lineal="${bars.indexOf(bb)}" x="${x0}" y="${yb}" width="${w}" height="${hb}" fill="transparent"/>`; nums.push(`<rect data-barno="${bars.indexOf(bb)}" x="${x0-26}" y="${yb}" width="40" height="${hb}" fill="transparent" style="cursor:pointer"/>`); }
       if(WV){ const iw=w-padL-padR, n=Math.max(1,Math.ceil(iw/wx)); for(let k=0;k<n;k++){ const a=bb.a+k/n*len, h=plAusschlag(WV,a,a+len/n)*wh, x=(x0+padL+k/n*iw).toFixed(1); wo.push(x+' '+(wm-h).toFixed(1)); wu.push(x+' '+(wm+h).toFixed(1)); } }
       x0+=w; });
+    if(DR.active&&DR.auf!=null) rw.forEach(bb=>{ if(DR.auf>=bb.a&&DR.auf<bb.b){ const g=SHEET.geo.find(q=>q.a===bb.a), x=g.x0+(DR.auf-bb.a)/(bb.b-bb.a)*g.w; zi+=`<line class="aufan" x1="${x}" y1="${top-C*.6}" x2="${x}" y2="${top+5.6*C}" stroke="var(--acc)" stroke-width="2"/>`; } }); // sitzt auf einem Anschlag
     if(wo.length) o+=`<path class="welle" d="M${wo.join('L')}L${wu.reverse().join('L')}Z" fill="var(--acc)" opacity=".35" pointer-events="none"/>`;
     o+=`<g pointer-events="none">${zi}</g>`;
     o+=`<line x1="${x0}" y1="${top}" x2="${x0}" y2="${top+5*C}" stroke="var(--muted)" stroke-width="1.3"/>`; o+=nums.join(''); });
@@ -306,6 +307,8 @@ function snapT(t,div){
     return Math.max(0,L[k]+Math.round((t-L[k])/sub)*sub); }
   return t;
 }
+// Akkord im Blatt ziehen (Manu 26.12.): Achtel oder ein sichtbarer Anschlag, je nachdem, was näher am Finger liegt. Ein Anschlag bis 50 ms neben einem Achtel zählt als dieses Achtel.
+function snapAkkord(t){ const r=snapT(t,2); let b=r, d=Math.abs(t-r), auf=null; if(wellenAn()&&CH.grids.length) for(const a of plAnschlaege()){ if(a>t+.3) break; if(a<t-.3||Math.abs(a-snapT(a,2))<=.05) continue; if(Math.abs(a-t)<d){ d=Math.abs(a-t); b=auf=a; } } return {t:b,auf}; }
 const DR={timer:0,active:false,ev:null,b:null,x0:0,t0:0,lines0:null,justDragged:false,sx:0,sy:0};
 function pressStart(x,y,target){
   // lange auf eine Taktnummer drücken = Edit-Modus an und diesen Takt wählen (Abkürzung am Handy)
@@ -327,7 +330,7 @@ function pressStart(x,y,target){
 }
 function pressMove(x,y){
   if(DR.active){ const dt=(x-DR.x0)/LAY.px;
-    if(DR.ev&&DR.sheet){ const t=sheetTimeAt(x,y); if(t!=null){ DR.ev.t=snapT(t,DR.ev.type==='note'?gridDiv():2); DR.snapTo=null; } }
+    if(DR.ev&&DR.sheet){ const t=sheetTimeAt(x,y); if(t!=null){ if(DR.ev.type==='note') DR.ev.t=snapT(t,gridDiv()); else { const z=snapAkkord(t); if(z.auf!=null&&z.auf!==DR.auf) try{ navigator.vibrate&&S.haptic&&navigator.vibrate(8); }catch(_){} DR.auf=z.auf; DR.ev.t=z.t; } DR.snapTo=null; } }
     else if(DR.ev){ const e=DR.ev; e.t=Math.max(0,DR.t0+dt); DR.snapTo=snapT(e.t,gridDiv()); }
     else if(DR.b){ const {g,k}=DR.b, L=g.lines, L0=DR.lines0; let nt=L0[k]+dt; nt=Math.max(L0[k-1]+0.25,nt); const d=nt-L0[k];
       for(let j=k;j<L.length;j++) L[j]=(L0[j]??L0[L0.length-1]+(j-L0.length+1)*g.bar)+d; }
@@ -339,7 +342,7 @@ function pressEnd(){
   clearTimeout(DR.timer); DR.timer=0; if(!DR.active) return;
   DR.active=false; DR.justDragged=true; setTimeout(()=>DR.justDragged=false,400);
   if(DR.ev){ if(!DR.sheet) DR.ev.t=snapT(DR.ev.t,gridDiv()); DR.ev.edited=true; DR.snapTo=null; CH.ev.sort((a,b)=>a.t-b.t); }
-  DR.sheet=false;
+  DR.sheet=false; DR.auf=null;
   DR.ev=null; DR.b=null; DR.lines0=null; CH.stripKey='';
 }
 { const st=$('#cstrip');
