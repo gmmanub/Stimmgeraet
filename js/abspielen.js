@@ -59,6 +59,11 @@ function plHuelle(){ if(!PL.src.length) return null; const sig=PL.src.map(x=>x.t
   const q=Array.from(E).filter(x=>x>1e-5).sort((a,b)=>a-b), mx=q[Math.floor(q.length*.985)]||0; for(let i=0;i<E.length;i++) E[i]=mx?Math.min(1.15,Math.pow(E[i]/mx,.8)):0; return PL.hu={sig,T0,E}; }
 // Ausschlag zwischen zwei Blattzeiten (der höchste, damit beim Rauszoomen kein Anschlag verloren geht)
 function plAusschlag(H,a,b){ let i=Math.max(0,Math.floor((a-H.T0)*100)), e=Math.min(H.E.length,Math.max(i+1,Math.floor((b-H.T0)*100))), m=0; if(b<H.T0) return 0; for(;i<e;i++) if(H.E[i]>m) m=H.E[i]; return m; }
+// Anschläge, wie man sie in der Wellenform sieht (Blattzeiten): 60 ms danach im Mittel deutlich lauter als 80 ms davor. Mittelwerte, damit das Schwingen tiefer Saiten nicht zählt.
+function plAnschlaege(){ const H=plHuelle(); if(!H) return []; if(H.an) return H.an; const E=H.E, n=E.length, S1=new Float64Array(n+1), D=new Float32Array(n), V=new Float32Array(n), A=[]; for(let i=0;i<n;i++) S1[i+1]=S1[i]+E[i]; const mi=(a,b)=>{ a=Math.max(0,a); b=Math.min(n,b); return b>a?(S1[b]-S1[a])/(b-a):0; };
+  for(let i=0;i<n;i++){ V[i]=mi(i-8,i); D[i]=mi(i,i+6)-V[i]; }
+  for(let i=0;i<n;i++){ if(D[i]<.1||D[i]<V[i]*.3) continue; let gr=true; for(let j=Math.max(0,i-8);j<=Math.min(n-1,i+8);j++) if(D[j]>D[i]||(D[j]===D[i]&&j<i)){ gr=false; break; } if(gr) A.push(H.T0+i/100); }
+  return H.an=A; }
 function plReset(){ plStop(); PL.hu=null; PL.loop=null; PL.src=[]; PL.tl=null; PL.pos=null; plDraw(null); }
 // Ton leiser, solange zugehört wird (damit die Spracherkennung Manu versteht)
 function plDuck(on){ if(!PL.ctx||!PL.gain) return; const g=PL.gain.gain, n=PL.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(on?0.2:1,n,0.08); }
