@@ -16,3 +16,14 @@ async function opAus(ch,sr,kbit){ const k=Math.min(2,ch.length); let D=ch.slice(
   const vor=new DataView(kopf.buffer).getUint16(10,true), ende=vor+N, serie=(Math.random()*4294967296)>>>0, tag=new Uint8Array(23); tag.set([79,112,117,115,84,97,103,115,7,0,0,0,71,105,116,97,114,114,101]); // „OpusTags“, Hersteller „Gitarre“, 0 Kommentare
   const T=[opSeite([kopf],0,0,2,serie),opSeite([tag],0,1,0,serie)]; let g=0, nr=2, S0=[], seg=0; const raus=letzt=>{ T.push(opSeite(S0,letzt?ende:g,nr++,letzt?4:0,serie)); S0=[]; seg=0; };
   for(const [u,d] of P){ const s=Math.floor(u.length/255)+1; if(S0.length&&(seg+s>255||S0.length>=50)) raus(false); S0.push(u); seg+=s; g+=d; if(g>=ende) break; } if(g<ende) throw new Error('opus kurz'); raus(true); return new Blob(T,{type:'audio/ogg'}); }
+// opKann() einmal beim Start fragen; danach steht die Antwort ohne Warten in OP.da
+opKann().then(x=>OP.da=x);
+// WAV erkennen, egal was im Dateityp steht: {sr,k (Kanäle),bits,pcm} oder null
+async function opIstWav(b){ if(!b||b.size<44) return null; const v=new DataView(await b.slice(0,4096).arrayBuffer()), s=o=>String.fromCharCode(v.getUint8(o),v.getUint8(o+1),v.getUint8(o+2),v.getUint8(o+3)); if(s(0)!=='RIFF'||s(8)!=='WAVE') return null; for(let o=12;o+24<=v.byteLength;){ const n=v.getUint32(o+4,true); if(s(o)==='fmt '){ const k=v.getUint16(o+10,true), sr=v.getUint32(o+12,true), bits=v.getUint16(o+22,true); return k&&sr&&bits?{sr,k,bits,pcm:v.getUint16(o+8,true)===1}:null; } o+=8+n+(n&1); } return null; }
+// Erwartete Größe als Opus in Bytes
+const opSchaetz=(groesse,w)=>Math.min(groesse,Math.round(groesse/(w.sr*w.k*w.bits/8)*OP.kbit*(w.k>1?1.5:1)*1000/8));
+// Rohe Werte einer 16-Bit-WAV: {q:Int16Array, sr, k}
+async function opPcm(b){ const w=await opIstWav(b); if(!w||!w.pcm||w.bits!==16) return null; const a=await b.arrayBuffer(), v=new DataView(a); for(let o=12;o+8<=a.byteLength;){ const n=v.getUint32(o+4,true); if(v.getUint32(o,false)===0x64617461){ const l=Math.min(n,a.byteLength-o-8)&~1; return {q:new Int16Array(a.slice(o+8,o+8+l)),sr:w.sr,k:w.k}; } o+=8+n+(n&1); } return null; }
+// WAV-Blob → Opus-Blob in der Abtastrate der Datei (kein Umweg über die des Geräts)
+async function opKlein(b){ const w=await opIstWav(b); if(!w) return null; const p=w.k<3?await opPcm(b):null; if(p){ const n=Math.floor(p.q.length/p.k), ch=Array.from({length:p.k},(_,j)=>{ const x=new Float32Array(n); for(let i=0;i<n;i++) x[i]=p.q[i*p.k+j]/32767; return x; }); return n?opAus(ch,p.sr):null; }
+  const a=await new OfflineAudioContext(1,1,clamp(w.sr,8000,96000)).decodeAudioData(await b.arrayBuffer()); return opAus(Array.from({length:Math.min(2,a.numberOfChannels)},(_,j)=>a.getChannelData(j)),a.sampleRate); }

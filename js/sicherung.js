@@ -93,41 +93,21 @@ function metBpm(v){ metSet('bpm',clamp(Math.round(v),30,240)); }
 // =================== Version ===================
 let NEWVER=null, NEWVER_X=false;
 async function checkVersion(manual){
-  const info=$('#verInfo'); if(info) info.textContent='Version 2.4.8 · '+APP_VERSION;
+  const info=$('#verInfo'); if(info) info.textContent='Version 2.5 · '+APP_VERSION;
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); const txt=await r.text();
     const m=new RegExp('const APP_'+'VERSION=\'([^\']+)\'').exec(txt);
-    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.4.8 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
-    else if(manual&&info) info.textContent='Version 2.4.8 · '+APP_VERSION+' · das ist die neueste Version.';
-  }catch(e){ if(manual&&info) info.textContent='Version 2.4.8 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
+    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.5 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
+    else if(manual&&info) info.textContent='Version 2.5 · '+APP_VERSION+' · das ist die neueste Version.';
+  }catch(e){ if(manual&&info) info.textContent='Version 2.5 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
 }
 $('#newverGo').addEventListener('click',()=>location.replace(location.pathname+'?v='+Date.now()));
 $('#newverX').addEventListener('click',()=>{ $('#newver').classList.remove('on'); NEWVER_X=true; });
-// =================== Datensicherung: eine Datei mit Einstellungen und Gelerntem ===================
+// =================== Datensicherung: Sichern und Laden stehen in js/alles-sichern.js, hier nur Zählen und Erinnern ===================
 function bakCount(){ return (LEARN?LEARN.length:0)+(typeof NLEARN!=='undefined'&&NLEARN?NLEARN.length:0); }
-function bakUI(){ const el=$('#bakInfo'); if(!el) return; const b=S.bak||{}; const n=bakCount()-(b.n||0);
-  el.textContent=b.t?`Letzte Sicherung: ${new Date(b.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})} · seitdem ${Math.max(0,n)} neue Korrekturen`:`Noch keine Sicherung · ${bakCount()} gelernte Korrekturen`; }
-async function bakSave(){
-  const data={app:'gitarre',format:1,version:APP_VERSION,date:new Date().toISOString(),store:{}};
-  [KEY,LKEY,NKEY].forEach(k=>{ const v=localStorage.getItem(k); if(v!=null) data.store[k]=v; });
-  const d0=new Date(), z=n=>String(n).padStart(2,'0'), name=`gitarre-sicherung-${d0.getFullYear()}${z(d0.getMonth()+1)}${z(d0.getDate())}-${z(d0.getHours())}${z(d0.getMinutes())}.json`;
-  const blob=new Blob([JSON.stringify(data)],{type:'application/json'}), file=new File([blob],name,{type:'application/json'});
-  let ok=false;
-  try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'Gitarre: Sicherung'}); ok=true; } }catch(e){ if(e&&e.name==='AbortError') return; }
-  if(!ok){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); }
-  S.bak={t:Date.now(),n:bakCount()}; save(); bakUI(); }
-$('#bakSave').addEventListener('click',bakSave);
-$('#bakLoad').addEventListener('click',()=>$('#bakFile').click());
-$('#bakFile').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
-  try{ const d=JSON.parse(await f.text()); if(d.app!=='gitarre'||!d.store) throw new Error('keine Sicherung dieser App');
-    const when=d.date?new Date(d.date).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'?';
-    if(!confirm(`Sicherung vom ${when} laden? Die Einstellungen und das Gelernte auf diesem Gerät werden ersetzt.`)) return;
-    Object.entries(d.store).forEach(([k,v])=>{ if([KEY,LKEY,NKEY].includes(k)) localStorage.setItem(k,v); });
-    location.replace(location.pathname+'?v='+Date.now()); }
-  catch(err){ alert('Sicherung konnte nicht geladen werden: '+(err.message||err)); } });
 // Erinnerung: nach 15 neuen Korrekturen seit der letzten Sicherung (höchstens einmal am Tag)
 function bakRemind(){ const b=S.bak||{}; const n=bakCount()-(b.n||0); if(n<15) return; const today=new Date().toDateString(); if(S.bakAsked===today) return;
-  S.bakAsked=today; save(); bpBanner(`${n} neue Korrekturen seit der letzten Sicherung – Einstellungen → Datensicherung`,6000); }
+  S.bakAsked=today; save(); bpBanner(t('sich.erinnern',{n:fmtNum(n)}),6000); }
 $('#verCheck').addEventListener('click',()=>checkVersion(true));
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkVersion(false); });
 setInterval(()=>checkVersion(false),60*1000);

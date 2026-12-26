@@ -355,10 +355,10 @@ $('#waveT').addEventListener('click',()=>{S.wave=!S.wave;save();refresh();});
 $('#sweetForce').addEventListener('click',()=>{S.sweetForce=!S.sweetForce;save();refresh();});
 
 function openSheet(scrollTo){
-  $('#sheet').classList.add('on'); refreshSwatches(); requestAnimationFrame(drawWheel);
+  $('#sheet').classList.add('on'); refreshSwatches(); requestAnimationFrame(drawWheel); bakUI();
   if(scrollTo) requestAnimationFrame(()=>$(scrollTo).scrollIntoView({block:'start'}));
 }
-const closeSheet=()=>{ $('#sheet').classList.remove('on'); if($('#band').classList.contains('on')&&BD.v==='spiel'&&BD.S){ bdNamenNeu(); bdNeuBild(); bdWelleNeu(); } }; // aus der Band geöffnet: Namen und Farben gleich nachziehen
+const closeSheet=()=>{ if(asZu()) return; $('#sheet').classList.remove('on'); if($('#band').classList.contains('on')&&BD.v==='spiel'&&BD.S){ bdNamenNeu(); bdNeuBild(); bdWelleNeu(); } }; // aus der Band geöffnet: Namen und Farben gleich nachziehen
 $('#homeSet').addEventListener('click',()=>openSheet());
 $('#tset').addEventListener('click',()=>openSheet());
 $('#tchip').addEventListener('click',()=>openSheet('#gTuning'));

@@ -369,3 +369,9 @@ html.crec #newver,html.ced #newver{display:none!important}
 .cmenu button[hidden],.cpop [hidden]{display:none}.mtrenn{display:block;height:1px;flex:none;background:var(--line);margin:4px 12px}
 .klreg{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:var(--soft)}.klreg input{flex:1;min-width:0;height:30px;accent-color:var(--acc)}.klreg b{min-width:44px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
 #chords.spur #cmTempo{display:none}
+
+/* Datensicherung (js/alles-sichern.js) */
+.rmarke{flex:none;font-size:12px;padding:3px 9px;border-radius:9px;background:color-mix(in oklab,var(--acc) 20%,transparent);color:var(--text);white-space:nowrap}.rmarke:empty{display:none}
+#gBak{--danger:#e08a8a}html.day #gBak{--danger:#a83a2a}#gBak p{font-size:14px}#bakBox{display:flex;flex-direction:column;gap:10px}#bakBox:empty{display:none}#bakBox:not(:empty){padding:14px;border-radius:14px;background:color-mix(in oklab,var(--acc) 8%,var(--panel))}
+#bakBox .row{min-height:48px;background:var(--panel)}#bakBox .rhaupt{border-color:var(--acc)}#bakBox .rrot{color:var(--danger)}#bakBox p{color:var(--text)}#bakBox .rfehl{color:var(--danger)}
+.rpaar{display:flex;gap:10px;flex-wrap:wrap}.rpaar .row{flex:1 0 auto;justify-content:center}.rbalken{height:8px;border-radius:4px;overflow:hidden;background:var(--line)}.rbalken i{display:block;height:100%;width:0;background:var(--acc)}

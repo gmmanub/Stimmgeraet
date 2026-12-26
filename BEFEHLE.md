@@ -90,6 +90,7 @@ Takt 1 bis 2 kopieren nach Takt 9
 - `Metronom an` · `Metronom aus`.
 - `mit Klang speichern` · `speichern` · `Hilfe` / `Was kann ich sagen?` · `letzte Sitzung wiederherstellen`.
 - `Stücke` / `Stückliste` / `Stück wechseln` (Stücke-Fenster) · `neues Stück` / `neues Lied anfangen`.
+- `alles sichern` · `Sicherung erstellen` · `Backup` (öffnet die Datensicherung und packt; zum Ablegen einmal tippen) · `Sicherung laden` (öffnet die Datensicherung). Gilt auch in der Band.
 - **Löschen per Sprache fragt immer nach.**
 
 ## Sonstiges
@@ -155,6 +156,7 @@ Griff Em/A: x02033
 - `Play` · `Pause` · `von vorne` · `ab Takt 12` · `Refrain 2` · `Bridge` (springt und spielt)
 - `Refrain 1 loopen` · `Takt 5 bis 8 loopen` · `Loop aus` · `75 Prozent` · `langsamer` · `schneller` · `normales Tempo`
 - `Lead aufnehmen` · `Leadgitarre stumm` · `Band laut` · `Spuren`
+- `Lead fertig` · `Lead kleiner speichern` · `Platz sparen` (fragt nach, dann „Fertig – Platz sparen“)
 - `Mikrofon Spark` · `Mikrofon USB` · `Handymikrofon` · `Mikrofon automatisch` · `Mikrofon` (öffnet das Aufnahme-Fenster)
 - `Lied stimmen` (wie `Stimmgerät`: öffnet es mit dem Kammerton der Aufnahme)
 - `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`
