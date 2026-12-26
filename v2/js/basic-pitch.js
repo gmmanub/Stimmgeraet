@@ -269,11 +269,11 @@ async function beatAnalyze(job){
     while(L[0]>te0+0.5*P) L.unshift(L[0]-bar);
     while(L[L.length-1]<=te1+0.02) L.push(L[L.length-1]+bar);
     g={t:L[0],bar,beats:M,lines:L,end:L[L.length-1],auto:true,bpm:r.bpm};
-    snap(); CH.grids.push(g); CH.grids.sort((a,b)=>a.t-b.t);
+    snap(); CH.grids.push(g); CH.grids.sort((a,b)=>a.t-b.t); gridsTrennen();
   } else { snap(); gridExtend(g); if(g.end==null) g.end=CH.tNow; }
   g.bpm=g.bpm||60*g.beats/g.bar;
   // Halbes/doppeltes Tempo, wenn Manu das so eingestellt hat
-  if(g.auto&&S.tempoPref==='half'&&g.bpm>90) tempoScale(g,0.5); else if(g.auto&&S.tempoPref==='double'&&g.bpm<80) tempoScale(g,2);
+  if(g.auto&&S.tempoPref==='half'&&g.bpm>90) tempoSkala([g],0.5); else if(g.auto&&S.tempoPref==='double'&&g.bpm<80) tempoSkala([g],2);
   // Akkorde pro Schlag aus der Aufnahme bestimmen (nicht beim Zupfen: dort bleiben die Live-Akkorde)
   let nc=0; if(playMode()!=='pick'){ try{ nc=pbRes?applyBeatChords(job,evs,pbRes.times,pbRes.chords):beatChords(job,g,evs); }catch(e){} }
   const evs2=CH.ev.filter(e=>e.t>=tA&&e.t<=tB);
@@ -365,7 +365,20 @@ function ablaufCmd(raw){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, t=raw
   return {ok:1,txt:'Ablauf: '+ablaufText(S.ablauf)+(p.fehler.length?' · Achtung: '+p.fehler.join(' · '):'')+' · '+r,nosnap:1}; }
 const ABLAUF_RE=/\b(ablauf|strophen?|refrain|refrän|chorus|bridge|intro|outro|solo|zwischenteil|zwischenspiel|pre.?chorus|kehrvers)\b/i;
 
-// Tempo halbieren/verdoppeln: Taktstriche zusammenlegen bzw. teilen
+// Tempo halbieren/verdoppeln für diese Raster. Hin und zurück ergibt genau die alten Taktstriche (g.zur merkt sie, bis jemand die Striche verschiebt; auch mehrfach hintereinander).
+// Mehrere Aufnahmen hintereinander: Kein Takt ragt in die nächste Aufnahme, sonst stünde dort alles doppelt.
+function tempoSkala(G,f){ const V=new Map(CH.grids.map(g=>[g,[g.lines[0],gridBis(g)]])), neu=[]; G.forEach(g=>{ const z=g.zur; if(z&&z.f===f&&z.nach.length===g.lines.length&&z.nach.every((x,i)=>Math.abs(x-g.lines[i])<.002)){ Object.assign(g,{lines:z.lines.slice(),bar:z.bar,bpm:z.bpm,t:z.t,end:z.end}); if(z.zur) g.zur=z.zur; else delete g.zur; return; }
+    neu.push([g,{f:1/f,lines:g.lines.slice(),bar:g.bar,bpm:g.bpm,t:g.t,end:g.end,zur:z}]); tempoScale(g,f); }); gridsTrennen(V); neu.forEach(([g,z])=>{ if(!z.zur) delete z.zur; g.zur=Object.assign(z,{nach:g.lines.slice()}); }); }
+// Bis wohin reichen die Takte eines Rasters? (wie in sheetBars)
+function gridBis(g){ const L=g.lines, l=L[L.length-1]; return !g.auto&&g.end!=null&&l<g.end-1e-3?l+g.bar:l; }
+// Überlappende Raster trennen. V = Anfang und Ende vor der Tempo-Änderung; ohne V (Laden älterer Stände) gilt der Anfang des nächsten. Ein leerer Takt an der Nahtstelle fällt weg, einer mit Inhalt wird gekürzt.
+function gridsTrennen(V){ const G=CH.grids.slice().sort((a,b)=>a.lines[0]-b.lines[0]), da=(a,b)=>CH.ev.some(e=>e.t>=a-1e-3&&e.t<b-1e-3); let n=0;
+  for(let i=0;i+1<G.length;i++){ const A=G[i], B=G[i+1], a=A.lines, b=B.lines, va=V&&V.get(A), vb=V&&V.get(B); if(gridBis(A)<=b[0]+.02||A.end==null) continue;
+    if(va&&vb&&b[0]<vb[0]-1e-3&&b.length>1){ b[0]=Math.min(vb[0],Math.max(b[0],va[1])); B.t=b[0]; if(gridBis(A)<=b[0]+.02) continue; } // B war nach vorn verlängert
+    const c=b[0]; if(gridBis(A)-c>A.bar*1.05||gridBis(B)<gridBis(A)) continue; n++; // mehr als ein Takt: keine Nahtstelle, nichts anfassen
+    while(a.length>2&&a[a.length-1]>=c-.02) a.pop(); const l=a[a.length-1]; if(c-l>.05&&da(l,c)) a.push(c); A.end=A.auto?a[a.length-1]:Math.min(A.end,a[a.length-1]); }
+  return n; }
+// Taktstriche zusammenlegen bzw. teilen (nur über tempoSkala)
 function tempoScale(g,f){ const old=g.bpm||60*g.beats/g.bar;
   if(f===0.5){ // die Hälfte der Taktstriche behalten, auf der mehr Akkordwechsel liegen
     const on=p=>CH.ev.filter(e=>e.type!=='note'&&g.lines.some((l,i)=>i%2===p&&Math.abs(l-e.t)<0.06)).length;
