@@ -75,16 +75,23 @@ function demoStep(dt,now){
   const t=demo.t;
   const c=t<3.4?demo.start*Math.exp(-t*1.25)+Math.sin(t*7)*0.8:Math.sin(t*5)*0.5;
   const off=SWEET[effSweet()][demo.i];
-  const f=S.a4*Math.pow(2,(strings[demo.i]-69)/12)*Math.pow(2,(c+off)/1200);
+  const f=tuA4()*Math.pow(2,(strings[demo.i]-69)/12)*Math.pow(2,(c+off)/1200);
   sig.level=0.95*Math.exp(-t*0.42);   // ein Anschlag, klingt vollständig aus
   sig.f=f;
   if(sig.level>0.05) sig.lastSeen=now; // leise Saite wird nicht mehr erkannt
   if(t>9){demo.phase='pause';demo.t=0;}
 }
 
+// Auf ein Lied stimmen (Manu 25.12.): aus der Band geöffnet, gilt der Kammerton der Aufnahme. S.a4 (ganze App) bleibt unberührt.
+const TL={hz:null,an:false};
+const tuA4=()=>TL.an&&TL.hz?TL.hz:S.a4;
+function tuLied(hz){ TL.hz=hz||null; TL.an=!!hz; tuLiedUI(); }
+function tuLiedUI(){ const d=$('#tlied'); d.classList.toggle('on',!!TL.hz); if(TL.hz){ const [a,b]=d.children; a.textContent=tx('stimm.lied',{hz:fmtNum(Math.round(TL.hz))}); b.textContent=tx('stimm.normal',{hz:fmtNum(S.a4)}); a.setAttribute('aria-pressed',TL.an); b.setAttribute('aria-pressed',!TL.an); } $('#tchip').textContent=TL.hz?tuning().name:`${tuning().name}, ${S.a4} Hz`; }
+[...$('#tlied').children].forEach((b,i)=>b.addEventListener('click',()=>{ TL.an=i===0; view.ok.fill(false); view.locked=false; view.lockT=0; tuLiedUI(); }));
+
 function computeTarget(f){
   const T=tuning();
-  const mf=69+12*Math.log2(f/S.a4);
+  const mf=69+12*Math.log2(f/tuA4());
   view.heard=Math.round(mf);
   if(T.m){
     let best=0,bd=1e9;
@@ -177,7 +184,8 @@ function skBau(m){
   z.save(); skFeld(z,g,0); z.clip(); const kx=g.px, ky=g.py-4, kr=43; z.shadowColor='rgba(0,0,0,.55)'; z.shadowBlur=9*D; z.shadowOffsetY=2*D;
   const k=z.createRadialGradient(kx-kr*.35,ky-kr*.62,1,kx,ky,kr); [[0,'#5a6672'],[.3,'#262d34'],[1,'#0a0d10']].forEach(([p,f])=>k.addColorStop(p,f)); z.fillStyle=k; z.beginPath(); z.arc(kx,ky,kr,0,7); z.fill();
   z.shadowColor='rgba(0,0,0,.85)'; z.shadowBlur=14*D; z.shadowOffsetY=5*D; z.strokeStyle='#05070a'; z.lineWidth=5; skFeld(z,g,2); z.stroke(); z.shadowColor='transparent';
-  z.fillStyle=skVerlauf(z,[g.x,g.y,g.x+g.w*.62,g.y+g.h],[[0,'rgba(255,255,255,.20)'],[.55,'rgba(255,255,255,.05)'],[.56,'rgba(255,255,255,0)']]); z.beginPath(); z.moveTo(g.x,g.y); z.lineTo(g.x+g.w*.6,g.y); z.lineTo(g.x+g.w*.24,g.y+g.h); z.lineTo(g.x,g.y+g.h); z.fill();
+  // Reflex: Der Verlauf steht senkrecht zur schrägen Kante (oben 60 %, unten 24 % der Breite) und läuft dort weich aus, sonst entsteht ein Knick
+  { const kx=-.36*g.w, l=Math.hypot(kx,g.h), d=1.07*.6*g.w*g.h/l; z.fillStyle=skVerlauf(z,[g.x,g.y,g.x+g.h/l*d,g.y-kx/l*d],[[0,'rgba(255,255,255,.19)'],[.6,'rgba(255,255,255,.09)'],[.86,'rgba(255,255,255,.055)'],[.94,'rgba(255,255,255,.025)'],[1,'rgba(255,255,255,0)']]); z.fillRect(g.x,g.y,g.w,g.h); }
   z.fillStyle=skVerlauf(z,[0,g.y+15,0,g.y+42],[[0,'rgba(255,255,255,.17)'],[1,'rgba(255,255,255,0)']]); z.fillRect(0,g.y+15,W,28); z.restore();
   SK.st={g,a,b,c};
 }
@@ -355,7 +363,7 @@ $('#tset').addEventListener('click',()=>openSheet());
 $('#tchip').addEventListener('click',()=>openSheet('#gTuning'));
 $('#sclose').addEventListener('click',closeSheet);
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
-$('#launch').addEventListener('click',startTuner);
+$('#launch').addEventListener('click',()=>{ tuLied(null); startTuner(); });
 $('#close').addEventListener('click',stopTuner);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#hsheet').classList.contains('on'))$('#hsheet').classList.remove('on');else if($('#esheet').classList.contains('on'))closeEdit();else if($('#msheet').classList.contains('on')){$('#msheet').classList.remove('on');metPreview(false);}else if($('#sheet').classList.contains('on'))closeSheet();else if(running)stopTuner();else if(CH.running)stopChords();}});
 
@@ -375,7 +383,7 @@ function refresh(){ if(typeof bakUI==='function') try{ bakUI(); }catch(_){}
   const T=tuning();
   const sw=autoMath()?' · Mathematisch (automatisch)':({none:' · Mathematisch',sweet:' · Menschlich',buzz:' · Buzz Feiten'}[effSweet()]||'');
   $('#summary').innerHTML=`<b>${T.name}</b>${T.m?sw:''}<br>${notesOf(T)} · A4 = ${S.a4} Hz`;
-  $('#tchip').textContent=`${T.name}, ${S.a4} Hz`; { const k=T.id+S.a4+S.notation; if(view.stKey!==k){ view.stKey=k; view.fest=-1; view.ok.fill(false); $('#tfest').textContent=''; } tuSaitenUI(); }
+  tuLiedUI(); { const k=T.id+S.a4+S.notation; if(view.stKey!==k){ view.stKey=k; view.fest=-1; view.ok.fill(false); $('#tfest').textContent=''; } tuSaitenUI(); }
   view.noteKey='';
   refreshSwatches();
   if($('#sheet').classList.contains('on')) drawWheel();

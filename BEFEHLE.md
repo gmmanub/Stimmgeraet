@@ -154,6 +154,8 @@ Griff Em/A: x02033
 - `Play` · `Pause` · `von vorne` · `ab Takt 12` · `Refrain 2` · `Bridge` (springt und spielt)
 - `Refrain 1 loopen` · `Takt 5 bis 8 loopen` · `Loop aus` · `75 Prozent` · `langsamer` · `schneller` · `normales Tempo`
 - `Lead aufnehmen` · `Leadgitarre stumm` · `Band laut` · `Spuren`
+- `Mikrofon Spark` · `Mikrofon USB` · `Handymikrofon` · `Mikrofon automatisch` · `Mikrofon` (öffnet das Aufnahme-Fenster)
+- `Lied stimmen` (wie `Stimmgerät`: öffnet es mit dem Kammerton der Aufnahme)
 - `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`
 - `Noch mal` (= letzten Versuch in den Papierkorb legen und dieselbe Stelle gleich neu aufnehmen; auch `neuer Versuch`, `noch einmal aufnehmen`)
 - Fragen gehen an die Hilfe: `Wie kann ich langsamer üben?` · `Was ist Capo?` · `Hilfe`

@@ -293,9 +293,13 @@
     "bass einspielen",
     "gesang aufnehmen",
     "keyboard aufnehmen",
-    "wie nehme ich auf"
+    "wie nehme ich auf",
+    "usb gitarre anschließen",
+    "spark anschließen",
+    "mikrofon wählen",
+    "aufnahmegerät"
    ],
-   "tipp": "Beim ersten Mal lohnt es sich, die Kopfhörer einzumessen.",
+   "tipp": "Steckt ein USB-Gerät wie der Spark, fragt die App einmal nach und nimmt danach von selbst darüber auf. Ohne USB lohnt es sich, beim ersten Mal die Kopfhörer einzumessen.",
    "schnell": true,
    "bild": "clip-aufnehmen",
    "fenster": [
@@ -1149,6 +1153,9 @@
     },
     {
      "t": "Zeigt es die falsche Saite? Unten den Saitennamen antippen, dann hört es nur auf diese. Nochmal tippen löst."
+    },
+    {
+     "t": "Aus einem Band-Stück geöffnet, stimmst du auf die Aufnahme: „Lied“ richtet sich nach ihr, „Normal“ nach deinem Kammerton."
     }
    ],
    "fragen": [
@@ -1156,7 +1163,9 @@
     "gitarre stimmen",
     "verstimmt",
     "stimmung",
-    "tuner"
+    "tuner",
+    "auf das lied stimmen",
+    "auf die aufnahme stimmen"
    ]
   },
   {
