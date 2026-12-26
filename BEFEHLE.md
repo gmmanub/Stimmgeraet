@@ -84,11 +84,13 @@ Takt 1 bis 2 kopieren nach Takt 9
 ## Ansicht und Einstellungen
 - `Edit an` · `Edit aus` · `fertig`.
 - `geh zu Takt 12` · `zeig mir Takt 3` (beim Abspielen: dorthin springen).
-- `Zoom rein` · `Zoom raus` · `Zoom normal`.
+- `Zoom rein` · `Zoom raus` · `Zoom normal` · `Wellenform an/aus`.
+- `Stimmgerät` (auch `Tuner`, `Gitarre stimmen`) · `Klick lauter/leiser` · `Klick 40 Prozent` (auch `Metronom …`).
 - `Spielweise Zupfen` · `Spielweise Strummen` · `Spielweise Strummen mit Melodie`.
 - `Metronom an` · `Metronom aus`.
-- `speichern` · `Hilfe` / `Was kann ich sagen?` · `letzte Sitzung wiederherstellen`.
+- `mit Klang speichern` · `speichern` · `Hilfe` / `Was kann ich sagen?` · `letzte Sitzung wiederherstellen`.
 - `Stücke` / `Stückliste` / `Stück wechseln` (Stücke-Fenster) · `neues Stück` / `neues Lied anfangen`.
+- `alles sichern` · `Sicherung erstellen` · `Backup` (öffnet die Datensicherung und packt; zum Ablegen einmal tippen) · `Sicherung laden` (öffnet die Datensicherung). Gilt auch in der Band.
 - **Löschen per Sprache fragt immer nach.**
 
 ## Sonstiges
@@ -154,6 +156,12 @@ Griff Em/A: x02033
 - `Play` · `Pause` · `von vorne` · `ab Takt 12` · `Refrain 2` · `Bridge` (springt und spielt)
 - `Refrain 1 loopen` · `Takt 5 bis 8 loopen` · `Loop aus` · `75 Prozent` · `langsamer` · `schneller` · `normales Tempo`
 - `Lead aufnehmen` · `Leadgitarre stumm` · `Band laut` · `Spuren`
+- `Lead fertig` · `Lead kleiner speichern` · `Platz sparen` (fragt nach, dann „Fertig – Platz sparen“)
+- `Mikrofon Spark` · `Mikrofon USB` · `Handymikrofon` · `Mikrofon automatisch` · `Mikrofon` (öffnet das Aufnahme-Fenster)
+- `Lied stimmen` (wie `Stimmgerät`: öffnet es mit dem Kammerton der Aufnahme)
 - `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`
+- `Noch mal` (= letzten Versuch in den Papierkorb legen und dieselbe Stelle gleich neu aufnehmen; auch `neuer Versuch`, `noch einmal aufnehmen`)
 - Fragen gehen an die Hilfe: `Wie kann ich langsamer üben?` · `Was ist Capo?` · `Hilfe`
-- `Karaoke an/aus` · `Text an/aus` · `nur Akkorde` · `Klick an/aus` · `Vorzähler an/aus` · `Capo` · `No Capo`
+- `Karaoke an/aus` · `Text an/aus` · `nur Akkorde` · `Klick an/aus` · `Klick halb/normal/doppelt` · `Klick lauter/leiser` · `Klick 40 Prozent` · `Stimmgerät` · `Vorzähler an/aus` · `Capo` · `No Capo`
+- `Griffe immer/bei Pause/aus` · `gleitend scrollen` · `zeilenweise scrollen` · `Vollbild` · `Ansicht` · `Üben` (öffnen die Fenster)
+- `Loop mir die Bridge` · `zweiten Refrain loopen` · `letzten Refrain loopen` · `wiederhole das Intro` · `übe den Refrain` · `Loop an` (letzter Loop) · `Loop aus`. Ohne Nummer: der Teil, in dem man ist, sonst der nächste.

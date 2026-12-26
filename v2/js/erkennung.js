@@ -339,7 +339,7 @@ function diagramSVG(v){
   return s+'</svg>';
 }
 
-const CH={running:false,raf:0,ctx:null,an:null,stream:null,T:null,eng:null,demoTimer:0,wake:null,hist:[],key:'',last:0,lastProc:0,micStart:0,run:0,mic:false,micMsg:'',ev:[],tNow:0,follow:true,stripKey:'',grids:[],tBase:0,ctxT0:0,met:null,count:0,counting:false,raw:null,RB:null,sel:new Set(),selBars:new Set(),edm:false};
+const CH={running:false,raf:0,ctx:null,an:null,stream:null,T:null,eng:null,wake:null,hist:[],key:'',regung:0,voll:0,edZul:null,last:0,lastProc:0,micStart:0,run:0,mic:false,micMsg:'',ev:[],tNow:0,follow:true,stripKey:'',grids:[],tBase:0,ctxT0:0,met:null,count:0,counting:false,raw:null,RB:null,sel:new Set(),selBars:new Set(),edm:false};
 // Layout-Werte (in der Vorschau abgestimmt)
 const LAY={dig:20,lab:19,gap:12,str:22,px:88}; const PX0=88;
 
@@ -459,9 +459,13 @@ function chordFrame(now){
       if(CH.tNow-Math.max(CH.eng.lastSound,CH.tBase,CH.idleRef||0)>30) chordMicOff('Aufnahme nach 30 s Stille gestoppt');
     }
   }
-  renderChord(now); statusUI();
+  if(!cRuht(now)){ CH.voll=now; renderChord(now); statusUI(); }
   CH.raf=requestAnimationFrame(chordFrame);
 }
+// In Ruhe nicht rechnen: Ohne Mikro nur dann vergleichen und zeichnen, wenn etwas neu zu zeichnen ist (stripKey/key leer), gerade bedient wurde
+// oder ein anderes Element bearbeitet wird. Zur Sicherheit einmal je Sekunde, falls eine Änderung sich nicht gemeldet hat.
+function cRuht(now){ if(CH.mic||CH.stripKey===''||CH.key===''||DR.active||now-CH.regung<400||now-CH.voll>1000||CH.edZul!==ED.ev){ CH.edZul=ED.ev; return false; } return true; }
+['pointerdown','pointerup','pointercancel','touchmove','click','keydown','input','change','wheel','resize'].forEach(n=>addEventListener(n,()=>{ CH.regung=performance.now(); },{capture:true,passive:true}));
 function lastChordEv(){ for(let i=CH.ev.length-1;i>=0;i--) if(CH.ev[i].type!=='note') return CH.ev[i]; return null; }
 function onChordCommit(c){
   if(c.type!=='chord') return; // Powerchords und Einzeltöne werden nicht als Akkord eingetragen
@@ -526,21 +530,6 @@ function onNoteDetected(n){
 }
 function onNoteReplaced(n){ const e=n.ev; if(!e) return; const p=placeNote(n.m)||{s:e.s,f:n.m-OPEN_M[e.s]}; e.m=n.m; e.key='note|'+n.m;
   const f=n.m-OPEN_M[e.s]; if(f>=0&&f<=17){e.f=f;} else {e.s=p.s;e.f=p.f;} logEv(e,'ton-ersetzt'); }
-
-// Demo: synthetische Gitarrenakkorde, falls kein Mikrofon verfügbar ist
-const DEMO_SEQ=[[7,0],[4,1],[0,0],[2,0],[9,1],[9,5],[4,2],[0,3],[2,6],[9,4]];
-function demoStrum(ctx,dest,r,qi,t0){
-  const frets=voicings(r,qi)[0].f, open=OPEN_STR;
-  const wave=ctx.createPeriodicWave(new Float32Array([0,1,.55,.4,.28,.2,.14,.1,.07]),new Float32Array(9));
-  frets.forEach((f,i)=>{
-    if(f<0) return;
-    const midi=open[i]+f, t=t0+i*0.018;
-    const o=ctx.createOscillator(), g=ctx.createGain();
-    o.setPeriodicWave(wave); o.frequency.value=S.a4*Math.pow(2,(midi-69)/12);
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.09,t+0.005); g.gain.exponentialRampToValueAtTime(0.0008,t+2.6);
-    o.connect(g); g.connect(dest); o.start(t); o.stop(t+2.7);
-  });
-}
 
 // Bildschirm öffnen: Mikro bleibt aus, bis „Start“ gedrückt wird
 function startChords(){ checkVersion(false);

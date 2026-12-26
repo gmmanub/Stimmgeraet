@@ -40,12 +40,16 @@ async function plPlay(t,end){ if(!PL.src.length) return cMsg('Nichts zum Abspiel
   else { let ss=null; try{ ss=await plStretch(tl); }catch(e){ ss=null; } if(!ss){ PL.rate=1; plUI(); cMsg(tx('tempo.fehler')); return plPlay(t,end); }
     let lat=0; try{ lat=Number(ss.latency&&ss.latency()); }catch(e){} if(!isFinite(lat)||lat<0) lat=0.1; now=c.currentTime+Math.max(0.12,lat+0.06); ss.schedule({output:now,active:true,input:Math.max(0,t-tl.T0),rate,semitones:0,loopStart:L?L.a-tl.T0:0,loopEnd:L?L.e-tl.T0:0}); PL.ssOn=true; }
   PL.looping=!!L;
-  PL.startCtx=now; PL.startT=t; UHR.setze(t,now,rate); PL.end=L?null:(end!=null?end:null); PL.on=true; PL.follow=true; plUI();
+  PL.startCtx=now; PL.startT=t; UHR.setze(t,now,rate); PL.end=L?null:(end!=null?end:null); PL.on=true; PL.follow=true; plWach(true); plUI();
   if(CH.mic&&!PL.hint){ PL.hint=true; cMsg('Abspielen läuft · der Lautsprecher kommt ins Mikro'); }
   cancelAnimationFrame(PL.raf); const tick=()=>{ if(!PL.on) return; const tn=plNow(); if((PL.end!=null&&tn>=PL.end)||(!PL.looping&&tn>=E+0.05)){ plStop(); if(PL.end==null) PL.pos=null; plStrich(); return; } plDraw(tn); PL.raf=requestAnimationFrame(tick); }; PL.raf=requestAnimationFrame(tick);
   return true; }
 function plStop(keep){ const was=PL.on; if(was) PL.pos=plNow(); PL.nodes.forEach(n=>{ try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} }); PL.nodes=[]; if(PL.ss&&PL.ssOn){ try{ PL.ss.schedule({active:false}); }catch(e){} PL.ssOn=false; } PL.on=false; UHR.halt(); PL.looping=false; cancelAnimationFrame(PL.raf);
-  if(!keep){ plUI(); plDraw(null); if(was&&PL.pos!=null){ const B=sheetBars(), k=B.findIndex(b=>PL.pos>=b.a-1e-3&&PL.pos<b.b); if(k>=0&&!VOX.active) cMsg('Pause · Takt '+(k+1)); } } }
+  if(!keep){ plWach(false); plUI(); plDraw(null); if(was&&PL.pos!=null){ const B=sheetBars(), k=B.findIndex(b=>PL.pos>=b.a-1e-3&&PL.pos<b.b); if(k>=0&&!VOX.active) cMsg('Pause · Takt '+(k+1)); } } }
+// Bildschirm bleibt beim Abspielen an. Der Browser gibt ihn im Hintergrund von selbst frei, darum beim Zurückkommen neu anfordern.
+function plWach(an){ if(!an){ if(PL.wake) PL.wake.release().catch(()=>{}); PL.wake=null; return; } if((PL.wake&&!PL.wake.released)||!('wakeLock' in navigator)) return;
+  navigator.wakeLock.request('screen').then(w=>{ if(PL.on&&(!PL.wake||PL.wake.released)) PL.wake=w; else w.release().catch(()=>{}); }).catch(()=>{}); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&PL.on) plWach(true); });
 function plSelRange(){ if(!CH.sel.size) return null; const B=sheetBars(); let m0=1e9,m1=-1e9; CH.sel.forEach(x=>{ m0=Math.min(m0,x.t); m1=Math.max(m1,x.t); });
   const k0=B.findIndex(b=>m0>=b.a-1e-3&&m0<b.b), k1=B.findIndex(b=>m1>=b.a-1e-3&&m1<b.b); if(k0<0) return null;
   return {a:B[k0].a,e:(B[k1<0?k0:k1]).b,txt:k1>k0?(k0+1)+' bis '+(k1+1):String(k0+1)}; }
@@ -65,8 +69,6 @@ function plAnschlaege(){ const H=plHuelle(); if(!H) return []; if(H.an) return H
   for(let i=0;i<n;i++){ if(D[i]<.1||D[i]<V[i]*.3) continue; let gr=true; for(let j=Math.max(0,i-8);j<=Math.min(n-1,i+8);j++) if(D[j]>D[i]||(D[j]===D[i]&&j<i)){ gr=false; break; } if(gr) A.push(H.T0+i/100); }
   return H.an=A; }
 function plReset(){ plStop(); PL.hu=null; PL.loop=null; PL.src=[]; PL.tl=null; PL.pos=null; plDraw(null); }
-// Ton leiser, solange zugehört wird (damit die Spracherkennung Manu versteht)
-function plDuck(on){ if(!PL.ctx||!PL.gain) return; const g=PL.gain.gain, n=PL.ctx.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(on?0.2:1,n,0.08); }
 // Abspielen (Manu 25.12.): laufender Takt zart hinterlegt (#plFl), unten springt eine Linie je Schlag weiter (#plHead). Pause: dünner Strich an der Stelle, an der es weitergeht (#plStrich, wie der Abspielkopf in After Effects).
 const plNeu=(n,at,ab)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg',n); for(const k in at) e.setAttribute(k,at[k]); if(ab) ab.appendChild(e); return e; };
 function plDraw(t){ const svg=$('#cstrip svg'); if(!svg) return; const weg=()=>svg.querySelectorAll('#plFl,#plHead').forEach(e=>e.remove()); if(t==null||!inSheetView()||!SHEET.geo.length){ weg(); plStrich(); return; }
@@ -142,6 +144,7 @@ function bkArm(){ if(BK.armed) return; try{ history.pushState({gitarre:1},''); B
 function bkOpen(sel){ const el=$(sel); return el&&el.classList.contains('on')?el:null; }
 function bkStep(){
   if(typeof hilfeZurueck==='function'&&hilfeZurueck()) return true;
+  if(bkOpen('#mikro')){ mikroZu(); return true; }
   if(bkOpen('#tuner')){ const s=bkOpen('#sheet'); if(s) closeSheet(); else stopTuner(); return true; }
   if(bkOpen('#sheet')){ closeSheet(); return true; }
   if(typeof bandZurueck==='function'&&bandZurueck()) return true;
@@ -167,8 +170,11 @@ window.addEventListener('popstate',()=>{ BK.armed=false; if(bkStep()) return;
 const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
   open(){ if(this.db) return Promise.resolve(this.db); return new Promise((res,rej)=>{ try{ const r=indexedDB.open('gitarre-notfall',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>{ this.db=r.result; res(this.db); }; r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); },
   async get(k){ const db=await this.open(); return new Promise(res=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); }); },
-  async put(k,v){ const db=await this.open(); return new Promise(res=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); },
-  async del(k){ const db=await this.open(); return new Promise(res=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); },
+  // Schreiben wie in der Band (BA.tu): Ist der Speicher voll, bricht der Browser ab. Rückgabe true/false, ein Fehlschlag meldet sich.
+  async put(k,v){ try{ await BA.tu.call(this,'readwrite',s=>s.put(v,k)); return true; }catch(e){ this.meldeFehler(); return false; } },
+  async del(k){ try{ await BA.tu.call(this,'readwrite',s=>s.delete(k)); return true; }catch(e){ return false; } },
+  fz:0,laeuft:0,kAb:0, // letzte Fehlermeldung, laufende Sicherungen, Klang erst dann wieder versuchen
+  meldeFehler(){ if(!$('#chords').classList.contains('on')||Date.now()-this.fz<60000) return; this.fz=Date.now(); bpBanner(t('speichern.fehler'),8000); }, // höchstens einmal je Minute
   newSong(name){ return {id:uid(),created:new Date().toISOString(),name:name||'',track:{id:uid(),owner:'manu',rev:0}}; },
   ensure(){ if(!CH.song) CH.song=this.newSong(); if(CH.song.name==null) CH.song.name=''; return CH.song.id; },
   cur(){ return CH.song?CH.song.id:null; },
@@ -180,16 +186,23 @@ const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
         l.push(Object.assign({id,name:b.song.name||'',created:b.song.created||b.when,used:b.when,klang:!!(k&&k.src&&k.src.length)},this.counts(b.ev))); await this.put('aktuell',id); }
       await this.put('stuecke',l); await this.del('blatt'); await this.del('klang'); await this.del('staende'); })().catch(()=>{}); return this.mig; },
   async list(){ await this.migrate(); const l=await this.get('stuecke'); return Array.isArray(l)?l:[]; },
-  async setEntry(e){ const l=await this.list(), i=l.findIndex(x=>x.id===e.id); if(i<0) l.push(e); else Object.assign(l[i],e); await this.put('stuecke',l); },
+  async setEntry(e){ const l=await this.list(), i=l.findIndex(x=>x.id===e.id); if(i<0) l.push(e); else Object.assign(l[i],e); return this.put('stuecke',l); },
   rec(){ return {when:new Date().toISOString(),ev:CH.ev.map(e=>Object.assign({},e)),grids:CH.grids,onsets:CH.onsets||[],beatCh:CH.beatCh||[],ablauf:S.ablauf||null,ablaufOn:S.ablaufOn!==false,tNow:CH.tNow,song:CH.song?Object.assign({},CH.song):null,play:S.play}; },
-  blattSig(){ const e=CH.ev[CH.ev.length-1]; return (CH.song?CH.song.id+(CH.song.name||''):'')+':'+CH.ev.length+':'+UNDO.length+':'+REDO.length+':'+CH.grids.length+':'+(e?e.t.toFixed(3)+e.key:'')+':'+JSON.stringify(S.ablauf||'').length+':'+PL.src.length; },
+  // Fingerabdruck des Inhalts: ändert sich bei jeder Änderung am Blatt und ist bei gleichem Inhalt immer gleich, auch nach Rückgängig und Neuladen (2.5.1, vorher nur gezählt)
+  abdruck(o){ let a=0xdeadbeef, b=0x41c6ce57; const s=x=>{ x=String(x)+'|'; for(let i=0;i<x.length;i++){ const c=x.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } };
+    o.ev.forEach(e=>{ for(const k in e){ const v=e[k]; if(v==null) continue; s(k); s(typeof v!=='object'?v:Array.isArray(v)?(k==='f'?v.join():v.length):JSON.stringify(v)); } s(';'); }); s(JSON.stringify(o.grids||[])); s(JSON.stringify(o.ablauf||null)); s(o.ablaufOn!==false);
+    return (o.song?o.song.id+(o.song.name||''):'')+':'+o.ev.length+':'+(a>>>0).toString(36)+(b>>>0).toString(36); },
+  blattSig(){ return this.abdruck({ev:CH.ev,grids:CH.grids,ablauf:S.ablauf,ablaufOn:S.ablaufOn,song:CH.song})+':'+PL.src.length; },
+  // Rückgabe: true = liegt sicher, false = Fehlschlag, undefined = nichts zu tun
   async save(force){ if(CH.spur) return spSichern(); if(this.busy) return; if(!CH.ev.length&&!PL.src.length) return; // leeres Blatt überschreibt keine Sicherung
     if(this.offer){ this.offer=null; const y=$('#nfYes'); if(y) $('#cbanner').classList.remove('on'); } // neu aufgenommen statt wiederhergestellt: die neue Sitzung wird gesichert
-    const sig=this.blattSig(); if(!force&&sig===this.sig) return; this.sig=sig;
-    try{ await this.migrate(); const id=this.ensure(), r=this.rec(); await this.put('blatt:'+id,r);
+    const id=this.ensure(), sig=this.blattSig(); if(!force&&(this.laeuft||(sig===this.sig&&!(this.kAb&&Date.now()>this.kAb)))) return;
+    // Inhalt sofort festhalten: Während geschrieben wird, kann schon ein anderes Stück offen sein
+    const r=this.rec(), src=PL.src.slice(), n=this.counts(r.ev), eintrag={id,name:r.song.name||'',created:r.song.created,used:r.when}; let ok=false; this.laeuft++;
+    try{ await this.migrate(); ok=await this.put('blatt:'+id,r); if(ok&&this.cur()===id) this.sig=sig;
       // Klang mit Format-Kennzeichen (heute pcm16; später evtl. opus) und der Stück-Kennung in der Signatur, damit nie ein fremder Klang überschrieben wird
-      const ks=id+'|'+PL.src.map(s=>s.t0.toFixed(3)+':'+s.n).join(','); if(ks!==this.ksig){ this.ksig=ks; await this.put('klang:'+id,{codec:'pcm16',sig:ks,src:PL.src.map(s=>{ const x=plSamples(s), q=new Int16Array(x.length); for(let i=0;i<x.length;i++) q[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))); return {t0:s.t0,sr:s.sr,pcm:q}; })}); }
-      await this.setEntry(Object.assign({id,name:CH.song.name||'',created:CH.song.created,used:r.when,klang:PL.src.length>0},this.counts(CH.ev))); await this.put('aktuell',id); }catch(e){} },
+      const ks=id+'|'+src.map(s=>s.t0.toFixed(3)+':'+s.n).join(','); let kl=ks===this.ksig; if(!kl&&(force||Date.now()>=this.kAb)){ this.ksig=ks; kl=await this.put('klang:'+id,{codec:'pcm16',sig:ks,src:src.map(s=>{ const x=plSamples(s), q=new Int16Array(x.length); for(let i=0;i<x.length;i++) q[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))); return {t0:s.t0,sr:s.sr,pcm:q}; })}); this.kAb=kl?0:Date.now()+60000; if(!kl&&this.ksig===ks) this.ksig=''; }
+      if(kl) eintrag.klang=src.length>0; const a=await this.setEntry(Object.assign(eintrag,n)), b=!this.cur()||this.cur()===id?await this.put('aktuell',id):true; ok=ok&&kl&&a&&b; }catch(e){ ok=false; }finally{ this.laeuft--; } return ok; },
   // Zurücksetzen: nur das offene Stück leeren (Name und frühere Stände bleiben)
   async clearCur(){ const id=this.cur(); if(!id) return; await this.del('blatt:'+id); await this.del('klang:'+id); await this.setEntry({id,nA:0,nT:0,klang:false}); },
   async check(){ if(CH.ev.length||CH.mic||CH.spur) return; await this.migrate(); const id=await this.get('aktuell'); if(!id) return; let b=null; try{ b=await this.get('blatt:'+id); }catch(e){}

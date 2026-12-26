@@ -41,7 +41,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // =================== Texte: zentrale Textsammlung (texte/de.json), Platzhalter für Notennamen, Zahlen nach Sprache (Pflichtenheft Abschnitt 3) ===================
 // t('schlüssel',{wert}) holt den Text; {akk:Em} / {sag:Em} / {saite:B} / {ton:B} setzt die App nach B/H ein. txApply(el) füllt [data-t] (Text), [data-ta] (aria-label), [data-tl] (Liste, **fett**).
 const TX={lang:'de-DE',d:{},ok:false};
-fetch('texte/de.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{ TX.d=j; TX.lang=j._sprache||'de-DE'; TX.ok=true; txApply(document); }).catch(()=>{});
+fetch('texte/de.json?v='+APP_VERSION,{cache:'no-cache'}).then(r=>r.json()).then(j=>{ TX.d=j; TX.lang=j._sprache||'de-DE'; TX.ok=true; txApply(document); }).catch(lagerStand);
 const TXPC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
 const TXSAG={1:'Cis',3:'Es',6:'Fis',8:'Gis',10:'B'};
 function txTon(n){ const pc=TXPC[n]; return pc==null?n:rootName(pc); }
@@ -57,6 +57,13 @@ const txEsc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const txFett=x=>txEsc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 function txApply(root){ if(!TX.ok||!root) return; root.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t)); root.querySelectorAll('[data-ta]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.ta)));
   root.querySelectorAll('[data-tl]').forEach(el=>el.innerHTML=tList(el.dataset.tl).map(x=>'<li>'+txFett(x)+'</li>').join('')); }
+// Mikrofon geht nicht: Überschrift, Weg zur Freigabe und die Meldung von Chrome. Gilt für Band, Stimmgerät und Akkorde.
+function mikroText(e){ const n=e&&e.name, m=e&&(e.message||n), andr=/android/i.test(navigator.userAgent), sys=andr?'band.mikroSysA':'band.mikroSysW'; if(n==='NotAllowedError') return {titel:t('band.mikroZu'),weg:(/system/i.test(m)?[sys]:['band.mikroWeg1',sys]).map(x=>t(x)),meldung:t('band.mikroMeldung',{m})};
+  return {titel:t(n==='NotFoundError'?'band.mikroFehlt':n==='KeinTon'?'mikro.keinTon':'band.mikroFehler'),weg:[],meldung:m&&n!=='KeinTon'?t('band.mikroMeldung',{m}):''}; }
+// Fenster für Stimmgerät und Akkorde (die Band hat ihr eigenes); gibt die Überschrift zurück
+function mikroFenster(e,nochmal){ const M=mikroText(e), k=$('#mikroK'), p=(x,c)=>{ if(!x) return; const q=document.createElement('p'); q.textContent=x; if(c) q.className=c; k.append(q); }; $('#mikroT').textContent=M.titel; k.textContent=''; M.weg.forEach(x=>p(x)); p(M.meldung,'mklein'); const b=$('#mikroNo'); b.hidden=!nochmal; b.onclick=()=>{ mikroZu(); nochmal(); }; $('#mikro').classList.add('on'); return M.titel; }
+function mikroZu(){ $('#mikro').classList.remove('on'); }
+$('#mikroX').addEventListener('click',mikroZu); $('#mikro').addEventListener('click',e=>{ if(e.target.id==='mikro') mikroZu(); });
 // Zahlen nach Sprache (122,5 / 122.5)
 function fmtNum(v,d){ try{ return new Intl.NumberFormat(TX.lang,{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).format(v); }catch(e){ return String(v); } }
 const fmt=(v,d)=>v.toFixed(d).replace('.',',');
