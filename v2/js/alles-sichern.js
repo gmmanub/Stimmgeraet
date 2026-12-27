@@ -33,7 +33,7 @@ async function asMerken(){ if(CH.spur) await spSichern(); else await NF.save(tru
 // Packt Stück für Stück; L.ab bricht zwischen zwei Spuren ab. Ergebnis: {blob, fehlt: Spuren ohne Klang}
 async function asPacke(L,melde){ await asMerken(); const Z=zipNeu(), B=await asBestand(), fehlt=[], kann=await opKann(), M={art:'gitarre-sicherung',format:AS.FORMAT,version:APP_VERSION,wann:new Date().toISOString(),geraet:asGeraet(),store:{},band:[],akkorde:[],aktuell:await NF.get('aktuell')||null}, alle=B.band.length+B.akk.length||1; let nr=0;
   [KEY,LKEY,NKEY].forEach(k=>{ const v=localStorage.getItem(k); if(v!=null) M.store[k]=v; }); const halt=()=>{ if(L.ab) throw new Error('ab'); }, sag=(n,a)=>melde(t('sich.packt',{n,a:fmtNum(nr+1),b:fmtNum(alle)}),(nr+a)/alle);
-  for(const [i,s] of B.band.entries()){ const o=structuredClone(s), ort='Band/'+asOrt(i,s.titel)+'/', m={id:s.id,titel:s.titel,datei:ort+'stueck.band.json',spuren:[]}; delete o.papier; delete o.weg;
+  for(const [i,s] of B.band.entries()){ const o=structuredClone(s), ort='Band/'+asOrt(i,s.titel)+'/', m={id:s.id,titel:s.titel,datei:ort+'stueck.band.json',spuren:[]}; delete o.papier; delete o.weg; delete o.vorher;
     for(const [j,p] of o.spuren.entries()){ halt(); sag(s.titel,j/o.spuren.length); let b=await BA.get('klang:'+p.id); if(!b){ fehlt.push(s.titel+': '+bsName(p)); m.spuren.push({id:p.id,typ:p.typ,datei:null}); continue; }
       if(p.tab) try{ p.tabPasst=p.tab.klang===spKlang(await UHR.audio().decodeAudioData(await b.arrayBuffer())); }catch(e){}
       let e=asEnde(p); if(await opIstWav(b)){ e='wav'; if(kann) try{ const x=await opKlein(b); if(x&&x.size<b.size){ b=x; e='opus'; p.mime='audio/ogg'; p.fertig=x.size; } }catch(q){} }

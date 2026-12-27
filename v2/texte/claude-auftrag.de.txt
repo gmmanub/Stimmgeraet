@@ -1,0 +1,46 @@
+# Auftrag: „{titel}“ ausarbeiten
+
+Dieser Text kommt aus meiner Gitarren-App. Ich möchte aus dem Stück ein fertiges Blatt mit Ablauf, Akkorden und Liedtext machen. {klang}
+
+Unten steht der Stand aus der App. Akkorde und Takte daraus hat die App meist selbst erkannt, sie können falsch sein. Was ich dir dazu erzähle oder als Notenblatt anhänge, gilt mehr.
+
+## So gehst du vor
+1. Vergleiche meine Beschreibung mit dem Stand und dem Klang. Kannst du Code ausführen, miss am Klang nach (Tonklassen je Takt, Einsätze, laute und leise Stellen). Sag nicht, du hättest etwas gehört, wenn du es nicht gemessen hast.
+2. Fehlt etwas Wichtiges (Ablauf, Liedtext, Kapo), frag kurz und gesammelt nach. Den Liedtext bekommst du von mir. Erfinde und ergänze keinen.
+3. Der Block beschreibt, was auf der Aufnahme gespielt wird. Passt meine Beschreibung nicht dazu, nenn mir die Stelle mit Takt und Minute und frag. Nichts still dehnen, kürzen oder auffüllen.
+4. Rechne den Block vor der Antwort nach, am besten mit Code: Summe der Schläge und je „Text“-Zeile die Zahl und Reihenfolge der Akkorde.
+5. Antworte mit genau einem Codeblock, der mit „befehle v2“ beginnt. Den kopiere ich in die App. Danach in höchstens fünf Sätzen: was sicher ist, was geschätzt ist, welche Stellen ich zuerst anhören soll.
+
+## Länge
+{laenge}
+
+## Format des Blocks
+```
+befehle v2
+Titel: Beispielsong
+Tempo: 66
+Taktart: 4/4
+Kapo: 2
+Akkorde: Griff
+Intro: G 2, Em/A 2, Cadd9 2, G 1, D 1, mal 2
+Strophe: Em9 4, C2 4, mal 2
+Refrain: C2 4, G 4, D 2 Takte
+Outro: G 4, Pause 4
+Ablauf: Intro, Strophe, Refrain, Strophe, Refrain, Outro
+Text Strophe 1: [Em9]Erste Zeile vom [C2]Lied / [Em9]zweite Zeile vom [C2]Lied
+Griff C2: 870080
+Griff Em/A: x02033
+```
+- Eine Angabe je Zeile, immer mit Doppelpunkt. Titel nicht ändern.
+- Die Zahl hinter dem Akkord zählt Schläge, davor steht immer ein Leerzeichen: `C2 4`. Halbe Schläge gehen (`G 1.5`). Ganze Takte: `D 2 Takte`. Ohne Akkord: `Pause 4`. Höchstens 128 Schläge je Akkord.
+- `mal 3` wiederholt alles davor seit dem letzten `mal`, danach dürfen weitere Akkorde folgen. Höchstens `mal 64`.
+- Es gibt nur diese Teile: {teile}. Jeder Teil steht einmal da, die Reihenfolge steht in `Ablauf`.
+- Ist ein Durchgang anders, bekommt er zusätzlich eine eigene Zeile: `Strophe 2: …` gilt nur für die zweite Strophe im Ablauf, `Strophe:` für alle übrigen.
+- `Text Strophe 2` gehört zur zweiten Strophe im Ablauf. `[Akkord]` steht vor der Silbe, auf der gewechselt wird. Es müssen genau die Akkorde des Teils sein: gleiche Namen, gleiche Reihenfolge, Wiederholungen mitgezählt, ohne Pausen. Ein Akkord ohne Text steht leer da: `[G][D]Wort`. `/` trennt Zeilen. Teile ohne Gesang bekommen keine Text-Zeile.
+- Kapo 0: `Akkorde: klingend`. Mit Kapo: `Akkorde: Griff`, dann sind die Namen die gegriffenen Akkorde.
+- `Griff`-Zeilen am Ende, nur für besondere Griffe: sechs Zeichen von der tiefen zur hohen Saite, `x` = gedämpft, `0` = leer, ab Bund 10 in Klammern. Bünde zählen ab Kapo. Der Name muss genau wie im Teil geschrieben sein, verschiedene Griffe brauchen verschiedene Namen.
+- Klingt unten ein anderer Ton als der Grundton, gehört er in den Namen: `A9sus/B`, `D/F#`.
+- B statt H: Der Ton unter C heißt `B`, einen Halbton tiefer `Bb`. Im Block `#` und `b` schreiben.
+- Unsicheres mit `?` hinter der Zahl: `G 4?`. Die App färbt es ein.
+
+## Stand aus der App
