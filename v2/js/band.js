@@ -31,18 +31,14 @@ function bandAuf(){ hfLade().catch(()=>{}); if(PL.on) plStop(); if(typeof CH!=='
 function bandZu(){ bsMerkFertig(); bdStopp(); BD.ladeId++; BD.buf=null; BD.st=null; BD.sb={}; BD.mix=BD.ssBuf=null; if(BD.ss) try{ BD.ss.dropBuffers(); }catch(e){} $('#band').classList.remove('on'); }
 // Zurück-Taste: nur die oberste Ebene schließen
 function bandZurueck(){ if(!$('#band').classList.contains('on')) return false; if(BD.auf){ bsAufStopp(true); return true; } if(bdFenWeg()) return true; if(BV.an){ bdHoerAb(); return true; } if(bdWahlAus()) return true; if(BD.buehne&&!BD.an){ bdBuehne(false); return true; } if(BD.tipp){ bdTippEnde(false); return true; }
-  if(BD.v==='block'){ BD.st?bdZeige('spiel'):bdListe(); return true; } if(BD.v==='spiel'){ if(BD.an){ bdStopp(); return true; } bdListe(); return true; } bandZu(); return true; }
-async function bdListe(){ if(BV.an) bdHoerAus(); bdStopp(); BD.buehne=0; BD.leer=null; BD.probe=null; BD.wahl=null; $('#band').classList.remove('buehne'); const fertig=bsMerkFertig(); BD.st=null; BD.buf=null; bdZeige('liste'); const L=$('#bListe'); let l=[]; await fertig; try{ l=await bdAufraeumen(await BA.liste()); }catch(e){} L.textContent=''; const weg=l.filter(s=>s.weg); l=l.filter(s=>!s.weg); const korb=()=>{ if(!weg.length) return; const b=bdEl('button','bkorb',t('band.papierkorb',{n:weg.length})); b.onclick=()=>bdKorb(weg); L.append(b); };
-  if(!l.length){ L.append(bdEl('p','bleer',t('band.leer'))); korb(); return; }
-  l.forEach(s=>{ const b=bdEl('button','bstueck'), B=bbLesen(s.block); b.append(bdEl('b','',s.titel||t('band.ohneTitel'))); const i=[]; if(B.kopf.tempo) i.push(fmtNum(B.kopf.tempo)+' BPM'); if(B.kopf.kapo) i.push('Capo '+B.kopf.kapo); if(s.dauer) i.push(bdZ(s.dauer)); if(!s.zeiten) i.push(t('band.nichtAngelegt')); if(!s.spuren.length) i.push(t('band.ohneAufnahme'));
-    b.append(bdEl('span','',i.join(' · '))); b.onclick=()=>bdOeffne(s.id); L.append(b); }); korb(); }
+  if(BD.v==='block'){ BD.st?bdZeige('spiel'):bdListe(); return true; } if(BD.v==='spiel'){ if(BD.an){ bdStopp(); return true; } bdListe(); return true; } slSchliessen(); return true; }
+async function bdListe(){ if(BV.an) bdHoerAus(); bdStopp(); BD.buehne=0; BD.leer=null; BD.probe=null; BD.wahl=null; $('#band').classList.remove('buehne'); const fertig=bsMerkFertig(); BD.st=null; BD.buf=null; SL.her='band'; bdZeige('liste'); await fertig; await slMale(); } // Inhalt: js/stueckliste.js
 // Papierkorb: Stücke tragen 'weg' (Zeitpunkt), Spuren liegen in stueck.papier. Nach 30 Tagen endgültig gelöscht.
 const BD_TAGE=30*864e5, bdAlt=w=>Date.now()-Date.parse(w)>BD_TAGE;
 async function bdEndgueltig(s){ for(const p of s.spuren.concat(s.papier||[])) await BA.del('klang:'+p.id).catch(()=>{}); await BA.del('stueck:'+s.id); }
 async function bdAufraeumen(l){ const o=[]; for(const s of l){ if(s.weg&&bdAlt(s.weg)){ await bdEndgueltig(s); continue; } const a=(s.papier||[]).filter(p=>bdAlt(p.weg)); if(a.length){ for(const p of a) await BA.del('klang:'+p.id).catch(()=>{}); s.papier=s.papier.filter(p=>!a.includes(p)); await BA.put('stueck:'+s.id,s); } o.push(s); } return o; }
 const bdRest=w=>t('band.nochTage',{n:Math.max(1,Math.ceil((BD_TAGE-(Date.now()-Date.parse(w)))/864e5))});
 function bdKorbZeile(name,weg,zurueck,ganz){ const d=bdEl('div','bspur'), r=bdEl('div','breihe'), a=bdEl('button','',t('band.zurueckholen')), b=bdEl('button','gefahr',t('band.endgueltig')); a.onclick=zurueck; b.onclick=ganz; r.append(a,b); d.append(bdEl('b','',name),bdEl('p','',bdRest(weg)),r); return d; }
-function bdKorb(l){ bdFenster(t('band.papierkorb',{n:l.length}),k=>l.forEach(s=>k.append(bdKorbZeile(s.titel,s.weg,async()=>{ delete s.weg; await BA.put('stueck:'+s.id,s); bdFensterZu(); bdListe(); },async()=>{ if(await bdFrage(t('band.endgueltigFrage',{n:s.titel}),t('band.endgueltig'),true)) await bdEndgueltig(s); bdListe(); })))); }
 
 // ---- Block eingeben ----
 function bdBlockAuf(st){ BD.neu={datei:null}; $('#bText').value=st?st.block:''; $('#bBTitel').textContent=t(st?'band.blockAendern':'band.neu'); bdZeige('block'); bdPruefe(); }
@@ -303,7 +299,7 @@ function bdHoerAb(){ if(!BV.an) return; bdHoerAus(); if(BV.weiter) bdSpiel(BD.po
 function bdHoerAus(){ BV.an=false; sprachZu(); clearInterval(BV.tick); $('#bVox').setAttribute('aria-pressed','false'); bdSag(''); try{ BV.rec&&BV.rec.abort(); }catch(e){} }
 
 // ---- Verdrahten ----
-{ const an=(id,fn)=>$(id).addEventListener('click',fn); an('#launchBand',bandAuf); an('#bZu',bandZu); an('#bNeu',()=>nsStart()); an('#bLaden',()=>$('#bLadeF').click()); $('#bLadeF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; bdDateiWahl(f); };
+{ const an=(id,fn)=>$(id).addEventListener('click',fn); an('#launchBand',bandAuf); an('#bZu',()=>slSchliessen()); an('#bNeu',()=>nsStart()); an('#bLaden',()=>$('#bLadeF').click()); $('#bLadeF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; slLade(f); };
   an('#bEZu',()=>{ if(BD.st) bdOeffne(BD.st.id); else bdListe(); }); $('#bText').addEventListener('input',bdPruefe); an('#bEinf',async()=>{ try{ const x=await navigator.clipboard.readText(); if(x){ $('#bText').value=x; bdPruefe(); } }catch(e){ $('#bText').focus(); $('#bPruef').textContent=t('band.einfuegenVonHand'); } });
   an('#bKlangK',()=>$('#bKlangF').click()); $('#bKlangF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f){ BD.neu.datei=f; bdPruefe(); } }; an('#bFertig',bdBlockFertig);
   an('#bPZu',bdListe); an('#bMenue',bdMenue); an('#bPlay',()=>{ if(BV.an) bdHoerAus(); if(BD.an) bdStopp(); else bdSpiel(BD.pos); }); an('#bVox',bdHoer);

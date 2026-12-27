@@ -14,7 +14,7 @@ html.day #band{--bac:#1f6aa8;--bac:hsl(from var(--acc) h 58% 41%);--bon:color-mi
 .binhalt{flex:1;overflow-y:auto;padding:8px 16px 24px}.binhalt>*{max-width:720px;margin-inline:auto}
 .breihe{display:flex;gap:8px;flex-wrap:wrap}.breihe>button{flex:1 0 auto}
 .bleer{color:var(--muted);padding:20px 0;line-height:1.55}
-.bstueck{display:flex;width:100%;text-align:left;flex-direction:column;gap:2px;margin-bottom:8px}.bstueck b{font-size:18px}.bstueck span{color:var(--muted);font-size:14px}
+.slz{display:flex;gap:4px;margin-bottom:8px;align-items:center}.bstueck{display:flex;flex:1;min-width:0;text-align:left;flex-direction:column;gap:2px}.bstueck b{max-width:100%;overflow-wrap:anywhere;line-height:1.3}.bstueck i{font-style:normal;white-space:nowrap;color:var(--bamb)}#band .bstueck.offen{border-color:var(--bac)}.slplatz{color:var(--muted);font-size:13px;margin-top:14px}.bstueck b{font-size:18px}.bstueck span{color:var(--muted);font-size:14px}
 #bText{display:block;width:100%;height:38vh;min-height:180px;background:var(--bcell);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px/1.5 ui-monospace,Consolas,monospace;resize:vertical;user-select:text;margin-block:8px}
 #bPruef{font-size:15px;line-height:1.5;margin-block:10px}#bPruef p{margin-block:4px;overflow-wrap:anywhere}#bPruef .x{color:var(--bamb)}
 .bklang{color:var(--muted);font-size:15px;margin-block:12px 8px}
