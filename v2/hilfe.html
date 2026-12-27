@@ -8,8 +8,8 @@
 const imLager=new URL(location.href).searchParams.has('lager'); if(imLager){ const u=new URL(location.href); u.searchParams.delete('lager'); history.replaceState(history.state,'',u.href); }
 function lagerStand(){ if(imLager||!navigator.serviceWorker||!navigator.serviceWorker.controller) return; const u=new URL(location.href); u.searchParams.set('lager','1'); location.replace(u.href); }
 addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.rel==='stylesheet')) lagerStand(); },true);</script>
-<script>const APP_VERSION='2026-12-27.2300';</script>
-<link rel="stylesheet" href="css/schrift.css?v=2026-12-27.2300">
+<script>const APP_VERSION='2026-12-27.2330';</script>
+<link rel="stylesheet" href="css/schrift.css?v=2026-12-27.2330">
 <style>
 /* Handbuch: gleiche Farben wie die App. Inhalt kommt aus texte/hilfe.de.json, Bilder aus hilfe/ (automatisch aufgenommen, siehe Test-Repo tests/band/bilder.js). */
 :root{--bg:#171b20;--panel:#1f252c;--line:#2d353e;--text:#c9d1d9;--muted:#8a95a1;--ac:#72a3da;color-scheme:dark}
@@ -50,7 +50,7 @@ figure{margin:14px 0 4px}figure img,figure video{display:block;width:100%;max-wi
     D.kapitel.forEach(([id,n,k])=>{ const a=el('a'); a.href='#'+(id==='start'?'start':'k-'+id); a.append(el('b','',n),el('span','',k)); $('nav').append(a); const h=el('h2','',n); h.id=id==='start'?'start':'k-'+id; $('kap').append(h,el('p','kap',k),...D.karten.filter(c=>c.kap===id).map(c=>karte(c))); });
     const f=x=>x.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss'); const T=D.karten.map(k=>[k,f(k.titel),f(k.fragen.join(' ')+' '+k.kurz+' '+k.schritte.map(s=>s.t).join(' ')+' '+(k.tipp||''))]);
     $('q').oninput=()=>{ const W=f($('q').value).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!/^(wie|ich|das|die|der|ein|eine|mache|kann|man|geht)$/.test(w)); document.body.classList.toggle('s',W.length>0); if(!W.length) return; const L=T.map(([k,a,b])=>{ let p=0,n=0; W.forEach(w=>{ const s=w.length>5?w.replace(/(en|er|e|n|t)$/,''):w; if(a.includes(s)){ p+=3; n++; } else if(b.includes(s)){ p+=1; n++; } }); return {k,p:n===W.length?p+5:p}; }).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,6); const E=$('erg'); E.textContent=''; if(!L.length) E.append(el('p','leer','Dazu gibt es noch nichts. Versuch ein anderes Wort.')); L.forEach(x=>E.append(karte(x.k,true))); scrollTo(0,0); };
-    const hin=()=>{ const h=decodeURIComponent(location.hash.slice(1)), e=h&&document.getElementById(h); if(e){ $('q').value=''; document.body.classList.remove('s'); e.scrollIntoView(); } }; addEventListener('hashchange',hin); if(IN) document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); const z=document.getElementById(a.getAttribute('href').slice(1)); if(z) z.scrollIntoView(); }); requestAnimationFrame(hin); }).catch(()=>{ lagerStand(); $('kap').append(el('p','leer','Das Handbuch lässt sich gerade nicht laden. Bitte die Seite neu öffnen.')); }); }
+    let still=false; ['pointerdown','wheel','keydown'].forEach(n=>addEventListener(n,()=>{ still=true; },{once:true,passive:true})); const hin=()=>{ const h=decodeURIComponent(location.hash.slice(1)), e=h&&document.getElementById(h); if(e){ $('q').value=''; document.body.classList.remove('s'); e.scrollIntoView({behavior:still?'auto':'instant'}); } }; addEventListener('hashchange',hin); if(IN) document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); const z=document.getElementById(a.getAttribute('href').slice(1)); if(z) z.scrollIntoView(); }); requestAnimationFrame(hin); const nach=()=>{ if(!still) hin(); }; document.fonts.ready.then(()=>requestAnimationFrame(nach)); setTimeout(nach,500); setTimeout(nach,1000); }).catch(()=>{ lagerStand(); $('kap').append(el('p','leer','Das Handbuch lässt sich gerade nicht laden. Bitte die Seite neu öffnen.')); }); }
 </script>
 </body>
 </html>
