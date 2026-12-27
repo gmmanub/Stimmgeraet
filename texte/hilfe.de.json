@@ -980,6 +980,9 @@
     },
     {
      "t": "Nach einer Aufnahme kurz anhören: Sitzt die 1? Tempo, Taktart und die 1 stellst du gleich um, dann „Passt“."
+    },
+    {
+     "t": "Danach kannst du den Aufbau mit Claude ausarbeiten: Menü ⋯, „Mit Claude ausarbeiten“."
     }
    ],
    "fragen": [
@@ -1068,7 +1071,7 @@
     "griff ändern",
     "tippfehler"
    ],
-   "tipp": "„Griff C2: 870080“ legt fest, welches Griffbild gezeigt wird."
+   "tipp": "„Griff C2: 870080“ legt fest, welches Griffbild gezeigt wird. Ganze Teile oder den Liedtext ordnet Claude: ⋯, „Mit Claude ausarbeiten“."
   },
   {
    "id": "zweiansichten",
@@ -1102,6 +1105,84 @@
     "nur in strophe 2 anders"
    ],
    "tipp": "Ein Stück aus „Akkorde“ kommt genauso in die Band: dort ⋯, „In Band öffnen“."
+  },
+  {
+   "id": "claude",
+   "kap": "anlegen",
+   "titel": "Mit Claude ausarbeiten",
+   "kurz": "Klang und Stand des Stücks in einen Chat geben, dazu erzählen, und die Antwort zurück ins selbe Stück holen.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„Mit Claude ausarbeiten“ wählen.",
+     "z": "#bFen|claude.titel"
+    },
+    {
+     "t": "„Senden“ oder „Herunterladen“: Es entstehen zwei Dateien, der Klang und der Auftrag. Beide im Chat anhängen. Bei mehreren Spuren wählst du vorher, welche Claude bekommt."
+    },
+    {
+     "t": "Im Chat erzählen: Ablauf, Kapo, Liedtext, gern auch ein Foto vom Notenblatt."
+    },
+    {
+     "t": "Den Codeblock aus der Antwort kopieren, hier „Antwort einfügen“ antippen."
+    },
+    {
+     "t": "Ansehen, was sich ändert, dann „Übernehmen“. Mit „Vorher zeigen“ springst du zwischen beiden Fassungen hin und her."
+    }
+   ],
+   "fragen": [
+    "mit claude ausarbeiten",
+    "an claude schicken",
+    "antwort von claude einfügen",
+    "stück mit ki ausarbeiten",
+    "notenblatt zum stück",
+    "liedtext zu meiner aufnahme",
+    "ablauf aus aufnahme"
+   ],
+   "tipp": "Klappt das Anhängen der Textdatei nicht: „Auftrag als Text kopieren“ und in den Chat einfügen. Aus Akkorde geht es genauso, dort über ⋯.",
+   "fenster": [
+    "claude.titel"
+   ],
+   "bild": "claude"
+  },
+  {
+   "id": "claudepasst",
+   "kap": "anlegen",
+   "titel": "Claudes Antwort prüfen, berichtigen, zurücknehmen",
+   "kurz": "Vor dem Übernehmen siehst du jede Änderung, danach kommst du jederzeit zur Fassung davor.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Unter „Antwort einfügen“ steht, was sich ändert: Aufbau, Akkorde je Takt, Kapo und Liedtext."
+    },
+    {
+     "t": "Meldet die App einen Fehler oder passt die Länge nicht: „Rückmeldung kopieren“, im selben Chat einfügen und den neuen Block zurückholen."
+    },
+    {
+     "t": "Nach „Übernehmen“ wechselst du oben mit „Vorher zeigen“ zwischen beiden Fassungen, auch während das Stück läuft."
+    },
+    {
+     "t": "Später zurück: Menü ⋯, „Mit Claude ausarbeiten“, ganz unten „Zurück zur Fassung vor Claude“."
+    }
+   ],
+   "fragen": [
+    "claude hat einen fehler gemacht",
+    "länge passt nicht",
+    "rückmeldung an claude",
+    "antwort von claude zurücknehmen",
+    "fassung vor claude",
+    "block wird abgelehnt",
+    "takte passen nicht zur antwort"
+   ],
+   "tipp": "Deine Spuren, Tabs und Aufnahmen ändert die Antwort nie.",
+   "bild": "claudeantwort",
+   "fenster": [
+    "claude.antwort"
+   ]
   },
   {
    "id": "sichern",
@@ -1646,7 +1727,7 @@
    "mitspielen"
   ],
   "#bMenue": [
-   "Alles Weitere: Vollbild, Stimmgerät, Takte anlegen, Dateien für die Band, Löschen.",
+   "Alles Weitere: Vollbild, Stimmgerät, Takte anlegen, mit Claude ausarbeiten, Dateien für die Band, Löschen.",
    null
   ],
   ".bn": [

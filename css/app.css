@@ -375,4 +375,5 @@ html.crec #newver,html.ced #newver{display:none!important}
 
 /* Akkord-Ansicht zeigt ein Band-Stück (js/ein-stueck.js) */
 #chords.stk :is(#ccap,#cmStaende,#cmCapSave,#cmRestore,#creset,#ctempo,#cmTempo){display:none!important}#chords.stk.vband :is(#csong,#cmStuecke,#cmSLoad){display:none}
+#chords:not(.stk) #cmClaude{display:none}
 #chords.stk :is(#cplay,#cmic){visibility:hidden}#chords.stk.vband #cmic{display:none}#chords.stk.vband #cspFertig{display:flex}

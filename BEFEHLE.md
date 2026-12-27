@@ -159,6 +159,10 @@ Griff Em/A: x02033
 - Jeder Schlag bekommt eine eigene Zeit (Tempo darf schwanken), `Tempo:` ist nur der Startwert.
 - Weicht die Aufnahme vom Ablauf ab (eine Zeile mehr im Solo, längeres Outro), **beschreibt der Block, was gespielt wurde** (der Chat passt ihn beim Anlegen an). `?` hinter der Zahl (`G 2?`) markiert die Stelle bernstein. Bei eigenen Aufnahmen in der App bleibt der Ablauf verbindlich wie in v1.
 
+## Takt-Zeiten (seit App 2.12, nur unter „Mit Claude ausarbeiten“)
+- `Takt-Zeiten: 1=0.52, 9=17.90, 17=35.31` in einer Antwort setzt die Takte auf der Aufnahme neu: Taktnummer = Beginn in Sekunden (auch `0:17.90` oder negativ), dazwischen und danach gleichmäßig. Mindestens zwei Angaben, Dezimalpunkt.
+- Die Zeile gehört nicht zum gespeicherten Block. Unter „Akkorde und Text ändern“ und „Vorlage einfügen“ kennt die App sie nicht.
+
 ## Sprachbefehle im Band-Player
 - `Play` · `Pause` · `von vorne` · `ab Takt 12` · `Refrain 2` · `Bridge` (springt und spielt)
 - `Refrain 1 loopen` · `Takt 5 bis 8 loopen` · `Loop aus` · `75 Prozent` · `langsamer` · `schneller` · `normales Tempo`
@@ -166,6 +170,7 @@ Griff Em/A: x02033
 - `Lead fertig` · `Lead kleiner speichern` · `Platz sparen` (fragt nach, dann „Fertig – Platz sparen“)
 - `Mikrofon Spark` · `Mikrofon USB` · `Handymikrofon` · `Mikrofon automatisch` · `Mikrofon` (öffnet das Aufnahme-Fenster)
 - `In Akkorde öffnen` · `Akkorde bearbeiten` (dasselbe Stück in der Akkord-Ansicht, dort zurück mit `zurück zur Band` oder `in Band öffnen`)
+- `Mit Claude ausarbeiten` · `an Claude schicken` (öffnet das Fenster, auch aus Akkorde) · `Antwort von Claude einfügen` · `Fassungen vergleichen mit Claude` (Verhörer wie „Cloud“ und „Klaus“ gehen auch)
 - `Lied stimmen` (wie `Stimmgerät`: öffnet es mit dem Kammerton der Aufnahme)
 - `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`
 - `Noch mal` (= letzten Versuch in den Papierkorb legen und dieselbe Stelle gleich neu aufnehmen; auch `neuer Versuch`, `noch einmal aufnehmen`)
