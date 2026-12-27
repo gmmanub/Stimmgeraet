@@ -352,7 +352,7 @@
   "band.nochmal": "Noch mal",
   "band.anhoeren": "Anhören",
   "band.weiter": "Weiter",
-  "band.spurDa": "{n} ist gespeichert",
+  "band.spurDa": "Das war eine Spur-Datei: „{s}“ liegt jetzt im Stück.",
   "band.zuKurz": "Die Aufnahme war zu kurz",
   "band.leise": "Die Spur ist sehr leise. Geh näher ans Mikrofon.",
   "band.uebersteuert": "Die Spur ist übersteuert. Geh etwas weiter weg vom Mikrofon.",
@@ -686,5 +686,6 @@
   "es.imStueck": "Im Stück",
   "akk.aehnlich": "Ähnlich klingend",
   "band.ladeKorb1": "1 Spur stand nicht so in der Datei. Sie liegt unter „Spuren“ im Papierkorb.",
-  "band.ladeKorbN": "{n} Spuren standen nicht so in der Datei. Sie liegen unter „Spuren“ im Papierkorb."
+  "band.ladeKorbN": "{n} Spuren standen nicht so in der Datei. Sie liegen unter „Spuren“ im Papierkorb.",
+  "band.spurDaKorb": "Das war eine Spur-Datei: „{s}“ liegt jetzt im Stück. „{n}“ ist dafür aus dem Papierkorb zurück, mit allen Änderungen von vorher."
 }
