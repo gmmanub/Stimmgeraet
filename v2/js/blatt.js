@@ -23,11 +23,14 @@ function sheetSVG(){
   const vw=($('#cstrip').clientWidth||360)-4, avail=vw-left-4;
   const CF=S.chordFrets!==false&&playMode()!=='pick'; const bars=sheetBars(); if(!bars.length) return '<svg width="10" height="10"></svg>';
   // benötigte Breite je Takt (nichts darf sich überdecken)
-  const lw=e=>{ const p=labelParts(e); return Lb*.62*(p.root.length+p.suf.length*.75); };
+  // Akkordnamen nur beim Wechsel, wie in der Band (Manu 27.12.): Klingt derselbe Akkord mit demselben Griff weiter, steht „–“ ohne Griffzahlen da, antippen und ziehen geht weiter. Beginnt ein Liedteil auf der Eins, steht der Name da
+  const weiter=new Set(); { let v=null; bars.forEach(bb=>bb.ev.forEach(e=>{ if(e.type==='note') return; const k=evName(e)+'|'+(e.f||[]).join(); if(k===v&&!(e.part&&e.t-bb.a<(bb.b-bb.a)/bb.g.beats*.3)&&e!==DR.ev) weiter.add(e); v=k; })); }
+  const lp=e=>weiter.has(e)?{root:'–',suf:''}:labelParts(e), gf=e=>weiter.has(e)?null:e.f;
+  const lw=e=>{ const p=lp(e); return Lb*.62*(p.root.length+p.suf.length*.75); };
   bars.forEach(bb=>{ const len=bb.b-bb.a; let need=0; const lanes={};
     bb.ev.forEach(e=>{ const fr=(e.t-bb.a)/len;
       if(e.type==='note') (lanes['s'+e.s]=lanes['s'+e.s]||[]).push([fr,cw*String(e.f).length]);
-      else { (lanes.c=lanes.c||[]).push([fr,lw(e)]); if(CF&&e.f) e.f.forEach((f,s)=>{ if(f>=0) (lanes['s'+s]=lanes['s'+s]||[]).push([fr,cw*.82*String(f).length]); }); } });
+      else { (lanes.c=lanes.c||[]).push([fr,lw(e)]); if(CF&&gf(e)) e.f.forEach((f,s)=>{ if(f>=0) (lanes['s'+s]=lanes['s'+s]||[]).push([fr,cw*.82*String(f).length]); }); } });
     Object.values(lanes).forEach(a=>{ a.sort((x,y)=>x[0]-y[0]); for(let i=1;i<a.length;i++){ const d=Math.max(a[i][0]-a[i-1][0],1/16); need=Math.max(need,((a[i][1]+a[i-1][1])/2+gp)/d); } });
     bb.need=Math.max(70*z,need+padL+padR); });
   // Takte auf Zeilen verteilen
@@ -63,7 +66,7 @@ function sheetSVG(){
       const XS=new Map(), endS=new Array(6).fill(x0+1); let endL=-1e9; // Zahlen auf der Eins halten Abstand zum Taktstrich (sonst überdeckt ihr Hintergrund den Strich)
       bb.ev.forEach(e=>{ let x=x0+padL+(e.t-bb.a)/len*(w-padL-padR); if(DR.active&&e===DR.ev){ XS.set(e,x); return; } // was am Finger hängt, steht genau dort
         if(e.type==='note'){ const ww=cw*String(e.f).length; x=Math.max(x,endS[e.s]+gp+ww/2); endS[e.s]=x+ww/2; }
-        else { const fr=(CF&&e.f)?e.f:[]; fr.forEach((f,s)=>{ if(f>=0) x=Math.max(x,endS[s]+gp+cw*.82*String(f).length/2); }); x=Math.max(x,endL+gp+lw(e)/2);
+        else { const fr=(CF&&gf(e))?e.f:[]; fr.forEach((f,s)=>{ if(f>=0) x=Math.max(x,endS[s]+gp+cw*.82*String(f).length/2); }); x=Math.max(x,endL+gp+lw(e)/2);
           fr.forEach((f,s)=>{ if(f>=0) endS[s]=x+cw*.82*String(f).length/2; }); endL=x+lw(e)/2; }
         XS.set(e,x); });
       const X=e=>XS.get(e);
@@ -77,11 +80,11 @@ function sheetSVG(){
           if(sel) o+=`<rect x="${x-D*.8}" y="${y-D*.9}" width="${D*1.6}" height="${D*1.8}" rx="7" fill="var(--acc)" opacity=".22"/>`;
           o+=`<rect x="${x-D*.42*n-1}" y="${y-D*.62}" width="${D*.84*n+2}" height="${D*1.15}" fill="${sel?'none':'var(--bg)'}"/>`; zi+=`<text x="${x}" y="${y+D*.36}" text-anchor="middle" font-size="${D}" font-weight="500" fill="var(--${e.echo?'muted':'acc'})">${e.f}</text>`;
           o+=`<rect data-i="${i}" x="${x-D*.8}" y="${y-C*.5}" width="${D*1.6}" height="${C}" fill="transparent" style="cursor:pointer"/>`; return; }
-        const p=labelParts(e);
+        const p=lp(e);
         if(e.chk&&!sel) o+=`<rect x="${x-Math.max(Lb,D)*1.05}" y="${cy-Lb*1.05}" width="${Math.max(Lb,D)*2.1}" height="${top+5*C+D*.6-cy+Lb*1.05}" rx="8" pointer-events="none" fill="var(--hint)" fill-opacity=".10" stroke="var(--hint)" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="4 3"/>`;
         if(sel) o+=`<rect x="${x-Math.max(Lb,D)*1.1}" y="${cy-Lb*1.1}" width="${Math.max(Lb,D)*2.2}" height="${top+5*C+D*.7-cy+Lb*1.1}" rx="8" fill="var(--acc)" opacity=".18"/>`;
-        o+=`<text x="${x}" y="${cy}" text-anchor="middle" font-size="${Lb}" font-weight="500" fill="var(--text)">${p.root}<tspan fill="var(--acc)" font-size="${Lb*.75}" dy="-${Lb*.18}">${p.suf}</tspan></text>`;
-        if(e.f&&CF){ const D2=D*.82; e.f.forEach((f,s)=>{ if(f<0) return; const y=top+(5-s)*C, n=String(f).length;
+        o+=`<text x="${x}" y="${cy}" text-anchor="middle" font-size="${Lb}" font-weight="500" fill="var(--${weiter.has(e)?'muted':'text'})">${p.root}<tspan fill="var(--acc)" font-size="${Lb*.75}" dy="-${Lb*.18}">${p.suf}</tspan></text>`;
+        if(gf(e)&&CF){ const D2=D*.82; e.f.forEach((f,s)=>{ if(f<0) return; const y=top+(5-s)*C, n=String(f).length;
           o+=`<rect x="${x-D2*.42*n-1}" y="${y-D2*.62}" width="${D2*.84*n+2}" height="${D2*1.15}" fill="${sel?'none':'var(--bg)'}"/>`; zi+=`<text x="${x}" y="${y+D2*.36}" text-anchor="middle" font-size="${D2}" fill="var(--${WV?'soft':'muted'})">${f}</text>`; }); }
         o+=`<rect data-i="${i}" x="${x-Math.max(Lb,D)*1.1}" y="${y0+12}" width="${Math.max(Lb,D)*2.2}" height="${top+5*C+C*.5-y0-12}" fill="transparent" style="cursor:pointer"/>`; });
       if(CH.spur){ let xe=-1e9; const fa=Lb*.8; (CH.spur.akk[bars.indexOf(bb)]||[]).forEach(([r,n])=>{ const x=Math.max(xe,x0+padL+r*(w-padL-padR)-fa*.3); xe=x+fa*(.62*n.length+.4); o+=`<text x="${x.toFixed(1)}" y="${cy}" font-size="${fa.toFixed(1)}" font-weight="600" fill="var(--text)" pointer-events="none">${txEsc(n)}</text>`; }); } // Akkorde vom Band-Stück
