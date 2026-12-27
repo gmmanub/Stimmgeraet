@@ -952,20 +952,24 @@
    "id": "neu",
    "kap": "anlegen",
    "titel": "Ein neues Stück anlegen",
-   "kurz": "Du brauchst eine Aufnahme und einen Block mit Akkorden, Ablauf und Text. Den Block schreibt dir Claude im TBD-Projekt.",
+   "kurz": "Drei Wege: selbst einspielen, eine Aufnahme wählen oder eine Vorlage einfügen. Danach ist es immer dasselbe Stück.",
    "ort": "liste",
    "schritte": [
     {
-     "t": "In der Stückliste „+ Neues Stück“ antippen."
+     "t": "In der Stückliste „+ Neues Stück“ antippen.",
+     "z": "#bNeu"
     },
     {
-     "t": "„Block einfügen“ antippen. Fehler zeigt die App mit Zeilennummer."
+     "t": "„Erste Spur einspielen“: Du strummst los, die App schreibt Tempo, Takte und Akkorde. Mit Klick sitzen die Takte von Anfang an."
     },
     {
-     "t": "„Aufnahme wählen“, dann „Fertig“."
+     "t": "„Aufnahme wählen“: Die App hört Takte und Akkorde aus einer Datei heraus. Bei einer ganzen Band stimmt weniger."
     },
     {
-     "t": "Zum Schluss die Takte anlegen."
+     "t": "„Vorlage einfügen“: der Block aus dem Chat mit Claude. Die Aufnahme kommt dazu, als Datei oder selbst eingespielt."
+    },
+    {
+     "t": "Kurz anhören: Sitzt die 1? Tempo, Taktart und die 1 stellst du gleich um, dann „Passt“."
     }
    ],
    "fragen": [
@@ -974,10 +978,22 @@
     "lied hinzufügen",
     "block einfügen",
     "akkorde eingeben",
-    "eigenes stück"
+    "eigenes stück",
+    "erste spur",
+    "stück einspielen",
+    "ohne aufnahme anfangen",
+    "aufnahme aus dem proberaum",
+    "vorlage einfügen",
+    "die eins stimmt nicht",
+    "tempo doppelt so schnell"
    ],
    "tipp": "Sagst du im TBD-Chat „Ausgabe für die Band-App“, bekommst du den Block fertig zum Kopieren.",
-   "bild": "block"
+   "fenster": [
+    "band.neu",
+    "neu.spielen",
+    "neu.da",
+    "neu.dateiDa"
+   ]
   },
   {
    "id": "takte",
@@ -1396,7 +1412,7 @@
    "oeffnen"
   ],
   "#bNeu": [
-   "Legt ein neues Stück aus Block und Aufnahme an.",
+   "Legt ein neues Stück an: selbst einspielen, Aufnahme wählen oder Vorlage einfügen.",
    "neu"
   ],
   "#bLaden": [
