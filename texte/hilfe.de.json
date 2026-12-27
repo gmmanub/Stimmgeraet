@@ -1045,6 +1045,39 @@
    "tipp": "„Griff C2: 870080“ legt fest, welches Griffbild gezeigt wird."
   },
   {
+   "id": "zweiansichten",
+   "kap": "anlegen",
+   "titel": "Dasselbe Stück in Band und Akkorde",
+   "kurz": "Ein Stück, zwei Ansichten: Was du in der einen änderst, gilt auch in der anderen.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Menü ⋯ antippen.",
+     "z": "#bMenue"
+    },
+    {
+     "t": "„In Akkorde öffnen“ wählen.",
+     "z": "#bFen|es.inAkkorde"
+    },
+    {
+     "t": "Akkord antippen und ändern. Kommt der Teil mehrmals vor, fragt die App: „Übernehmen“ oder „Nur hier“."
+    },
+    {
+     "t": "Mit „Fertig“ oder ⋯ „In Band öffnen“ zurück."
+    }
+   ],
+   "fragen": [
+    "akkorde vom band-stück bearbeiten",
+    "in akkorde öffnen",
+    "in band öffnen",
+    "zwischen band und akkorde wechseln",
+    "akkord-stück in die band",
+    "zwei ansichten",
+    "nur in strophe 2 anders"
+   ],
+   "tipp": "Ein Stück aus „Akkorde“ kommt genauso in die Band: dort ⋯, „In Band öffnen“."
+  },
+  {
    "id": "sichern",
    "kap": "anlegen",
    "titel": "Alles sichern und wieder laden",

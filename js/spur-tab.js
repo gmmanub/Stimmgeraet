@@ -56,7 +56,7 @@ function spSprache(x){ if(/SPEICHERN|NEUSTUECK|STUECKE|NFRESTORE|SPW/.test(x)) r
   if(m){ const L=+m[1]; if(L>19) return {ok:0,txt:t('tab.zuHoch')}; const n=spSetze(L); return n?{ok:1,txt:wo+' '+(L?t('tab.bund',{n:L}):t('tab.offen'))}:{ok:0,txt:t(spUmfang().length?'tab.allesFest':'tab.keineToene')}; } spSchritt(hoch?1:-1); return {ok:1,txt:wo+' '+$('#cspBund').textContent}; }
 
 // ---- Im Player: Tab unter Akkord und Text ----
-const spMit=()=>bsExtra().filter(p=>p.tab&&p.tab.toene.length);
+const spMit=()=>bsSpuren().filter(p=>p.tab&&p.tab.toene.length);
 const spSpur=()=>{ const m=bdE().tabSpur||{}, l=spMit(); return l.find(p=>BD.st&&p.id===m[BD.st.id])||l[l.length-1]||null; };
 function bdTabBild(){ if(!BD.T||!BD.S) return; document.querySelectorAll('#bBlatt .btab').forEach(x=>x.remove()); const p=spSpur(), an=!!p&&bdE().tab; if(!an||!BD.Z) return; const nb=BD.S.nb, t0=bsStart(p), gr=BD.buehne?1.5:1, B=[];
   p.tab.toene.forEach(n=>{ if(n.echo===1) return; const q=bbPos(BD.Z,n.t+t0), k=Math.floor(q/nb+1e-4); if(q>=-1e-3&&BD.T[k]) (B[k]=B[k]||[]).push([Math.max(0,q/nb-k),n]); });
@@ -64,7 +64,7 @@ function bdTabBild(){ if(!BD.T||!BD.S) return; document.querySelectorAll('#bBlat
     N.sort((a,b)=>a[0]-b[0]).forEach(([r,n])=>{ const bw=String(n.f).length*fs*.6+2, y=y0+(5-n.s)*zh; let x=bw/2+2+r*(w-bw-6); x=Math.max(x,(ende[n.s]??-9)+bw/2); ende[n.s]=x+bw/2; o+=`<rect x="${(x-bw/2).toFixed(1)}" y="${(y-fs/2).toFixed(1)}" width="${bw.toFixed(1)}" height="${fs}" fill="var(--zell)"/><text x="${x.toFixed(1)}" y="${(y+fs*.36).toFixed(1)}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="var(--bac)">${n.f}</text>`; });
     const d=bdEl('div','btab'); d.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Tab">${o}</svg>`; T.append(d); }); }
 function spWaehle(id){ const m=Object.assign({},bdE().tabSpur); m[BD.st.id]=id; bdSetze({tab:true,tabSpur:m}); bdTabBild(); BD.ziel=null; bdMale(true); }
-function bdTabWahl(){ bdFenster(t('tab.wahl'),k=>{ const jetzt=bdE().tab&&spSpur(); bsExtra().forEach(p=>{ const b=bdEl('button','bzeile btw'), da=!!(p.tab&&p.tab.toene.length); b.append(bdEl('b','',bsName(p)),bdEl('span','',da?(p===jetzt?t('tab.gezeigt'):''):t('tab.nochKeiner'))); b.setAttribute('aria-pressed',p===jetzt); if(!da) b.classList.add('leer'); b.onclick=()=>{ if(da){ bdFensterZu(); spWaehle(p.id); } else if(spKann(p)) spAuf(p); else bdMeld(t('tab.nurGitarre')); }; k.append(b); }); const r=bdEl('div','breihe'), z=bdEl('button','haupt',t('band.fertig')); z.onclick=bdFensterZu; r.append(z); k.append(r); }); }
+function bdTabWahl(){ bdFenster(t('tab.wahl'),k=>{ const jetzt=bdE().tab&&spSpur(); bsSpuren().filter(p=>p.typ!=='band-aufnahme'||(p.tab&&p.tab.toene.length)).forEach(p=>{ const b=bdEl('button','bzeile btw'), da=!!(p.tab&&p.tab.toene.length); b.append(bdEl('b','',bsName(p)),bdEl('span','',da?(p===jetzt?t('tab.gezeigt'):''):t('tab.nochKeiner'))); b.setAttribute('aria-pressed',p===jetzt); if(!da) b.classList.add('leer'); b.onclick=()=>{ if(da){ bdFensterZu(); spWaehle(p.id); } else if(spKann(p)) spAuf(p); else bdMeld(t('tab.nurGitarre')); }; k.append(b); }); const r=bdEl('div','breihe'), z=bdEl('button','haupt',t('band.fertig')); z.onclick=bdFensterZu; r.append(z); k.append(r); }); }
 { let tm=0; addEventListener('resize',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(BD.v==='spiel'&&BD.st&&$('#band').classList.contains('on')) bdTabBild(); },200); }); }
 
 // ---- Metronom ohne Lied: lange auf „Klick“ drücken (Manu 25.12.) ----

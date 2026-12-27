@@ -9,8 +9,8 @@ function sheetBars(){ const bars=[];
     if(!g.auto&&L[L.length-1]<end-1e-3) L.push(L[L.length-1]+g.bar);
     for(let k=0;k+1<L.length;k++) bars.push({a:L[k],b:L[k+1],g,gi}); });
   bars.forEach(bb=>{ bb.ev=CH.ev.filter(e=>e.t>=bb.a-1e-3&&e.t<bb.b-1e-3); if(DR.active) bb.ev.sort((a,b)=>a.t-b.t); }); // beim Ziehen ist CH.ev noch unsortiert
-  if(!CH.spur) while(bars.length&&!bars[0].ev.length) bars.shift(); // Band-Spur: Takt 1 bleibt Takt 1
-  if(!CH.spur) while(bars.length>1&&!bars[bars.length-1].ev.length) bars.pop();
+  const fest=CH.spur||CH.stk; if(!fest) while(bars.length&&!bars[0].ev.length) bars.shift(); // Band-Spur und Band-Stück: Takt 1 bleibt Takt 1
+  if(!fest) while(bars.length>1&&!bars[bars.length-1].ev.length) bars.pop();
   return bars;
 }
 function sheetSVG(){
@@ -133,7 +133,7 @@ function sheetTimeAt(cx,cy){ const svg=$('#cstrip svg'); if(!svg||!SHEET.geo.len
   let g=row.find(q=>x>=q.xl&&x<q.xr); if(!g) g=x<row[0].xl?row[0]:row[row.length-1];
   return g.a+clamp((x-g.x0)/g.w,0,0.999)*(g.b-g.a); }
 // Blatt außerhalb der Aufnahme, Streifen nur als Live-Anzeige während der Aufnahme
-function inSheetView(){ return !CH.mic&&(CH.ev.length>0||!!CH.spur); }
+function inSheetView(){ return !CH.mic&&(CH.ev.length>0||!!CH.spur||!!CH.stk); }
 function viewUI(){}
 // Tempo halbieren / verdoppeln (z. B. 124 → 62 BPM, wenn Manu den Puls halb so schnell zählt); die App merkt sich die Wahl
 function tempoBtn(f){ if(!CH.grids.length) return; snap(); tempoSkala(CH.grids,f);
@@ -302,7 +302,7 @@ function snapT(t,div){
   return t;
 }
 // Akkord im Blatt ziehen (Manu 26.12.): Achtel oder ein sichtbarer Anschlag, je nachdem, was näher am Finger liegt. Ein Anschlag bis 50 ms neben einem Achtel zählt als dieses Achtel.
-function snapAkkord(t){ const r=snapT(t,2); let b=r, d=Math.abs(t-r), auf=null; if(wellenAn()&&CH.grids.length) for(const a of plAnschlaege()){ if(a>t+.3) break; if(a<t-.3||Math.abs(a-snapT(a,2))<=.05) continue; if(Math.abs(a-t)<d){ d=Math.abs(a-t); b=auf=a; } } return {t:b,auf}; }
+function snapAkkord(t){ const r=snapT(t,2); let b=r, d=Math.abs(t-r), auf=null; if(wellenAn()&&!esStreng()&&CH.grids.length) for(const a of plAnschlaege()){ if(a>t+.3) break; if(a<t-.3||Math.abs(a-snapT(a,2))<=.05) continue; if(Math.abs(a-t)<d){ d=Math.abs(a-t); b=auf=a; } } return {t:b,auf}; }
 const DR={timer:0,active:false,ev:null,b:null,x0:0,t0:0,lines0:null,justDragged:false,sx:0,sy:0};
 function pressStart(x,y,target){
   // lange auf eine Taktnummer drücken = Edit-Modus an und diesen Takt wählen (Abkürzung am Handy)
@@ -434,7 +434,7 @@ function placeAt(t){ const kind=ED.tgt; ED.tgt=null; const bars=kind==='move'?se
 function placePos(kind,tp){ let items, bars, wandern=[], wanderZu=null;
   if(kind==='move'){ const L=selList(); if(!L.length) return null; bars=selIsBars(); const a0=selAnchor(); if(bars){ const M=sheetBars().filter(b=>CH.selBars.has(b.a.toFixed(3))); wandern=CH.verb.flatMap(g=>g.orte).filter(o=>{ const m=(o.a+o.b)/2; return M.some(b=>m>=b.a&&m<b.b); }); wanderZu=x=>Math.max(0,timeOf(tp+posOf(x)-a0)); } items=L.map(e=>({e,off:posOf(e.t)-a0}));
     snap(); items.forEach(it=>{ it.e.t=Math.max(0,timeOf(tp+it.off)); it.e.edited=true; }); CH.selBars.clear(); }
-  else { if(!CLIP.items) return null; bars=CLIP.bars; items=CLIP.items; snap(); const add=CLIP.items.map(it=>{ const e=JSON.parse(JSON.stringify(it.e)); e.t=Math.max(0,timeOf(tp+it.off)); e.edited=true; e.added=true; ['learned','lid','tr','vk','vn','eid'].forEach(k=>delete e[k]); return e; });
+  else { if(!CLIP.items) return null; bars=CLIP.bars; items=CLIP.items; snap(); const add=CLIP.items.map(it=>{ const e=JSON.parse(JSON.stringify(it.e)); e.t=Math.max(0,timeOf(tp+it.off)); e.edited=true; e.added=true; ['learned','lid','tr','vk','vn','eid','sid','part','abPass'].forEach(k=>delete e[k]); return e; });
     CH.sel.clear(); CH.selBars.clear(); add.forEach(e=>{ CH.ev.push(e); CH.sel.add(e); }); }
   CH.ev.sort((a,b)=>a.t-b.t);
   // am Ziel: Gewähltes verdrängt Gleiches auf derselben Saite/Stelle; ganze Takte ersetzen die Zieltakte komplett; von Hand korrigierte Stellen nur nach Rückfrage
