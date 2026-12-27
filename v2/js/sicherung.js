@@ -138,7 +138,7 @@ function learnNote(e,kind){ if(CH.spur||CH.stk) return; // Band-Spuren (E-Gitarr
   if(kind==='map'&&e.m===e.origM){ if(i>=0){NLEARN.splice(i,1); saveNLearn();} return; }
   const x={id:e.lid||(e.lid='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),kind,from:e.origM,to:kind==='map'?e.m:null,
     chord:e.chordKey||null,int:e.prevM!=null?e.origM-e.prevM:null,pf:e.pf.map(v=>+v.toFixed(3)),d:Date.now(),
-    eng:e.bp?'bp':undefined,s:e.s,f:e.f,art:e.art||'pick'};
+    eng:e.gt?'gt':e.bp?'bp':undefined,s:e.s,f:e.f,art:e.art||'pick'};
   if(i>=0) NLEARN[i]=x; else NLEARN.push(x); saveNLearn();
 }
 // Saite, Bund und Spieltechnik einer schon gemerkten Korrektur nachziehen (z. B. erst Ton, dann Slide gewählt)

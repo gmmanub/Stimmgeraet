@@ -1343,6 +1343,9 @@
      "z": "#launchChords"
     },
     {
+     "t": "Unten die Spielweise wählen: „Strum“ (nur Akkorde), „Strum+“ (mit Melodie) oder „Notes“ (Zupfen). Beim ersten Zupfen lädt die App rund 34 MB."
+    },
+    {
      "t": "Unten rechts aufnehmen und stoppen. Danach stehen Takte, Akkorde und Töne im Blatt."
     },
     {
@@ -1352,6 +1355,8 @@
    "fragen": [
     "akkorde erkennen",
     "tab schreiben",
+    "zupfen",
+    "spielweise",
     "tabulatur",
     "welcher akkord ist das",
     "töne erkennen"

@@ -536,7 +536,7 @@ function onNoteReplaced(n){ const e=n.ev; if(!e) return; const p=placeNote(n.m)|
 function startChords(){ checkVersion(false);
   $('#chords').classList.add('on'); root.classList.add('inch'); setTimeout(()=>NF.check(),300); bpLoad().catch(()=>{}); setEditMode(false); CH.bigK=null; CH.listKey='';
   // Das Blatt bleibt offen und auf demselben Stand, wenn man die Akkord-Ansicht verlässt und wieder öffnet (Manu 14.11.); leer starten = Reset-Knopf
-  if(!CH.ev.length){ capClear(); BPB.gen++; UNDO.length=0; CH.ev=[]; CH.verb=[]; CH.onsets=[]; CH.beatCh=[]; CH.song=null; CH.tNow=0; CH.tBase=0; CH.grids=[]; } CH.stripKey=''; CH.follow=true; CH.key=''; CH.eng=null; CH.micMsg=''; metUI();
+  if(!CH.ev.length&&!bpOffen()){ capClear(); BPB.gen++; UNDO.length=0; CH.ev=[]; CH.verb=[]; CH.onsets=[]; CH.beatCh=[]; CH.song=null; CH.tNow=0; CH.tBase=0; CH.grids=[]; } CH.stripKey=''; CH.follow=true; CH.key=''; CH.eng=null; CH.micMsg=''; metUI();
   $('#cbanner').classList.remove('on');
   setMicUI();
   CH.running=true; cancelAnimationFrame(CH.raf); CH.raf=requestAnimationFrame(chordFrame);
