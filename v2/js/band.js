@@ -23,7 +23,7 @@ function bdFenster(titel,bau){ bdFensterZu(); const f=$('#bFen'), k=f.firstEleme
 function bdFensterZu(){ const f=$('#bFen'), ein=document.activeElement; if(!f.classList.contains('on')) return false; if(ein&&ein.tagName==='INPUT'&&f.contains(ein)) ein.blur(); f.classList.remove('on','oben'); bdFenVor=null; const z=bdFenZu; bdFenZu=null; if(z) z(); return true; }
 function bdFrage(text,ja,gefahr){ return new Promise(ok=>{ let a=false; bdFenster(text,k=>{ const r=bdEl('div','breihe'), n=bdEl('button','',t('band.abbrechen')), j=bdEl('button',gefahr?'gefahr':'haupt',ja); n.onclick=bdFensterZu; j.onclick=()=>{ a=true; bdFensterZu(); }; r.append(n,j); k.append(r); }); bdFenZu=()=>ok(a); }); }
 function bdWahl(text,L){ return new Promise(ok=>{ let a=null; bdFenster(text,k=>L.forEach(([key,v,cls])=>{ const b=bdEl('button','bzeile '+(cls||''),t(key)); b.onclick=()=>{ a=v; bdFensterZu(); }; k.append(b); })); bdFenZu=()=>ok(a); }); }
-function bdMeld(text,knopf,fn){ const m=$('#bMeld'); clearTimeout(bdMeld.t); m.textContent=''; if(!text){ m.classList.remove('on'); return; } m.append(bdEl('span','',text)); if(knopf){ const b=bdEl('button','',knopf); b.onclick=fn; m.append(b); } m.classList.add('on'); if(!knopf) bdMeld.t=setTimeout(()=>{ m.classList.remove('on'); bdHinweis(); },4000); }
+function bdMeld(text,knopf,fn,knopf2,fn2){ const m=$('#bMeld'); clearTimeout(bdMeld.t); m.textContent=''; if(!text){ m.classList.remove('on'); return; } m.append(bdEl('span','',text)); if(knopf){ const b=bdEl('button','',knopf); b.onclick=fn; m.append(b); } if(knopf2){ const b=bdEl('button','',knopf2); b.onclick=fn2; m.append(b); } m.classList.add('on'); if(!knopf) bdMeld.t=setTimeout(()=>{ m.classList.remove('on'); bdHinweis(); },4000); }
 
 // ---- Ansichten ----
 function bdZeige(v){ BD.v=v; $('#band').dataset.v=v; }
@@ -49,9 +49,9 @@ function bdBlockAuf(st){ BD.neu={datei:null}; $('#bText').value=st?st.block:''; 
 function bdPruefe(){ const x=$('#bText').value, B=bbLesen(x), P=$('#bPruef'); P.textContent=''; if(x.trim()){ const f=B.zeilen.filter(z=>!z.ok); if(B.ok){ const S0=bbBauen(B); P.append(bdEl('p','','✓ '+t('band.blockOk',{z:B.zeilen.length,takte:Math.ceil(S0.schlaege/S0.nb)}))); }
     f.slice(0,12).forEach(z=>P.append(bdEl('p','x','✗ '+t('band.zeile',{n:z.nr})+': '+t(z.grund,{w:z.wert})))); if(f.length>12) P.append(bdEl('p','x',t('band.weitere',{n:f.length-12}))); if(!f.length&&!B.ok) P.append(bdEl('p','x',t('band.f.leer'))); }
   const s=BD.st, a=BD.neu&&BD.neu.datei?BD.neu.datei.name:s&&s.spuren[0]?s.spuren[0].name:null; $('#bKlangN').textContent=a?t('band.aufnahme',{n:a}):t('band.keineAufnahme'); $('#bFertig').disabled=!B.ok; return B; }
-async function bdBlockFertig(){ const B=bdPruefe(); if(!B.ok) return; const block=$('#bText').value.trim(), neu=!BD.st, S1=bbBauen(B); const s=BD.st||{art:'band-stueck',format:1,id:uid(),rev:0,titel:'',block:'',zeiten:null,spuren:[],dauer:null};
+async function bdBlockFertig(){ const B=bdPruefe(); if(!B.ok) return; const neu=!BD.st, nn=neu?NS.name.trim().slice(0,60):'', block=nn?nsZeile($('#bText').value.trim(),'Titel',nn):$('#bText').value.trim(), S1=bbBauen(B); const s=BD.st||{art:'band-stueck',format:1,id:uid(),rev:0,titel:'',block:'',zeiten:null,spuren:[],dauer:null};
   if(s.zeiten&&S1.schlaege+1!==s.zeiten.length){ const Z=s.zeiten; s.zeiten=Array.from({length:Math.ceil(S1.schlaege)+1},(_,i)=>i<Z.length?Z[i]:Math.round(bbZeit(Z,i)*1000)/1000); }
-  s.block=block; s.titel=B.kopf.titel||s.titel||t('band.ohneTitel'); const f=BD.neu.datei;
+  s.block=block; s.titel=nn||B.kopf.titel||s.titel||t('band.ohneTitel'); const f=BD.neu.datei;
   if(f){ const id=uid(); try{ await BA.put('klang:'+id,new Blob([await f.arrayBuffer()],{type:f.type||'audio/mpeg'})); }catch(e){ $('#bPruef').append(bdEl('p','x',t('band.speicherFehler'))); return; } for(const p of s.spuren.filter(p=>p.typ==='band-aufnahme')) await BA.del('klang:'+p.id).catch(()=>{}); s.spuren=s.spuren.filter(p=>p.typ!=='band-aufnahme').concat({id,typ:'band-aufnahme',name:f.name,mime:f.type||'audio/mpeg'}); if(!neu) s.zeiten=s.zeiten||null; }
   BD.st=s; await bdSichern(); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){} bdOeffne(s.id); }
 
@@ -62,7 +62,7 @@ async function bdOeffne(id){ bdStopp(); const nr=++BD.ladeId; let s=null; await 
   catch(e){ if(nr===BD.ladeId){ bdKnoepfe(); bdMeld(t('band.klangFehler'),t('band.blockAendern'),()=>bdBlockAuf(BD.st)); } return; }
   bdKnoepfe(); bdMale(true); bdHinweis(); }
 function bdBauen(){ BD.B=bbLesen(BD.st.block); BD.S=bbBauen(BD.B); BD.Z=BD.st.zeiten; bdBlatt(); }
-function bdHinweis(){ if(BD.v!=='spiel'||!BD.st) return; if(!BD.buf&&!BD.st.spuren.length) return bdMeld(t('band.hinweisKlang'),t('band.klangWaehlen'),()=>bdBlockAuf(BD.st)); if(BD.buf&&!BD.Z) bdMeld(t('band.hinweisZeiten'),t('band.anlegen'),()=>bdTippStart(0)); }
+function bdHinweis(){ if(BD.v!=='spiel'||!BD.st) return; if(!BD.buf&&!BD.st.spuren.length) return bdMeld(t('band.hinweisKlang'),t('neu.einspielen'),()=>nsSpielFenster({}),t('band.klangWaehlen'),()=>bdBlockAuf(BD.st)); if(BD.buf&&!BD.Z) bdMeld(t('band.hinweisZeiten'),t('band.anlegen'),()=>bdTippStart(0)); }
 
 // ---- Namen und Griffe: Capo = Griffe mit Kapo, No Capo = echte (klingende) Akkorde ----
 function bdName(c){ if(!c) return '–'; const K=BD.B.kopf, capo=bdE().capo||!K.kapo, n=capo?(K.griff?0:-K.kapo):(K.griff?K.kapo:0), e=BD.S.segs.find(s=>s.c); return bbName(c,n,n?bbFlach(e&&e.c,n):false,S.notation==='H'); }
@@ -95,7 +95,7 @@ async function bdStretch(){ if(!BD.ss){ const m=await import('../lib/signalsmith
 let bdKR={};
 function bdKlickRaster(){ const Z=BD.Z, nb=BD.S.nb, m=BD.st&&BD.st.klickMal||1; if(bdKR.Z===Z&&bdKR.m===m&&bdKR.nb===nb) return bdKR.K; const K=[]; for(let n=0;n<Z.length-1;n++){ const p=n%nb; if(m>=1||(nb%2?p===0:p%2===0)) K.push([Z[n],p===0]); if(m>1) K.push([(Z[n]+Z[n+1])/2,false]); } bdKR={Z,m,nb,K}; return K; }
 function bdKlickMal(m){ BD.st.klickMal=m; bdSichern(); if(!bdE().klick){ bdSetze({klick:true}); if(BD.gain) bsPegelNeu(); } return t('band.klick')+' '+t('band.klick'+(m<1?'Halb':m>1?'Doppelt':'Normal')); }
-function bdKlickTon(z,eins){ klickPiep(UHR.ctx,z,BD.aus,eins?1760:1175,eins?.5:.32); }
+function bdKlickTon(z,eins){ if(BD.auf&&BD.auf.o.erst) return nsTon(z,eins); klickPiep(UHR.ctx,z,BD.aus,eins?1760:1175,eins?.5:.32); }
 function bdKlickProbe(){ if(BD.an||BM.p) return; const c=UHR.audio(); if(!c) return; c.resume(); bsAusgang(); [0,1,2,3].forEach(k=>bdKlickTon(c.currentTime+.08+k*.35,!k)); }
 function bsAusgang(){ const c=UHR.audio(); if(!BD.gain||BD.gain.context!==c){ BD.aus=c.createGain(); BD.aus.connect(c.destination); BD.gain=c.createGain(); BD.gain.connect(BD.aus); BD.ss=null; BD.ssBuf=null; } }
 async function bdSpiel(x,ohneVor,auf){ if(!BD.buf||(BD.auf&&!auf)) return; const gen=++BD.gen; bdAus(); const c=UHR.audio(); if(!c) return; try{ await c.resume(); }catch(e){} if(gen!==BD.gen) return;
@@ -107,7 +107,7 @@ async function bdSpiel(x,ohneVor,auf){ if(!BD.buf||(BD.auf&&!auf)) return; const
   if(ss){ ss.schedule({output:start,active:true,input:x,rate:r,semitones:0,loopStart:L?L.a:0,loopEnd:L?L.e:0}); BD.ssAn=true; BD.gain.gain.value=E.klick?.75:1; }
   else { bsSpiel(x,start,L); const n=c.createBufferSource(); n.buffer=BD.buf; if(L){ n.loop=true; n.loopStart=L.a; n.loopEnd=L.e; } n.connect(BD.gain); n.start(start,x); BD.nodes.push(n); }
   UHR.setze(x,start,r); BD.startCtx=start; BD.an=true; BD.userT=0; BD.ziel=null;
-  BD.planer=UHR.planer((von,bis)=>{ if(!bdE().klick||!BD.Z) return; const a=UHR.anker, f=z=>a.t+(z-a.ctx)*a.rate, tv=Math.max(f(von),a.t-1e-4), tb=f(bis); if(tb<=tv) return; const q=n=>a.ctx+(n-a.t)/a.rate, LL=bdLoopA();
+  BD.planer=UHR.planer((von,bis)=>{ if(!(bdE().klick||BD.pruef||(BD.auf&&BD.auf.o.erst))||!BD.Z) return; const a=UHR.anker, f=z=>a.t+(z-a.ctx)*a.rate, tv=Math.max(f(von),a.t-1e-4), tb=f(bis); if(tb<=tv) return; const q=n=>a.ctx+(n-a.t)/a.rate, LL=bdLoopA();
     const K=bdKlickRaster(); if(!LL){ let u=0,o=K.length; while(u<o){ const m=(u+o)>>1; if(K[m][0]<tv) u=m+1; else o=m; } for(;u<K.length&&K[u][0]<tb;u++) bdKlickTon(q(K[u][0]),K[u][1]); return; }
     const len=LL.e-LL.a; K.forEach(([z,eins])=>{ if(z<LL.a-.02||z>=LL.e-.02) return; for(let w=Math.max(0,Math.ceil((tv-z)/len));z+w*len<tb;w++) bdKlickTon(q(z+w*len),eins); }); });
   if(!BD.wake&&'wakeLock' in navigator) navigator.wakeLock.request('screen').then(w=>{ if(BD.an) BD.wake=w; else w.release(); }).catch(()=>{});
@@ -119,6 +119,7 @@ function bdTakt(k){ if(BD.Z) bdSprung(bbZeit(BD.Z,k*BD.S.nb)+.001); }
 
 // ---- Zeichnen: läuft bei jedem Bild, ändert aber nur, was sich geändert hat ----
 function bdMale(ganz){ if(BD.v!=='spiel'||!BD.S) return; const x=bdJetzt()||0, {segs,teile,nb}=BD.S; bdWelleKopf(x,ganz); if(BD.auf){ $('#bPegel').style.width=Math.min(100,Math.sqrt(BD.auf.pegel)*100)+'%'; const z=bdZ(BD.an?Math.max(0,UHR.ctx.currentTime-BD.startCtx):0); if($('#bAufZeit').textContent!==z) $('#bAufZeit').textContent=z; }
+  if(BD.auf&&BD.auf.o.erst&&BD.auf.o.erst.frei) return nsMale();
   const q=BD.Z?bbPos(BD.Z,x)+.004:-1; let i=-1; if(BD.Z&&q>=0&&q<BD.S.schlaege){ i=segs.findIndex(s=>q<s.b+s.l); } const k=i<0?-1:Math.floor(q/nb);
   const zeig=i<0?(q>=BD.S.schlaege?null:segs[0]):segs[i];
   if(i!==BD.cs||ganz){ (BD.Q[BD.cs]||[]).forEach(c=>c.classList.remove('on')); (BD.Q[i]||[]).forEach(c=>c.classList.add('on')); BD.cs=i; let n=zeig&&segs[zeig.i+1]; while(n&&n.c&&n.c===zeig.c) n=segs[n.i+1]; if(bdLoopA()&&zeig&&i>=0){ const lb=(BD.loop.k1+1)*nb; if(!n||n.b>=lb-1e-6) n=segs.find(s=>s.b+s.l>BD.loop.k0*nb+1e-6); } bdLeiste(zeig,n); }
@@ -252,7 +253,7 @@ async function bdDateiWahl(f){ if(!f) return; let r; try{ r=await bdLade(await f
 // ---- Sprache (feste Befehle, eigene kleine Liste; Zahlwörter und Verhörer über voxNorm) ----
 const BV={rec:null,an:false,weiter:false};
 const bsFinde=r=>bsSpuren().find(z=>r.includes(bsName(z).toLowerCase()))||bsSpuren().find(z=>r.includes(z.typ))||null;
-function bdBefehl(txt){ const x=voxNorm(txt), r=txt.toLowerCase(), aus=/(^|\s)(aus|weg|ausblenden|ausschalten|ohne|beenden|stopp|stop)(\s|$)/.test(r), zahl=re=>{ const m=re.exec(x); return m?+m[1]:null; }; if(!BD.S) return null; if(esBefehl(r)){ BV.weiter=false; setTimeout(()=>esAuf('band'),350); return t('es.inAkkorde'); } { const kl=klickSprache(txt); if(kl) return kl; const si=asSprache(txt); if(si){ BV.weiter=false; return si; } }
+function bdBefehl(txt){ const x=voxNorm(txt), r=txt.toLowerCase(), aus=/(^|\s)(aus|weg|ausblenden|ausschalten|ohne|beenden|stopp|stop)(\s|$)/.test(r), zahl=re=>{ const m=re.exec(x); return m?+m[1]:null; }; if(!BD.S) return null; if(esBefehl(r)){ BV.weiter=false; setTimeout(()=>esAuf('band'),350); return t('es.inAkkorde'); } { const ns=nsBefehl(r); if(ns) return ns; } if(!BD.buf&&!BD.st.spuren.length&&/aufnehmen|aufnahme|einspielen/.test(r)){ BV.weiter=false; nsSpielFenster({}); return t('neu.spielen'); } { const kl=klickSprache(txt); if(kl) return kl; const si=asSprache(txt); if(si){ BV.weiter=false; return si; } }
   if(/platz sparen|verkleiner|komprimier|klein(er)? (ab)?(speichern|machen|sichern)|(^|\s)(ist |jetzt )?fertig\W*$/.test(r)){ const p=bsFinde(r), l=bsExtra(), q=p&&l.includes(p)?p:/platz|klein|komprim/.test(r)?(l.filter(z=>z.mime==='audio/wav').length===1?l.find(z=>z.mime==='audio/wav'):'wahl'):null; if(q){ BV.weiter=false; setTimeout(()=>{ if(q!=='wahl') return bsKlein(q); bsFenster(); bdMeld(t('band.kleinWelche')); },350); return t('band.klein')+(q==='wahl'?'':': '+bsName(q)); } }
   if(/^\W*(die |das )?(fenster )?(ansicht|übung|üben)( öffnen| zeigen)?\W*$/.test(r)){ BV.weiter=false; const u=/üb/.test(r); u?bdUeben():bdAnsicht(); return t(u?'band.ueben':'band.ansicht'); }
   if(/griffe?\b|griffleiste|griffbild/.test(r)) return bdGriffeArt(/pause/.test(r)?'pause':aus||/\bnie\b|keine/.test(r)?'nie':'immer'); if(/scroll/.test(r)){ const g=/gleit|sanft|fließ/.test(r); bdSetze({gleiten:g}); BD.ziel=null; return t('band.scrollen')+' '+t(g?'band.rollSanft':'band.rollZeilen'); } if(/vollbild/.test(r)){ bdVollbild(); return t('band.vollbild'); }
@@ -300,7 +301,7 @@ function bdHoerAb(){ if(!BV.an) return; bdHoerAus(); if(BV.weiter) bdSpiel(BD.po
 function bdHoerAus(){ BV.an=false; sprachZu(); clearInterval(BV.tick); $('#bVox').setAttribute('aria-pressed','false'); bdSag(''); try{ BV.rec&&BV.rec.abort(); }catch(e){} }
 
 // ---- Verdrahten ----
-{ const an=(id,fn)=>$(id).addEventListener('click',fn); an('#launchBand',bandAuf); an('#bZu',bandZu); an('#bNeu',()=>{ BD.st=null; bdBlockAuf(null); }); an('#bLaden',()=>$('#bLadeF').click()); $('#bLadeF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; bdDateiWahl(f); };
+{ const an=(id,fn)=>$(id).addEventListener('click',fn); an('#launchBand',bandAuf); an('#bZu',bandZu); an('#bNeu',()=>nsStart()); an('#bLaden',()=>$('#bLadeF').click()); $('#bLadeF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; bdDateiWahl(f); };
   an('#bEZu',()=>{ if(BD.st) bdOeffne(BD.st.id); else bdListe(); }); $('#bText').addEventListener('input',bdPruefe); an('#bEinf',async()=>{ try{ const x=await navigator.clipboard.readText(); if(x){ $('#bText').value=x; bdPruefe(); } }catch(e){ $('#bText').focus(); $('#bPruef').textContent=t('band.einfuegenVonHand'); } });
   an('#bKlangK',()=>$('#bKlangF').click()); $('#bKlangF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f){ BD.neu.datei=f; bdPruefe(); } }; an('#bFertig',bdBlockFertig);
   an('#bPZu',bdListe); an('#bMenue',bdMenue); an('#bPlay',()=>{ if(BV.an) bdHoerAus(); if(BD.an) bdStopp(); else bdSpiel(BD.pos); }); an('#bVox',bdHoer);

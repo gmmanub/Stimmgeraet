@@ -210,6 +210,11 @@ function ablaufAlign(sc,nB,quiet,seq,o){
   // Ablauf nicht zu Ende gespielt
   if(segs.length&&segs[segs.length-1].s<NS-1&&!o.lenient){ const g=segs[segs.length-1]; g.unsure=true; g.why=(g.why?g.why+', ':'')+'Ablauf danach nicht zu Ende gespielt'; }
   const n=segs.length||1; return {segs,score:bv,bad:segs.filter(g=>g.fit<bad).length/n,unsure:segs.filter(g=>g.unsure).length/n}; }
+// Auf welchem Schlag liegt die Eins? Dort, wo der häufigste Akkord (bei Gleichstand der erste) meistens beginnt
+function einsPhase(chords,M){ const runs=chords.filter(c=>!c.quiet), kk=c=>c.r+'|'+c.qi, kc={}; runs.forEach(c=>kc[kk(c)]=(kc[kk(c)]||0)+1);
+  let ak=runs.length?kk(runs[0]):null; for(const k in kc) if(kc[k]>kc[ak]) ak=k; const cnt=new Array(M).fill(0);
+  runs.forEach((c,ri)=>{ if(kk(c)===ak) cnt[c.i%M]+=1+(ri===0?0.5:0); else { cnt[c.i%M]+=0.15; cnt[(c.i+M/2)%M]+=0.15; } });
+  let bm=-1, ph=0; for(let p=0;p<M;p++) if(cnt[p]>bm){ bm=cnt[p]; ph=p; } return ph; }
 // ==BEATCHORD-END==
 
 // Nach dem Stoppen: Tempo, Schläge und Takte erkennen (oder Metronom-Raster nehmen), dann alles auf Zählzeiten einrasten
@@ -248,10 +253,7 @@ async function beatAnalyze(job){
     const c0=evs.find(e=>e.type!=='note'), nb=t=>{ let bd=1e9,bi=-1; B.forEach((b,i)=>{ const d=Math.abs(b-t); if(d<bd){bd=d;bi=i;} }); return bd<0.35*P?bi:-1; };
     const abFirst=pbRes&&pbRes.ablauf&&pbRes.ablauf.ok?pbRes.chords.find(c=>c.label):null;
     if(abFirst){ ph=abFirst.i%M; best=1e9; } // Ablauf beginnt auf der Eins
-    else if(pbRes){ const runs=pbRes.chords.filter(c=>!c.quiet), kk=c=>c.r+'|'+c.qi, kc={}; runs.forEach(c=>kc[kk(c)]=(kc[kk(c)]||0)+1);
-      let ak=runs.length?kk(runs[0]):null; for(const k in kc) if(kc[k]>kc[ak]) ak=k; const cnt=new Array(M).fill(0);
-      runs.forEach((c,ri)=>{ if(kk(c)===ak) cnt[c.i%M]+=1+(ri===0?0.5:0); else { cnt[c.i%M]+=0.15; cnt[(c.i+M/2)%M]+=0.15; } });
-      let bm=-1; for(let p=0;p<M;p++) if(cnt[p]>bm){bm=cnt[p];ph=p;} best=1e9; }
+    else if(pbRes){ ph=einsPhase(pbRes.chords,M); best=1e9; }
     else if(c0){ const cnt=new Array(M).fill(0); let i0=nb(c0.t);
       // Anker: der häufigste Akkord (bei Gleichstand der erste) – meist der Grundakkord des Stücks
       const kc={}; evs.forEach(e=>{ if(e.type!=='note') kc[e.key]=(kc[e.key]||0)+1; }); let ak=c0.key; for(const k in kc) if(kc[k]>kc[ak]) ak=k;
