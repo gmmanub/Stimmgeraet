@@ -92,7 +92,7 @@ async function nsVerwerfen(o){ const st=BD.st; bdFensterZu(); bdStopp(); if(!o||
 
 // ---- Sprache (im geöffneten Stück) ----
 function nsBefehl(r){ if(/^\W*(öffne |ein )?(neues )?leere[sn]? (blatt|stück)\W*$/.test(r)){ BV.weiter=false; setTimeout(async()=>{ await bdListe(); slLeer(''); },350); return t('neu.leer'); }
-  if(/^\W*(zeig |zeige |öffne )?(mir )?(die |meine |alle )?(stücke|stückliste|lieder|songs)( zeigen| öffnen| anzeigen)?\W*$|^\W*(anderes )?(stück|lied|song) (wechseln|öffnen)\W*$/.test(r)){ BV.weiter=false; setTimeout(bdListe,350); return t('stuecke.titel'); }
-  if(!/(^|\s)(ein )?neue[sn]? (stück|lied|song)\b/.test(r)) return null; BV.weiter=false; const spiel=/einspiel|aufnehm|erste spur/.test(r), vor=/vorlage|block/.test(r); setTimeout(async()=>{ await bdListe(); nsStart(); if(spiel) nsSpielFenster({frei:true}); else if(vor) $('#bNsVorlage').click(); },350); return t('band.neu'); }
+  if(/^\W*(zeig |zeige |öffne )?(mir )?(die |meine |alle )?(stücke|stückliste|lieder|songs)( zeigen| öffnen| anzeigen)?\W*$|^\W*(anderes )?(stück|lied|song) (wechseln|öffnen)\W*$/.test(r)){ BV.weiter=false; setTimeout(slStk,350); return t('stuecke.titel'); }
+  if(!/(^|\s)(ein )?neue[sn]? (stück|lied|song)\b/.test(r)) return null; BV.weiter=false; const spiel=/einspiel|aufnehm|erste spur/.test(r), vor=/vorlage|block/.test(r); setTimeout(async()=>{ await slStk(); nsStart(); if(spiel) nsSpielFenster({frei:true}); else if(vor) $('#bNsVorlage').click(); },350); return t('band.neu'); }
 
 $('#bNsF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; nsDatei(f); };

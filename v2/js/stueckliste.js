@@ -1,11 +1,11 @@
 // =================== Stückliste (2.9, Manu 27.12.): eine Seite „Stücke“ für Band und Akkorde ===================
-// Sie ist die Listen-Ansicht der Band (#band, data-v="liste"). SL.her sagt, woher man kommt: 'band' oder 'akk'. Antippen öffnet das Stück in dieser Ansicht.
-// Aus Akkorde heraus bleibt das offene Blatt darunter stehen (auch CH.stk mit BD.st): Hier BD.st nie leeren, sondern vor jedem Wechsel in die Band slVerlasse() rufen.
+// Sie ist die Listen-Ansicht der Band (#band, data-v="liste"). SL.her sagt, woher man kommt: 'band' (Start oder Pfeil), 'stk' (Name oben im offenen Band-Stück, es bleibt darunter offen) oder 'akk'. Antippen öffnet das Stück in dieser Ansicht.
+// Aus Akkorde heraus bleibt das offene Blatt darunter stehen (auch CH.stk mit BD.st): Hier BD.st nie leeren, sondern vor jedem Wechsel in die Band slVerlasse() rufen. Für 'stk' gilt dasselbe.
 // Quellen: Band-Stücke (BA) und reine Akkord-Stücke (NF.list ohne lebendes Band-Stück). Ein Eintrag mit band ist nur ein Verweis und steht nicht doppelt da;
 // nur:1 = Verweis ohne eigenes Blatt (reines Band-Stück, das einmal aus Akkorde geöffnet wurde), er verschwindet mit dem Band-Stück.
 // Papierkorb: Akkord-Stücke tragen weg = Zeitpunkt (wie Band-Stücke). weg = true heißt: Das verbundene Band-Stück liegt im Papierkorb.
 const SL={her:'band',v:'',nr:0};
-const slOffen=x=>SL.her==='akk'&&(CH.stk?x.art==='band'&&!!BD.st&&BD.st.id===x.id:x.art==='akk'&&NF.cur()===x.id);
+const slOffen=x=>SL.her==='stk'?x.art==='band'&&!!BD.st&&BD.st.id===x.id:SL.her==='akk'&&(CH.stk?x.art==='band'&&!!BD.st&&BD.st.id===x.id:x.art==='akk'&&NF.cur()===x.id);
 const slSichtbar=()=>BD.v==='liste'&&$('#band').classList.contains('on');
 
 // ---- Bestand ----
@@ -29,18 +29,20 @@ async function slMale(){ const nr=++SL.nr, {L,korb}=await slBestand(); if(nr!==S
 // ---- Aus Akkorde: Liste über das offene Blatt legen, wieder schließen, oder das Blatt sichern und in die Band wechseln ----
 async function slAuf(){ if(CH.mic) return cMsg(t('speichern.erstStop')); if(CH.spur||(CH.stk&&CH.stk.von==='band')) return cMsg(t('es.gehtNicht')); if(slSichtbar()) return; hfLade().catch(()=>{}); if(PL.on) plStop(); NF.fz=0; await NF.save(true); // auch wenn das Sichern scheitert: Hier wird Platz geschaffen
   SL.her='akk'; SL.v=BD.v; bdZeige('liste'); $('#band').classList.add('on'); await slMale(); }
-function slZu(){ SL.nr++; bdFensterZu(); $('#band').classList.remove('on'); bdZeige(SL.v); SL.her='band'; }
-function slSchliessen(){ SL.her==='akk'?slZu():bandZu(); }
-async function slVerlasse(){ if(SL.her!=='akk') return true; if(!await esVerlassen()||await NF.save(true)===false){ nsFehler('speichern.fehler'); return false; } SL.her='band'; stopChords(); esBandZeigen(); bdZeige('liste'); return true; }
+// Aus dem offenen Band-Stück (Name oben, Sprache): Stück anhalten, Liste darüber; schließen bringt an dieselbe Stelle zurück (2.9.2)
+async function slStk(){ if(BD.auf||BD.v!=='spiel'||!BD.st) return; if(BV.an) bdHoerAus(); bdStopp(); if(BD.tipp) bdTippEnde(false); bdWahlAus(); if(BD.buehne) bdBuehne(false); SL.sc=$('#bBlatt').scrollTop; SL.gr=innerWidth+'x'+innerHeight; SL.her='stk'; bdZeige('liste'); await bsMerkFertig(); await slMale(); }
+function slZu(){ SL.nr++; if(SL.her==='stk'){ bdFensterZu(); SL.her='band'; bdZeige('spiel'); if(BD.B) BD.B.kopf.titel=BD.st.titel; BD.ziel=null; BD.kaB=0; bdLeiUI(); bdKnoepfe(); bdWelleNeu(); bdMale(true); if(SL.gr!==innerWidth+'x'+innerHeight) dispatchEvent(new Event('resize')); /* inzwischen gedreht: auch den Tab neu setzen */ $('#bBlatt').scrollTop=SL.sc; return; } bdFensterZu(); $('#band').classList.remove('on'); bdZeige(SL.v); SL.her='band'; }
+function slSchliessen(){ SL.her==='band'?bandZu():slZu(); }
+async function slVerlasse(){ if(SL.her==='stk') await bdListe(); if(SL.her!=='akk') return true; if(!await esVerlassen()||await NF.save(true)===false){ nsFehler('speichern.fehler'); return false; } SL.her='band'; stopChords(); esBandZeigen(); bdZeige('liste'); return true; }
 // In die Akkord-Ansicht, ohne dass sie von selbst das letzte Stück holt
 function slNachAkk(){ if(SL.her==='akk') return slZu(); bdFensterZu(); bandZu(); NF.ohne=true; startChords(); }
 
 // ---- Öffnen: ziel 'band' oder 'akk', ohne Angabe die Ansicht, aus der man kommt ----
 // Ein reines Akkord-Stück öffnet immer in Akkorde; umgewandelt wird es nur über „In Band öffnen“. Ein Band-Stück ohne Takte kann Akkorde nicht zeigen, es öffnet in der Band.
-async function slOeffne(x,ziel){ if(SL.laeuft) return; SL.laeuft=true; try{ const z=ziel||(x.art==='akk'?'akk':!x.st.zeiten?'band':SL.her), offen=slOffen(x);
+async function slOeffne(x,ziel){ if(SL.laeuft) return; SL.laeuft=true; try{ const z=ziel||(x.art==='akk'?'akk':x.st.zeiten&&SL.her==='akk'?'akk':'band'), offen=slOffen(x), stk=SL.her==='stk'; if(offen&&stk&&z==='band') return slZu();
     if(x.art==='akk'){ const da=offen||NF.cur()===x.id&&CH.ev.length>0; slNachAkk(); if(!da&&!await KS.open(x.id,z==='band')) return; if(z==='band') await esInBand(); return; }
     if(z==='band'||!x.st.zeiten){ if(!await slVerlasse()) return; await bdOeffne(x.id); if(z==='akk') await esAuf('band'); return; }
-    if(offen) return slZu(); let e=x.e; if(!e){ const w=new Date().toISOString(); e={id:uid(),name:x.titel,created:w,used:w,band:x.id,nur:1,nA:0,nT:0}; await NF.setEntry(e); } slNachAkk(); await KS.open(e.id); }finally{ SL.laeuft=false; } }
+    if(offen&&!stk) return slZu(); let e=x.e; if(!e){ const w=new Date().toISOString(); e={id:uid(),name:x.titel,created:w,used:w,band:x.id,nur:1,nA:0,nT:0}; await NF.setEntry(e); } slNachAkk(); await KS.open(e.id); }finally{ SL.laeuft=false; } }
 // Leeres Blatt zum Selbstschreiben
 async function slLeer(name){ bdFensterZu(); if($('#band').classList.contains('on')) slNachAkk(); const vor=NF.cur(); await KS.neu(); name=(name||'').trim(); if(name&&NF.cur()!==vor){ CH.song.name=KS.unique(name,await KS.namen(NF.cur()),null); KS.ui(); } }
 
@@ -48,7 +50,7 @@ async function slLeer(name){ bdFensterZu(); if($('#band').classList.contains('on
 function slMenue(x){ bdFenster(slName(x),k=>{ const m=(key,fn,cls)=>{ const b=bdEl('button','bzeile '+(cls||''),t(key)); b.onclick=()=>{ bdFensterZu(); fn(); }; k.append(b); }; m('es.inAkkorde',()=>slOeffne(x,'akk')); m('es.inBand',()=>slOeffne(x,'band')); m('stuecke.umbenennen',()=>slUmbenennen(x)); m('stuecke.inKorb',()=>slWeg(x),'gefahr'); }); }
 async function slUmbenennen(x){ if(x.art==='akk'||x.e) return KS.rename(x.e); const n=await KS.ask(t('stuecke.umbenennenTitel'),t('stuecke.umbenennen'),x.titel,x.id); if(n==null||n===x.titel) return; await esTitel(x.st,null,n); await slMale(); }
 async function slWeg(x){ if(!await bdFrage(t('band.loeschenFrage',{n:slName(x)}),t('stuecke.inKorb'),true)) return; const jetzt=new Date().toISOString();
-  if(x.art==='band'){ if(slOffen(x)){ if(!await esVerlassen()) return nsFehler('speichern.fehler'); SL.her='akk'; SL.v=''; bdZeige('liste'); $('#band').classList.add('on'); } const st=await BA.get('stueck:'+x.id); if(st){ st.weg=jetzt; try{ await BA.put('stueck:'+x.id,st); }catch(e){ return nsFehler('band.speicherFehler'); } } if(x.e&&await NF.get('aktuell')===x.e.id) await NF.del('aktuell'); }
+  if(x.art==='band'){ if(SL.her==='stk'&&slOffen(x)) await slVerlasse(); else if(slOffen(x)){ if(!await esVerlassen()) return nsFehler('speichern.fehler'); SL.her='akk'; SL.v=''; bdZeige('liste'); $('#band').classList.add('on'); } const st=await BA.get('stueck:'+x.id); if(st){ st.weg=jetzt; try{ await BA.put('stueck:'+x.id,st); }catch(e){ return nsFehler('band.speicherFehler'); } } if(x.e&&await NF.get('aktuell')===x.e.id) await NF.del('aktuell'); }
   else { if(NF.cur()===x.id){ await NF.save(true); while(NF.laeuft) await new Promise(r=>setTimeout(r,40)); NF.busy=true; try{ blattLeeren(); CH.song=null; }finally{ NF.busy=false; } KS.ui(); SV.saved=NF.blattSig(); SV.ui(); } if(await NF.get('aktuell')===x.id) await NF.del('aktuell'); await NF.setEntry({id:x.id,weg:jetzt}); }
   await slMale(); }
 function slKorb(l){ bdFenster(t('band.papierkorb',{n:l.length}),k=>l.forEach(x=>k.append(bdKorbZeile(slName(x),x.weg,async()=>{ if(x.art==='band'){ const s=await BA.get('stueck:'+x.id); if(s){ delete s.weg; await BA.put('stueck:'+x.id,s); } } else await NF.setEntry({id:x.id,weg:false}); bdFensterZu(); slMale(); },
