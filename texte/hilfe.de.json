@@ -64,7 +64,7 @@
     "stück auswählen",
     "stück wechseln"
    ],
-   "tipp": "In Akkorde öffnest du die Liste mit dem Stücknamen oben. „nur Akkorde“ heißt: Das Stück war noch nicht in der Band.",
+   "tipp": "Im geöffneten Stück führt der Name oben zur Liste zurück. „nur Akkorde“ heißt: Das Stück war noch nicht in der Band.",
    "schnell": true,
    "bild": "liste"
   },
@@ -1409,6 +1409,10 @@
   ".bt": [
    "Ein Takt. Antippen springt dorthin, lange drücken wählt eine Stelle aus.",
    "stelle"
+  ],
+  "#bTitF": [
+   "Name des Stücks. Antippen öffnet die Stückliste.",
+   "oeffnen"
   ],
   "#bPZu": [
    "Zurück zur Stückliste.",
