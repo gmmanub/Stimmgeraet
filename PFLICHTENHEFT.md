@@ -392,13 +392,14 @@ Oben analoge Zeigerskala (eckig, helles Zifferblatt), darunter groß der Ton, un
 - **Gemeinsame Stückliste (2.9, Freigabe Manu 27.12., am S24 ungetestet):** `js/stueckliste.js`. Eine Seite „Stücke“ (Listen-Ansicht von `#band`), gleich aus Band und Akkorde, zuletzt geändertes oder benutztes Stück oben. `SL.her` = Ansicht, aus der man kommt.
   - **Antippen** öffnet in dieser Ansicht. Ausnahmen: Reine Akkord-Stücke („nur Akkorde“) öffnen immer in Akkorde, Band-Stücke ohne Takte immer in der Band. Umgewandelt wird nur über ⋯ „In Band öffnen“.
   - **Hin:** Im geöffneten Stück auf den Namen oben tippen, in Akkorde und seit 2.9.1 auch in der Band (Manu 27.12.); dort außerdem der Pfeil links. Während einer Aufnahme ohne Wirkung.
+  - **Zurück (2.9.2, Manu 27.12.):** Über den Namen (oder „Stücke zeigen“) bleibt auch das Band-Stück unter der Liste offen: ✕, Zurück oder Antippen des markierten Stücks führen an dieselbe Stelle zurück, angehalten (`SL.her='stk'`, `slStk`). Über den Pfeil verlässt man das Stück, ✕ führt dann zum Start.
   - **⋯ je Zeile:** In Akkorde öffnen, In Band öffnen, Umbenennen (Namen sind über beide Ansichten eindeutig), In den Papierkorb.
   - **Aus Akkorde** liegt die Liste über dem offenen Blatt, ✕ und Zurück führen dorthin zurück. Das offene Stück hat einen blauen Rand. Während einer Aufnahme geht die Liste dort nicht auf.
   - **Papierkorb auch für Akkord-Stücke:** `weg` = Zeitpunkt im Eintrag, 30 Tage. `weg:true` heißt nur, dass das verbundene Band-Stück im Papierkorb liegt. Eine Datei oder Sicherung holt ein gelöschtes Stück zurück.
   - **Verweis:** Ein Band-Stück, das zum ersten Mal aus Akkorde geöffnet wird, bekommt einen Eintrag mit `band` und `nur:1`, ohne eigenes Blatt. Er verschwindet mit dem Stück.
   - **Alter Stand:** Wird ein umgewandeltes Stück endgültig gelöscht, steht sein Stand von vor der Band wieder da („nur Akkorde, Stand vor der Band“). Die Rückfrage sagt es vorher.
   - **„Stück laden“** nimmt hier auch gespeicherte Akkord-Blätter (`.json`). WAV mit Blatt weiter nur im Menü ⋯ von Akkorde.
-  - Test: `node tests/band/liste.js [ordner für bilder]` (67 Punkte).
+  - Test: `node tests/band/liste.js [ordner für bilder]` (79 Punkte).
 - **Tempo ÷2 und ×2 (2.6.1, Manu 26.12., am S24 ungetestet):** `tempoSkala` in `js/basic-pitch.js`.
   - **Hin und zurück ist exakt:** `g.zur` merkt die alten Taktstriche, auch mehrfach hintereinander und über Speichern und Datei hinweg. Vorher wurden sie neu gemittelt und lagen danach bis zu 0,15 s daneben („don’t“). Verschiebt jemand danach einen Taktstrich, wird wie früher neu gerechnet, die Verschiebung bleibt.
   - **Mehrere Aufnahmen hintereinander:** `gridsTrennen` sorgt dafür, dass kein Takt in die nächste Aufnahme ragt (vorher ein Takt zu viel, Akkord doppelt). Ein leerer Takt an der Nahtstelle fällt weg, einer mit Inhalt wird gekürzt. Läuft auch nach der Takterkennung und beim Öffnen, frühere Schäden heilen dabei. In der Band gibt es kein ÷2/×2.

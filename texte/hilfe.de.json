@@ -1411,7 +1411,7 @@
    "stelle"
   ],
   "#bTitF": [
-   "Name des Stücks. Antippen öffnet die Stückliste.",
+   "Name des Stücks. Antippen öffnet die Stückliste, mit ✕ geht es ins Stück zurück.",
    "oeffnen"
   ],
   "#bPZu": [
