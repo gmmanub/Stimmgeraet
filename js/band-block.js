@@ -13,15 +13,15 @@ function bbAkkord(n){ const m=BB_AKK.exec(n); if(!m) return null; return {pc:(BB
 function bbGriff(x){ const o=[]; let r=x.trim(); while(r){ let m=/^x/i.exec(r); if(m) o.push(-1); else if((m=/^\((\d{1,2})\)/.exec(r))) o.push(+m[1]); else if((m=/^\d/.exec(r))) o.push(+m[0]); else return null; r=r.slice(m[0].length); }
   return o.length===6&&o.some(f=>f>=0)?o:null; }
 function bbFolge(rest,nb){ // „G 2, Em/A 2?, mal 4“ → [{c,d,u}]
-  const aus=[]; let ab=0;
+  const aus=[], gr=[]; let ab=0; // gr = „mal n“: {i: erste Stelle, l: Stellen je Durchlauf, n}
   for(const roh of rest.split(',')){ const s=roh.trim(); if(!s) continue; let m=/^(?:mal|x)\s*(\d+)$/i.exec(s)||/^(\d+)\s*(?:mal|x)$/i.exec(s);
-    if(m){ const n=+m[1]; if(n<1||n>64||aus.length===ab) return {grund:'band.f.mal',wert:s}; const st=aus.slice(ab); for(let i=1;i<n;i++) st.forEach(q=>aus.push(Object.assign({},q))); ab=aus.length; continue; }
+    if(m){ const n=+m[1]; if(n<1||n>64||aus.length===ab) return {grund:'band.f.mal',wert:s}; const st=aus.slice(ab); for(let i=1;i<n;i++) st.forEach(q=>aus.push(Object.assign({},q))); if(n>1) gr.push({i:ab,l:st.length,n}); ab=aus.length; continue; }
     m=/^(\S+)\s+(\d+(?:[.,]5)?|\?)\s*(takte?)?\s*(\??)$/i.exec(s);
     if(!m){ const eng=/^([A-H][#b]?m?)(\d+)$/.test(s); return {grund:/^\S+$/.test(s)?(eng?'band.f.leerzeichen':'band.f.zahl'):'band.f.unklar',wert:s}; }
     const pause=/^(pause|n\.?c\.?)$/i.test(m[1]); if(!pause&&!bbAkkord(m[1])) return {grund:'band.f.akkord',wert:m[1]};
     const offen=m[2]==='?', d=offen?nb:parseFloat(m[2])*(m[3]?nb:1); if(!(d>0&&d<=128)) return {grund:'band.f.zahl',wert:s};
     aus.push({c:pause?null:m[1],d,u:offen||!!m[4]}); }
-  return aus.length?{aus}:{grund:'band.f.leer',wert:''}; }
+  aus.gr=gr; return aus.length?{aus}:{grund:'band.f.leer',wert:''}; }
 function bbLesen(text){
   const B={ok:false,zeilen:[],kopf:{titel:'',tempo:null,takt:'4/4',nb:4,kapo:0,griff:false},teile:{},varianten:{},folge:null,texte:{},griffe:{}};
   const Z=String(text||'').replace(/\r/g,'').split('\n').map((t,i)=>({nr:i+1,txt:t.trim()})).filter(z=>z.txt&&!/^```/.test(z.txt)&&z.txt[0]!=='#');
@@ -80,9 +80,15 @@ function bbAusAkkorden(B,S,E){ const n=S.schlaege, L=[], weg=[]; let vor=-1;
     const fest=new Set(); for(let j=ende;j>=0;j=vor[j]) fest.add(j); let lo=-1; alt.forEach((s,j)=>{ let z=Z[j]; if(!fest.has(j)){ let hi=A.length; for(let i=j+1;i<alt.length;i++) if(fest.has(i)){ hi=Z[i]; break; } z=-1; for(let i=lo+1;i<hi;i++) if(Math.abs(A[i].b-s.b)<=1&&(z<0||Math.abs(A[i].b-s.b)<Math.abs(A[z].b-s.b))) z=i; if(z<0){ z=Math.max(0,lo); while(z+1<hi&&A[z+1].b<=s.b+1e-6) z++; } } if(A[z]) A[z].T.push(tx[j]); lo=Math.max(lo,z); });
     A.forEach(x=>{ x.t=x.T.join(''); delete x.T; }); return {art:p.art,nr:p.nr,b:p.b,l:p.l,segs:I}; });
   return {P,weg}; }
+// Innere Wiederholungen eines Teils in Schlägen: [{off,l,ab:[Beginn je Durchlauf],bis:[gültige Länge]}]. Aus „mal n“, sonst wenn sich der Anfang Stelle für Stelle wiederholt.
+// Ein angefangener letzter Durchlauf („mal 3, Em9 4, C2 2“) zählt mit, soweit er gleich ist
+function bbInnen(F){ const k=F.map(q=>(q.c||'')+' '+q.d), P=[0]; F.forEach(q=>P.push(P[P.length-1]+q.d)); let gr=F.gr||[]; if(!gr.length){ const w=bbAnfang(k); if(w.n>1&&w.l>1) gr=[{i:0,l:w.l,n:w.n}]; }
+  return gr.map(({i,l,n})=>{ const o={off:P[i],l:P[i+l]-P[i],ab:[],bis:[]}; for(let j=0;j<n;j++){ o.ab.push(P[i+j*l]); o.bis.push(o.l); } const e=i+n*l; let m=0; while(m<l&&e+m<k.length&&k[e+m]===k[i+m]) m++; if(m){ o.ab.push(P[e]); o.bis.push(P[e+m]-P[e]); } return o; }); }
+// Wie oft wiederholt sich der Anfang der Liste? l Stellen, n-mal
+function bbAnfang(T){ let L=0, n=1, g=1; for(let l=1;l<=T.length/2;l++){ let k=1; while((k+1)*l<=T.length&&T.slice(0,l).every((x,i)=>x===T[k*l+i])) k++; k=Math.min(k,64); if(k>1&&l*(k-1)>g){ g=l*(k-1); L=l; n=k; } } return {l:L,n}; }
 const bbStelle=s=>(s.c||'Pause')+' '+String(+s.d.toFixed(2))+(s.u?'?':'');
 // Folge als Zeile: Wiederholt sich der Anfang, steht „mal n“ da, der Rest ausgeschrieben
-function bbZeile(segs){ const T=segs.flatMap(s=>{ const o=[]; let d=s.d; while(d>128){ o.push(bbStelle({c:s.c,d:128,u:s.u})); d-=128; } o.push(bbStelle({c:s.c,d,u:s.u})); return o; }); let L=0, n=1, g=1; for(let l=1;l<=T.length/2;l++){ let k=1; while((k+1)*l<=T.length&&T.slice(0,l).every((x,i)=>x===T[k*l+i])) k++; k=Math.min(k,64); if(k>1&&l*(k-1)>g){ g=l*(k-1); L=l; n=k; } } return n>1?T.slice(0,L).concat('mal '+n,T.slice(L*n)).join(', '):T.join(', '); }
+function bbZeile(segs){ const T=segs.flatMap(s=>{ const o=[]; let d=s.d; while(d>128){ o.push(bbStelle({c:s.c,d:128,u:s.u})); d-=128; } o.push(bbStelle({c:s.c,d,u:s.u})); return o; }); const {l:L,n}=bbAnfang(T); return n>1?T.slice(0,L).concat('mal '+n,T.slice(L*n)).join(', '):T.join(', '); }
 const bbGriffTxt=f=>f.map(v=>v<0?'x':v>9?'('+v+')':v).join('');
 // Schreibt die Durchgänge P in den Block. Unveränderte Zeilen, Reihenfolge und Kommentare bleiben. Weicht ein Durchgang ab, bekommt er eine eigene Zeile („Strophe 2: …“).
 function bbSchreiben(text,P,griffe){ const B=bbLesen(text), key=L=>L.map(s=>[s.c||'',s.d,s.u?1:0].join('|')).join(';'), D={}, aus=[], fertig=new Set(), G=Object.assign({},griffe||{});
@@ -111,4 +117,4 @@ function bbZeitenAusTempo(t0,bpm,n){ const T=[]; for(let q=0;q<=n;q++) T.push(Ma
 // Schlagposition ↔ Zeit (Z = Zeiten je Schlag, aufsteigend)
 function bbPos(Z,t){ const L=Z.length-1; if(L<1) return 0; if(t<Z[0]) return (t-Z[0])/(Z[1]-Z[0]); if(t>=Z[L]) return L+(t-Z[L])/(Z[L]-Z[L-1]); let a=0,b=L; while(b-a>1){ const m=(a+b)>>1; if(Z[m]<=t) a=m; else b=m; } return a+(t-Z[a])/(Z[b]-Z[a]); }
 function bbZeit(Z,q){ const L=Z.length-1; if(q<=0) return Z[0]+q*(Z[1]-Z[0]); if(q>=L) return Z[L]+(q-L)*(Z[L]-Z[L-1]); const i=Math.floor(q); return Z[i]+(q-i)*(Z[i+1]-Z[i]); }
-if(typeof module!=='undefined') module.exports={bbLesen,bbBauen,bbAkkord,bbGriff,bbName,bbFlach,bbZeitenAusEinsen,bbZeitenAusTempo,bbPos,bbZeit,bbAusAkkorden,bbSchreiben,bbZeile};
+if(typeof module!=='undefined') module.exports={bbLesen,bbBauen,bbAkkord,bbGriff,bbName,bbFlach,bbZeitenAusEinsen,bbZeitenAusTempo,bbPos,bbZeit,bbAusAkkorden,bbSchreiben,bbZeile,bbInnen};
