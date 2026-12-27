@@ -646,5 +646,7 @@
   "es.vonSelbst": "Das Stück wird von selbst gesichert",
   "es.gehtNicht": "Das geht nicht, solange ein Band-Stück offen ist",
   "es.imStueck": "Im Stück",
-  "akk.aehnlich": "Ähnlich klingend"
+  "akk.aehnlich": "Ähnlich klingend",
+  "band.ladeKorb1": "1 Spur stand nicht so in der Datei. Sie liegt unter „Spuren“ im Papierkorb.",
+  "band.ladeKorbN": "{n} Spuren standen nicht so in der Datei. Sie liegen unter „Spuren“ im Papierkorb."
 }

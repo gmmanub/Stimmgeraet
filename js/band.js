@@ -75,8 +75,9 @@ function bdGriffBild(f){ if(!f) return ''; const p=f.filter(x=>x>0), hi=p.length
 
 // ---- Blatt: Takte als Flächen; lange Akkorde werden am Taktstrich fortgesetzt („–“) ----
 // Akkordnamen nur beim Wechsel (Manu 27.12.): Steht derselbe Akkord noch mal, zeigt das Blatt „–“, der Text bleibt an seiner Stelle. Ausnahme: Beginnt ein Teil auf der Eins, steht der Name immer da
+const bdGleich=s=>{ const v=BD.S.segs[s.i-1]; return !!s.c&&!!v&&v.c===s.c&&(v.teil===s.teil||s.b%BD.S.nb>1e-6); };
 function bdBlatt(){ const E=$('#bBlatt'), {segs,teile,nb,schlaege}=BD.S, T=[]; E.textContent=''; BD.cs=BD.ck=null;
-  segs.forEach(s=>{ let b=s.b; const e=s.b+s.l; while(b<e-1e-6){ const k=Math.floor(b/nb+1e-6), x=Math.min(e,(k+1)*nb); const v=segs[s.i-1]; (T[k]=T[k]||[]).push({s,l:x-b,w:b>s.b,g:b===s.b&&!!s.c&&!!v&&v.c===s.c&&(v.teil===s.teil||b%nb>1e-6)}); b=x; } });
+  segs.forEach(s=>{ let b=s.b; const e=s.b+s.l; while(b<e-1e-6){ const k=Math.floor(b/nb+1e-6), x=Math.min(e,(k+1)*nb); (T[k]=T[k]||[]).push({s,l:x-b,w:b>s.b,g:b===s.b&&bdGleich(s)}); b=x; } });
   const kopf={}; teile.forEach(p=>{ const k=Math.ceil(p.b/nb-1e-6); (kopf[k]=kopf[k]||[]).push(p.name); }); let g=null;
   T.forEach((bs,k)=>{ if(kopf[k]||!g){ if(kopf[k]) E.append(bdEl('h2','',kopf[k].join(' · '))); g=bdEl('div','bg'); E.append(g); }
     const d=bdEl('div','bt'); d.dataset.k=k; d.append(bdEl('small','',k+1)); let frei=nb; bs.forEach(x=>{ const c=bdEl('div','bs'+(x.s.u?' u':'')+(x.w||x.g?' w':'')); c.dataset.i=x.s.i; c.style.flex=x.l+' 1 0'; c.append(bdEl('b','',x.w||x.g?'–':bdName(x.s.c))); if(!x.w&&x.s.t) c.append(bdEl('span','',x.s.t)); d.append(c); frei-=x.l; });
@@ -241,10 +242,12 @@ async function bdLade(text){ let o; try{ o=JSON.parse(text); }catch(e){ return t
   const Z=bdZeitenRein(o.zeiten); if(!bbLesen(o.block).ok) return t('band.dateiFalsch');
   const alt=await BA.get('stueck:'+o.id), eigene=Array.isArray(o.spuren)?o.spuren:[]; let nur=false; if(alt&&!alt.weg){ const w=await bdWahl(t('band.gibtSchon',{n:alt.titel}),[['band.nurSpuren','spuren','haupt'],['band.allesErsetzen','alles','gefahr'],['band.abbrechen',null]]); if(!w) return null; nur=w==='spuren'; }
   if(nur){ let n=0; for(const p of eigene){ const da=alt.spuren.find(q=>q.id===p.id); if(da&&!(p.rev>da.rev)) continue; if(p.typ==='band-aufnahme') continue; const q=await bsSpurRein(p); if(q){ alt.spuren=alt.spuren.filter(z=>z.id!==q.id).concat(q); alt.papier=(alt.papier||[]).filter(z=>z.id!==q.id); n++; } } const nz=Array.isArray(alt.notizen)?alt.notizen:[]; alt.notizen=nz.concat(bdNotizRein(o.notizen).filter(q=>!nz.some(z=>z.id===q.id))); alt.geaendert=new Date().toISOString(); await BA.put('stueck:'+alt.id,alt); return {id:alt.id,n}; }
-  const sp=[]; for(const p of eigene){ const q=await bsSpurRein(p); if(!q) return t('band.dateiFalsch'); sp.push(q); }
-  if(alt) for(const p of alt.spuren) if(!sp.some(q=>q.id===p.id)) await BA.del('klang:'+p.id).catch(()=>{});
-  await BA.put('stueck:'+o.id,{art:'band-stueck',format:1,id:String(o.id),rev:+o.rev||0,titel:String(o.titel||t('band.ohneTitel')),block:o.block,zeiten:Z,spuren:sp,notizen:bdNotizRein(o.notizen),dauer:+o.dauer||null,...(esRein(o.akk)?{akk:esRein(o.akk)}:{}),geaendert:new Date().toISOString()}); return {id:String(o.id)}; }
-async function bdDateiWahl(f){ if(!f) return; let r; try{ r=await bdLade(await f.text()); }catch(e){ r=t('band.speicherFehler'); } if(r&&r.id){ await bdListe(); bdOeffne(r.id); } else if(r) bdFenster(r,k=>{ const b=bdEl('button','haupt','OK'); b.onclick=bdFensterZu; k.append(b); }); }
+  // Nichts geht verloren (Manu 27.12.): Spuren, die nicht in der Datei stehen, und neuere Fassungen vorhandener Spuren kommen 30 Tage in den Papierkorb des Stücks, was schon darin liegt, bleibt
+  const sp=[], jetzt=new Date().toISOString(), korb=[], tb=p=>JSON.stringify((spPruef(p.tab)||{}).toene||null), da=alt?alt.spuren:[]; for(const p of eigene){ const h=p&&p.typ!=='band-aufnahme'&&da.find(z=>z.id===p.id); if(h&&((h.rev||0)!==(+p.rev||0)||(h.tab&&tb(h)!==tb(p)))){ const kl=await BA.get('klang:'+h.id); if(kl){ const id=uid(); await BA.put('klang:'+id,kl); korb.push(Object.assign(structuredClone(h),{id,name:t('sich.vorLaden',{n:bsName(h)}),weg:jetzt})); } }
+    const q=await bsSpurRein(p); if(!q){ for(const k of korb) await BA.del('klang:'+k.id).catch(()=>{}); return t('band.dateiFalsch'); } sp.push(q); }
+  da.filter(p=>!sp.some(q=>q.id===p.id)).forEach(p=>korb.push(Object.assign(structuredClone(p),p.typ==='band-aufnahme'?{typ:'frei',name:t('sich.vorLaden',{n:bsName(p)})}:{},{weg:jetzt}))); const papier=((alt&&alt.papier)||[]).filter(p=>!sp.some(q=>q.id===p.id)).concat(korb);
+  await BA.put('stueck:'+o.id,{art:'band-stueck',format:1,id:String(o.id),rev:+o.rev||0,titel:String(o.titel||t('band.ohneTitel')),block:o.block,zeiten:Z,spuren:sp,notizen:bdNotizRein(o.notizen),dauer:+o.dauer||null,...(papier.length?{papier}:{}),...(esRein(o.akk)?{akk:esRein(o.akk)}:{}),geaendert:new Date().toISOString()}); return {id:String(o.id),korb:korb.length}; }
+async function bdDateiWahl(f){ if(!f) return; let r; try{ r=await bdLade(await f.text()); }catch(e){ r=t('band.speicherFehler'); } if(r&&r.id){ await bdListe(); await bdOeffne(r.id); if(r.korb&&BD.st&&BD.st.id===r.id) bdSag(t(r.korb>1?'band.ladeKorbN':'band.ladeKorb1',{n:r.korb})); } else if(r) bdFenster(r,k=>{ const b=bdEl('button','haupt','OK'); b.onclick=bdFensterZu; k.append(b); }); }
 
 // ---- Sprache (feste Befehle, eigene kleine Liste; Zahlwörter und Verhörer über voxNorm) ----
 const BV={rec:null,an:false,weiter:false};
