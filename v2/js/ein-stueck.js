@@ -110,4 +110,5 @@ async function esVerlassen(){ ES.nr++; if(!CH.stk) return true; if(await esEnde(
 function esSprache(x){ if(/ (?:in|zur|zu|zum) (?:die |der )?band |^ ?band(?: öffnen| zeigen| ansicht)? $| band (?:öffnen|ansicht) /.test(' '+x.trim()+' ')){ if(CH.mic) return {ok:0,txt:t('speichern.erstStop'),nosnap:1}; setTimeout(esInBand,300); return {ok:1,txt:t('es.inBand'),nosnap:1}; }
   if(CH.stk&&(/SPEICHERN|SPEICHERKLANG|NFRESTORE|SPW|MET(AN|AUS)/.test(x)||(CH.stk.von==='band'&&/NEUSTUECK|STUECKE/.test(x)))) return {ok:0,txt:t(/SPEICHERN/.test(x)?'es.vonSelbst':'es.gehtNicht'),nosnap:1}; return null; }
 const esBefehl=r=>/(^|\s)(in|zu|zur|zu den) (die |den |der )?akkord(e|en|ansicht)?\W*$|akkord(e|ansicht)? (öffnen|bearbeiten|ändern|korrigieren|zeigen)/.test(r)&&!/block|text/.test(r);
+$('#cspFertig').addEventListener('click',()=>{ if(CH.stk) esZurBand(); }); // bei einer Band-Spur schließt spZu
 $('#cmBand').addEventListener('click',()=>{ closeCMenu(); esInBand(); });
