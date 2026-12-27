@@ -527,7 +527,7 @@ $('#cedDone').addEventListener('click',()=>setEditMode(false));
 // Platzhalter: Knopf steht schon da, Funktion folgt
 $('#chords').addEventListener('click',e=>{ const b=e.target.closest('[data-soon]'); if(b){ cMsg(b.dataset.soon+' folgt'); return; }
   if(e.target.closest('#ckapo')){ cMsg('Kapo folgt'); return; }
-  if(!e.target.closest('.cpop')&&!e.target.closest('.fld')&&!e.target.closest('#cplay')) closeCPops();
+  if(e.target.id!=='chords'&&!e.target.closest('.cpop')&&!e.target.closest('.fld')&&!e.target.closest('#cplay')) closeCPops(); // direkt auf #chords: Loslassen der Maus nach langem Druck auf Play, das Fenster soll offen bleiben
   if(!e.target.closest('#cmenu')&&!e.target.closest('#cmenuB')) closeCMenu(); });
 $('#cmenuB').addEventListener('click',()=>{ const on=!$('#cmenu').classList.contains('on'); closeCPops(); $('#cmenu').classList.toggle('on',on); $('#cmenuB').setAttribute('aria-expanded',on); cmenuUI(); });
 function cmenuUI(){ fullUI(); cLeiUI(); chkUI(); capUI(); if(typeof SV!=='undefined') SV.menuUI(); }
@@ -536,8 +536,7 @@ $('#cmSet').addEventListener('click',()=>openSheet());
 // Stimmgerät über dem offenen Blatt (Manu 26.12.): Aufnahme, Musik und Probehören vorher aus, Kammerton normal; schließen führt zurück ins Blatt
 function cStimmen(){ if(CH.mic) chordMicOff(); if(PL.on) plStop(); metPreview(false); tuLied(null); startTuner(); }
 $('#cmStimm').addEventListener('click',cStimmen);
-function openHelp(){ txApply($('#hsheet')); $('#hsheet').classList.add('on'); }
-$('#cmVoice').addEventListener('click',()=>{ openHelp(); $('#hsprech').scrollIntoView({block:'start'}); });
+$('#cmVoice').addEventListener('click',()=>hfBefehle());
 $('#cmTempo').addEventListener('click',()=>setTimeout(()=>{ metUI(); if(!$('#ctempoPop').classList.contains('on')) toggleCPop('#ctempoPop','#ctempo'); },0));
 // Edit-Leiste: alles auswählen bzw. (wenn schon alles gewählt) alles abwählen
 $('#cedAll').addEventListener('click',()=>{ const B=sheetBars(); if(B.length&&CH.selBars.size===B.length){ CH.sel.clear(); CH.selBars.clear(); CH.stripKey=''; edUI(); return; } markBars(B.map((_,i)=>i)); });
@@ -546,7 +545,6 @@ $('#cedAll').addEventListener('click',()=>{ const B=sheetBars(); if(B.length&&CH
 function chkSeen(L){ let n=0; L.forEach(e=>{ if(e.chk){ delete e.chk; delete e.chkWhy; n++; } }); if(n) chkUI(); return n; }
 function chkUI(){ const n=CH.ev.filter(e=>e.chk).length, b=$('#cmChk'); if(b){ b.hidden=!n; $('#cmChkN').textContent=n?String(n):''; } }
 $('#cmChk').addEventListener('click',()=>{ const L=CH.ev.filter(e=>e.chk); if(!L.length) return; snap(); L.forEach(e=>{ delete e.chk; delete e.chkWhy; }); chkUI(); CH.stripKey=''; renderStrip(); cMsg(L.length+(L.length>1?' Markierungen':' Markierung')+' entfernt · Rückgängig oben'); });
-$('#hclose').addEventListener('click',()=>$('#hsheet').classList.remove('on'));
 // Vollbild: blendet Browserleiste und Tabs aus (der Browser beendet es bei Zurück-Geste oder App-Wechsel)
 function fullUI(){ const on=!!(document.fullscreenElement||document.webkitFullscreenElement); $('#cfull').setAttribute('aria-pressed',on); $('#cfull').setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');
   $('#cfull').textContent=on?'Vollbild beenden':'Vollbild'; }
@@ -554,5 +552,4 @@ $('#cfull').addEventListener('click',async()=>{ const d=document, el=d.documentE
   try{ if(d.fullscreenElement||d.webkitFullscreenElement) await (d.exitFullscreen||d.webkitExitFullscreen).call(d); else await (el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'}); }
   catch(e){ cMsg('Vollbild geht in diesem Browser nicht'); } fullUI(); });
 document.addEventListener('fullscreenchange',fullUI); document.addEventListener('webkitfullscreenchange',fullUI);
-$('#hsheet').addEventListener('click',e=>{ if(e.target.id==='hsheet') $('#hsheet').classList.remove('on'); });
 

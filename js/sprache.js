@@ -59,7 +59,7 @@ function voxNorm(t){ t=' '+t.toLowerCase().replace(/[!?;:]/g,' , ').replace(/(\d
     [/ metronom (an|ein|einschalten|starten) /g,' METAN '],[/ metronom (aus|ausschalten|stoppen) /g,' METAUS '],
     [/ (?:die )?(?:wellenform|welle|wellen|waveform|weifform) (?:im tab )?(?:an|ein|zeigen|einblenden|anzeigen|einschalten) /g,' WELLEAN '],[/ (?:keine|ohne) (?:wellenform|welle|waveform) | (?:die )?(?:wellenform|welle|wellen|waveform|weifform) (?:im tab )?(?:aus|weg|ausblenden|ausschalten|LÖSCH) /g,' WELLEAUS '],
     [/ (?:(?:mit|samt) (?:klang|ton|aufnahme|audio) (?:speichern|sichern|abspeichern)|(?:speichern?|speichere|sichere?) (?:mit|samt) (?:klang|ton|aufnahme|audio)) /g,' SPEICHERKLANG '],
-    [/ (speichern|speicher|abspeichern|sichern) /g,' SPEICHERN '],[/ (hilfe|bedienhilfe|sprachbefehle|was kann ich sagen|was kann ich hier sagen|befehle zeigen|welche befehle gibt es) /g,' HILFE '],
+    [/ (speichern|speicher|abspeichern|sichern) /g,' SPEICHERN '],[/ (hilfe|bedienhilfe) /g,' HILFE '],[/ (sprachbefehle|was kann ich sagen|was kann ich hier sagen|befehle zeigen|welche befehle gibt es) /g,' BEFLISTE '],
     [/ (ein |öffne )?(neues )?leere[sn]? (blatt|stück) /g,' LEERBLATT '],[/ (ein )?(neues|neuen) (stück|lied|song)( anlegen| anfangen| starten| beginnen| machen)? /g,' NEUSTUECK '],[/ (die )?(stücke|stückliste|lieder|songs)( zeigen| öffnen| anzeigen)? /g,' STUECKE '],[/ (anderes )?(stück|lied|song) (öffnen|wechseln) /g,' STUECKE '],
     [/ (die )?(letzte|vorige|alte|gesicherte) sitzung (wiederherstellen|WIEDERHOL|laden|zurückholen|holen) /g,' NFRESTORE '],[/ sitzung (wiederherstellen|WIEDERHOL) /g,' NFRESTORE '],[/ (?:die |letzte |jetzt )*(?:aufnahme )?(?:jetzt |noch ?mal )?(?:auswerten|auswertung nachholen|auswertung starten) /g,' AUSWERT '],
     // mehrfach Rückgängig: „dreimal rückgängig“, „letzten Schritt zurück“
@@ -235,7 +235,8 @@ function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r
   if(/SPEICHERKLANG/.test(t)){ if(!PL.src.length) return {ok:0,txt:tx('speichern.nichts')}; $('#cmCapSave').click(); return {ok:1,txt:tx('speichern.klangKnopf'),nosnap:1}; }
   if(/SPEICHERN/.test(t)){ $('#ccap').click(); return {ok:1,txt:'Speichern',nosnap:1}; }
   if(/STIMMGERAET/.test(t)){ VOX.plResume=false; setTimeout(cStimmen,350); return {ok:1,txt:tx('band.stimmgeraet'),nosnap:1}; }
-  if(/HILFE/.test(t)){ openHelp(); return {ok:1,txt:'Bedienhilfe',nosnap:1}; }
+  if(/BEFLISTE/.test(t)){ hfBefehle(); return {ok:1,txt:tx('band.befehle'),nosnap:1}; }
+  if(/HILFE/.test(t)){ hfAuf(); return {ok:1,txt:tx('hilfe.sogehts'),nosnap:1}; }
   if(/LEERBLATT/.test(t)){ setTimeout(()=>slLeer(''),350); return {ok:1,txt:tx('neu.leer'),nosnap:1}; }
   if(/NEUSTUECK/.test(t)){ setTimeout(async()=>{ await slAuf(); if(slSichtbar()) nsStart(); },350); return {ok:1,txt:tx('sprache.neuesStueck'),nosnap:1}; }
   if(/STUECKE/.test(t)){ setTimeout(slAuf,350); return {ok:1,txt:tx('sprache.stuecke'),nosnap:1}; }
@@ -306,7 +307,7 @@ function voxRun(alts){ if(typeof hfIstFrage==='function'&&hfIstFrage(alts[0]||''
   const ab=!CH.spur&&alts.find(a=>ABLAUF_RE.test(a)&&!playish(a)); if(ab){ const n0=UNDO.length, r=ablaufCmd(ab); VOX.snaps=Math.max(0,UNDO.length-n0); undoUI();
     if(VOXLOG.length<500) VOXLOG.push({when:new Date().toISOString(),heard:alts.slice(0,3),used:ab,norm:['ablauf'],done:r.ok?[r.txt]:[],bad:r.ok?[]:[r.txt],steps:VOX.snaps});
     voxMsg((r.ok?'Verstanden: ':'')+r.txt+(r.ok?'':' · gehört: „'+ab+'“'),VOX.snaps>0); return; }
-  const isCmd=x=>/takt|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|SPEICHERKLANG|WELLE(AN|AUS)|STIMMGERAET|HILFE|NFRESTORE|AUSWERT|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
+  const isCmd=x=>/takt|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|SPEICHERKLANG|WELLE(AN|AUS)|STIMMGERAET|HILFE|BEFLISTE|NFRESTORE|AUSWERT|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
   for(const raw of alts){ const P0=voxNorm(raw).split(/ (?:und dann|danach|dann) /), parts=[]; P0.forEach(x=>{ if(parts.length&&!isCmd(x)) parts[parts.length-1]+=' , '+x; else parts.push(x); }); const sim=[];
     // Trockenlauf geht nicht ohne Seiteneffekte – nimm die erste Variante, deren erster Teil erkannt wird
     best={raw,parts}; if(parts.some(x=>/takt|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|S\d|bund|slide|hammeron|pulloff|anschlag|moll|dur|MARKWEG|ALLESIM|nur hier|übernehm|verbind/.test(x))) break; }

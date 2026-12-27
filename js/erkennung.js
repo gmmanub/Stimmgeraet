@@ -543,7 +543,7 @@ function startChords(){ checkVersion(false);
 }
 function stopChords(){ if(CH.spur){ spZu(); return; } if(CH.stk){ CH.stk.von==='band'?esZurBand():esHeim(); return; }
   try{ NF.save(true); }catch(e){} closeEdit(); chordMicOff(); metPreview(false); if(typeof PL!=='undefined') plStop(); $('#msheet').classList.remove('on'); CH.running=false; cancelAnimationFrame(CH.raf); CH.eng=null;
-  $('#chords').classList.remove('on'); root.classList.remove('inch','crec','ced'); closeCPops(); closeCMenu(); $('#hsheet').classList.remove('on');
+  $('#chords').classList.remove('on'); root.classList.remove('inch','crec','ced'); closeCPops(); closeCMenu();
 }
 function setMicUI(){
   const b=$('#cmic'); b.classList.toggle('on',CH.mic); b.setAttribute('aria-pressed',CH.mic);

@@ -153,7 +153,7 @@ function bkStep(){
   if(document.querySelector('#chords .cpop.on')){ closeCPops(); return true; }
   if(document.querySelector('#esheet .epop.on')){ closeEPops(); return true; }
   if(bkOpen('#cmenu')){ closeCMenu(); return true; }
-  for(const s of ['#ssheet','#hsheet','#msheet','#sheet']){ const el=bkOpen(s); if(el){ el.classList.remove('on'); if(s==='#msheet') metPreview(false); return true; } }
+  for(const s of ['#ssheet','#msheet','#sheet']){ const el=bkOpen(s); if(el){ el.classList.remove('on'); if(s==='#msheet') metPreview(false); return true; } }
   if(bkOpen('#esheet')){ closeEdit(); return true; }
   if(typeof ED!=='undefined'&&ED.tgt){ const b=$('#cedCancel'); if(b) b.click(); else ED.tgt=null; return true; }
   if(CH.edm){ const d=$('#cedDone'); if(d) d.click(); else setEditMode(false); return true; }

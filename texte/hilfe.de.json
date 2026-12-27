@@ -1,5 +1,5 @@
 {
- "_info": "Hilfe-Karten für Handbuch, Suche, Sprachfragen und „Zeig’s mir“. z = Knopf (Selektor, oder „#Fenster|Textschlüssel“). ort = wo die Karte gilt (spiel, liste, start, egal).",
+ "_info": "Hilfe-Karten für Handbuch, Suche, Sprachfragen und „Zeig’s mir“. z = Knopf (Selektor, oder „#Fenster|Textschlüssel“). ort = wo die Karte gilt (spiel, liste, akkorde, start, egal). akk = ab diesem Schritt gilt die Karte auch in Akkorde.",
  "_sprache": "de-DE",
  "kapitel": [
   [
@@ -28,14 +28,19 @@
    "Akkorde, Text und Takte einrichten."
   ],
   [
+   "akkorde",
+   "Akkorde und Tab",
+   "Erkennen, korrigieren, anhören, speichern."
+  ],
+  [
    "hilfe",
    "Sprache und Hilfe",
    "Sprechen, fragen, installieren."
   ],
   [
    "rest",
-   "Stimmgerät und Akkorde",
-   "Die anderen Bereiche der App."
+   "Stimmgerät und Einstellungen",
+   "Stimmen, Farben, Notennamen."
   ]
  ],
  "karten": [
@@ -762,7 +767,8 @@
      "z": "#bSpurK"
     },
     {
-     "t": "„Ändern“ antippen und die Takte wählen, die gleich sein sollen (Taktnummern antippen)."
+     "t": "„Ändern“ antippen und die Takte wählen, die gleich sein sollen (Taktnummern antippen).",
+     "z": "#cedit"
     },
     {
      "t": "„Gleich wie …“ antippen, dann im Blatt den ersten Takt der Vorlage."
@@ -782,8 +788,9 @@
     "kettchen unter dem takt",
     "was heißt nur hier"
    ],
-   "tipp": "Per Sprache: „Takt 5 bis 8 ist wie Takt 1 bis 4“. Zum Trennen die Takte wählen und „Verbindung lösen“ antippen.",
-   "tun": "Spuren"
+   "tipp": "Ein Kettchen unter der Taktnummer heißt: verbunden. Per Sprache: „Takt 5 bis 8 ist wie Takt 1 bis 4“. Zum Trennen die Takte wählen und „Verbindung lösen“ antippen.",
+   "tun": "Spuren",
+   "akk": 1
   },
   {
    "id": "platz",
@@ -1157,6 +1164,271 @@
    "tipp": "„Endgültig löschen“ macht sofort Platz frei."
   },
   {
+   "id": "akkorde",
+   "kap": "akkorde",
+   "titel": "Akkorde erkennen und Tabs schreiben",
+   "kurz": "Der Bereich „Akkorde“ hört dir zu und schreibt mit.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Unten die Spielweise wählen: „Strum“ (nur Akkorde), „Strum+“ (mit Melodie) oder „Notes“ (Zupfen). Sie gilt ab der nächsten Aufnahme.",
+     "z": "#cplay"
+    },
+    {
+     "t": "Rechts unten „Aufnehmen“ antippen und spielen. Nochmal antippen stoppt.",
+     "z": "#cmic"
+    },
+    {
+     "t": "Danach stehen Takte, Akkorde und Töne im Blatt. Antippen zum Bearbeiten."
+    }
+   ],
+   "fragen": [
+    "akkorde erkennen",
+    "tab schreiben",
+    "zupfen",
+    "spielweise",
+    "tabulatur",
+    "welcher akkord ist das",
+    "töne erkennen"
+   ],
+   "tipp": "Beim ersten Zupfen lädt die App rund 34 MB."
+  },
+  {
+   "id": "akkaendern",
+   "kap": "akkorde",
+   "titel": "Einen Akkord oder Ton korrigieren",
+   "kurz": "Antippen, ändern, fertig.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Akkord oder Ziffer im Blatt antippen. Im Fenster wählst du zum Beispiel Grundton, Art und Griff oder Saite und Bund."
+    },
+    {
+     "t": "Fehlt etwas? Über dem Tab antippen trägt einen Akkord ein, auf einer leeren Saite einen Ton."
+    },
+    {
+     "t": "Lange drücken und ziehen verschiebt. Akkorde rasten auf Achtel ein oder auf den Anschlag in der Wellenform (blaue Linie)."
+    },
+    {
+     "t": "Verklickt? Der Pfeil oben macht es rückgängig.",
+     "z": "#cundo"
+    }
+   ],
+   "fragen": [
+    "ton korrigieren",
+    "falschen akkord ändern",
+    "bund ändern",
+    "ziffer ändern",
+    "akkord eintragen",
+    "ton eintragen",
+    "falscher ton",
+    "note ändern",
+    "akkord im blatt verschieben",
+    "rückgängig",
+    "saite ändern"
+   ]
+  },
+  {
+   "id": "akkmehrere",
+   "kap": "akkorde",
+   "titel": "Mehrere Takte kopieren oder löschen",
+   "kurz": "Erst auswählen, dann kopieren, verschieben, ausrichten oder löschen.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Unten „Ändern“ antippen.",
+     "z": "#cedit"
+    },
+    {
+     "t": "Töne, Akkorde oder Taktnummern antippen. „Alle“ wählt alles."
+    },
+    {
+     "t": "Kopieren: „Kopieren“ und dann „Einfügen“. Verschieben: „Verschieben“ und dann das Ziel im Blatt antippen. ↤ und ↦ schieben um einen Schritt."
+    },
+    {
+     "t": "Mit „Fertig“ beenden.",
+     "z": "#cedDone"
+    }
+   ],
+   "fragen": [
+    "takte kopieren",
+    "kopieren und einfügen",
+    "mehrere takte auswählen",
+    "takte löschen",
+    "takte verschieben",
+    "töne löschen",
+    "ausrichten",
+    "markieren",
+    "taktnummer"
+   ],
+   "tipp": "Kürzer: lange auf eine Taktnummer drücken. Dann ist „Ändern“ an und der Takt gewählt."
+  },
+  {
+   "id": "akkspielen",
+   "kap": "akkorde",
+   "titel": "Das Blatt anhören",
+   "kurz": "Der laufende Takt ist blau, das Blatt läuft mit.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Unten „Play“ antippen.",
+     "z": "#cplayb"
+    },
+    {
+     "t": "Während es läuft: in einen Takt tippen springt dorthin."
+    },
+    {
+     "t": "Bei Pause zeigt der dünne Strich, wo es weitergeht. Auf den Zahlen „1 2 3 4“ tippen oder ziehen setzt ihn."
+    }
+   ],
+   "fragen": [
+    "blatt abspielen",
+    "aufnahme anhören",
+    "tab anhören",
+    "zu einem takt springen",
+    "dünner strich"
+   ],
+   "tipp": "Sind Takte markiert, beginnt es dort."
+  },
+  {
+   "id": "akktempo",
+   "kap": "akkorde",
+   "titel": "Im Blatt langsamer und im Kreis üben",
+   "kurz": "Die Tonhöhe bleibt gleich.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Nur bestimmte Takte? Dann zuerst unter „Ändern“ ihre Nummern antippen."
+    },
+    {
+     "t": "„Play“ gedrückt halten, bis das Fenster aufgeht.",
+     "z": "#cplayb"
+    },
+    {
+     "t": "Tempo wählen. „Loop“ wiederholt die markierten Takte.",
+     "z": "#cplPop"
+    }
+   ],
+   "fragen": [
+    "blatt langsamer abspielen",
+    "tab langsamer",
+    "markierte takte wiederholen",
+    "play gedrückt halten"
+   ]
+  },
+  {
+   "id": "akkbpm",
+   "kap": "akkorde",
+   "titel": "Das erkannte Tempo stimmt nicht",
+   "kurz": "Zählt die App doppelt oder halb so schnell wie du, stellst du es um.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Oben die BPM-Zahl antippen.",
+     "z": "#ctempo"
+    },
+    {
+     "t": "„Tempo ÷2“ oder „Tempo ×2“ wählen.",
+     "z": "#chalf"
+    },
+    {
+     "t": "Darunter schaltest du das Metronom für die nächste Aufnahme ein.",
+     "z": "#cmOn"
+    }
+   ],
+   "fragen": [
+    "bpm falsch",
+    "tempo halbieren",
+    "tempo verdoppeln",
+    "doppelt so schnell erkannt",
+    "metronom bei der aufnahme"
+   ]
+  },
+  {
+   "id": "akkblatt",
+   "kap": "akkorde",
+   "titel": "Das Blatt größer sehen",
+   "kurz": "Zoomen, Griffe groß zeigen, Wellenform ausblenden.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Mit zwei Fingern zoomen. Doppelt auf eine leere Stelle tippen setzt den Zoom zurück."
+    },
+    {
+     "t": "Ein Griffbild oben antippen zeigt den Griff groß.",
+     "z": "#cchips"
+    },
+    {
+     "t": "Die Wellenform hinter den Ziffern zeigt, wo du angeschlagen hast. Ausschalten: Einstellungen, „Akkorde · Anzeige“."
+    }
+   ],
+   "fragen": [
+    "zoomen",
+    "zoom zurücksetzen",
+    "blatt vergrößern",
+    "griffbild groß",
+    "wellenform ausschalten",
+    "schrift größer"
+   ],
+   "tipp": "Die Zurück-Taste schließt immer nur das Oberste: Fenster, „Ändern“, Play."
+  },
+  {
+   "id": "akkfarben",
+   "kap": "akkorde",
+   "titel": "Was die gestrichelten Felder bedeuten",
+   "kurz": "Die App ist sich nicht sicher oder macht einen Vorschlag.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Bernstein gestrichelt: Bitte drüberschauen. Antippen nimmt die Markierung weg."
+    },
+    {
+     "t": "Alle auf einmal: Menü ⋯, „Markierungen weg“."
+    },
+    {
+     "t": "Blau gestrichelt: Vorschlag, eine Änderung auf alle ähnlichen Stellen zu übernehmen."
+    }
+   ],
+   "fragen": [
+    "gelb gestrichelt",
+    "bernstein",
+    "blau gestrichelt",
+    "gestrichelter kasten",
+    "orange markiert",
+    "markierungen weg",
+    "was bedeuten die farben"
+   ]
+  },
+  {
+   "id": "akkspeichern",
+   "kap": "akkorde",
+   "titel": "Das Blatt speichern und wieder öffnen",
+   "kurz": "Die App sichert dein Blatt von selbst im Browser. Als Datei hast du es doppelt.",
+   "ort": "akkorde",
+   "schritte": [
+    {
+     "t": "Oben auf die Diskette tippen. Die Datei liegt dann in den Downloads.",
+     "z": "#ccap"
+    },
+    {
+     "t": "Mit Aufnahme: Menü ⋯, „Mit Klang speichern“. Das gibt eine WAV-Datei mit Klang und Blatt."
+    },
+    {
+     "t": "Öffnen: Menü ⋯, „Stück laden“. Ältere Fassungen findest du unter „Frühere Stände“."
+    }
+   ],
+   "fragen": [
+    "blatt speichern",
+    "tab speichern",
+    "mit klang speichern",
+    "frühere stände",
+    "alte version zurückholen",
+    "diskette",
+    "blatt wiederherstellen"
+   ],
+   "tipp": "Aus Versehen geschlossen? Menü ⋯, „Letzte Sitzung wiederherstellen“."
+  },
+  {
    "id": "export",
    "kap": "teilen",
    "titel": "Dateien für die Band, zum Beispiel für Samply",
@@ -1233,6 +1505,10 @@
     },
     {
      "t": "Zum Beispiel: „Refrain 2 loopen“, „75 Prozent“, „Takt 17 bis 24 neu einspielen“. Nach einer Aufnahme: „Noch mal“."
+    },
+    {
+     "t": "In Akkorde: einmal tippen, sprechen, nochmal tippen. Zum Beispiel „Takt 4 löschen“.",
+     "z": "#csay"
     }
    ],
    "fragen": [
@@ -1242,7 +1518,8 @@
     "was kann ich sagen",
     "mikrofon knopf"
    ],
-   "tipp": "Alle Befehle stehen im Menü ⋯ unter „Sprachbefehle“."
+   "tipp": "Alle Befehle: ⋯, „Sprachbefehle“. Oder sag „Was kann ich sagen?“",
+   "akk": 2
   },
   {
    "id": "fragen",
@@ -1270,10 +1547,7 @@
     "erklärung",
     "was ist das"
    ],
-   "tipp": "Die App kennt nur, was im Handbuch steht. Findet sie nichts, schlägt sie Ähnliches vor.",
-   "fenster": [
-    "band.befehle"
-   ]
+   "tipp": "Die App kennt nur, was im Handbuch steht. Findet sie nichts, schlägt sie Ähnliches vor."
   },
   {
    "id": "installieren",
@@ -1330,38 +1604,6 @@
     "auf das lied stimmen",
     "auf die aufnahme stimmen"
    ]
-  },
-  {
-   "id": "akkorde",
-   "kap": "rest",
-   "titel": "Akkorde erkennen und Tabs schreiben",
-   "kurz": "Der Bereich „Akkorde“ hört dir zu und schreibt mit.",
-   "ort": "start",
-   "schritte": [
-    {
-     "t": "Auf dem Startbildschirm „Akkorde“ antippen.",
-     "z": "#launchChords"
-    },
-    {
-     "t": "Unten die Spielweise wählen: „Strum“ (nur Akkorde), „Strum+“ (mit Melodie) oder „Notes“ (Zupfen). Beim ersten Zupfen lädt die App rund 34 MB."
-    },
-    {
-     "t": "Unten rechts aufnehmen und stoppen. Danach stehen Takte, Akkorde und Töne im Blatt."
-    },
-    {
-     "t": "Antippen zum Bearbeiten."
-    }
-   ],
-   "fragen": [
-    "akkorde erkennen",
-    "tab schreiben",
-    "zupfen",
-    "spielweise",
-    "tabulatur",
-    "welcher akkord ist das",
-    "töne erkennen"
-   ],
-   "tipp": "Alle Handgriffe und Sprachbefehle stehen dort im Menü ⋯ unter „Sprachbefehle“."
   },
   {
    "id": "hell",
@@ -1474,6 +1716,67 @@
   "#bWo": [
    "Wo du gerade im Stück bist.",
    "mitspielen"
+  ],
+  "#cplayb": [
+   "Spielt die Aufnahme ab. Gedrückt halten: Tempo und Loop.",
+   "akkspielen"
+  ],
+  "#cedPlay": [
+   "Spielt ab den markierten Takten.",
+   "akkspielen"
+  ],
+  "#cmic": [
+   "Startet und stoppt die Aufnahme. Danach schreibt die App Takte, Akkorde und Töne.",
+   "akkorde"
+  ],
+  "#cplay": [
+   "Spielweise für die nächste Aufnahme: nur Akkorde, mit Melodie oder Zupfen.",
+   "akkorde"
+  ],
+  "#cedit": [
+   "Auswählen, kopieren, verschieben und löschen.",
+   "akkmehrere"
+  ],
+  "#cedbar": [
+   "Was du hier antippst, gilt für die markierten Töne, Akkorde und Takte.",
+   "akkmehrere"
+  ],
+  "#csay": [
+   "Hier sagst du der App, was sie tun soll, oder stellst eine Frage. Einmal tippen, sprechen, nochmal tippen.",
+   "sprache"
+  ],
+  "#csay2": [
+   "Hier sagst du der App, was sie tun soll. Einmal tippen, sprechen, nochmal tippen.",
+   "sprache"
+  ],
+  "#csong": [
+   "Name des Stücks. Antippen öffnet die Stückliste.",
+   "oeffnen"
+  ],
+  "#ctempo": [
+   "Erkanntes Tempo. Antippen: halbieren, verdoppeln, Metronom.",
+   "akkbpm"
+  ],
+  "#ccap": [
+   "Speichert das Blatt als Datei in den Downloads.",
+   "akkspeichern"
+  ],
+  "#cundo": [
+   "Macht den letzten Schritt rückgängig.",
+   "akkaendern"
+  ],
+  "#cmenuB": [
+   "Alles Weitere: Stimmgerät, Stücke, Speichern mit Klang, Hilfe.",
+   null
+  ],
+  "#cchips": [
+   "Die Griffe dieses Stücks. Antippen zeigt den Griff groß.",
+   "akkblatt"
+  ],
+  "#cstrip": [
+   "Dein Blatt mit Akkorden und Tab. Antippen ändert, lange drücken und ziehen verschiebt.",
+   "akkaendern",
+   "Blatt"
   ]
  },
  "gleich": [
