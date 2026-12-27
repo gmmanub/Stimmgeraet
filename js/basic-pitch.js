@@ -1,6 +1,6 @@
 // =================== Neue Ton-Erkennung (Basic Pitch, Test) ===================
 // Nimmt während der Aufnahme den Rohklang auf; nach dem Stoppen rechnet Basic Pitch die Töne aus und trägt sie in den Tab ein.
-const BPB={on:false,node:null,mute:null,chunks:[],n:0,sr:48000,ctxStart:null,offset:0,tBase:0,pf:[],pfT:-1,gen:0,lib:null,q:Promise.resolve()};
+const BPB={on:false,node:null,mute:null,chunks:[],n:0,sr:48000,ctxStart:null,offset:0,tBase:0,pf:[],pfT:-1,gen:0,lib:null,offen:[],q:Promise.resolve()};
 function bpLoad(){
   if(!BPB.lib) BPB.lib=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='bp/bp.js?v='+APP_VERSION;
     sc.onload=()=>{ try{ res(new BP.BasicPitch('bp/model/model.json')); }catch(e){ BPB.fail=true; rej(e); } }; sc.onerror=()=>{ BPB.lib=null; BPB.fail=true; rej(new Error('laden')); }; document.head.appendChild(sc); });
@@ -33,10 +33,14 @@ function bpStop(){
   if(BPB.n<BPB.sr*0.5||BPB.ctxStart==null) return;
   const job={chunks:BPB.chunks,n:BPB.n,sr:BPB.sr,t0:BPB.ctxStart+BPB.offset,tBase:BPB.tBase,pf:BPB.pf,gen:BPB.gen,pick:playMode()==='pick',melody:playMode()==='melody',bp:bp&&playMode()!=='strum'};
   BPB.chunks=[]; BPB.n=0; plAddJob(job);
-  if(job.bp){ bpBanner('Töne werden erkannt …');
-    BPB.q=BPB.q.then(()=>bpAnalyze(job)).catch(e=>{ bpBanner('Neue Ton-Erkennung fehlgeschlagen ('+(e&&e.message||e)+')',4000); }); }
-  BPB.q=BPB.q.then(()=>beatAnalyze(job)).catch(e=>{ bpBanner('Takterkennung fehlgeschlagen ('+(e&&e.message||e)+')',4000); });
+  BPB.offen.push(job);
+  if(job.bp){ bpBanner(t('akk.toene',{p:0}));
+    BPB.q=BPB.q.then(()=>bpAnalyze(job)).catch(e=>{ bpBanner(t('akk.toeneFehler',{e:e&&e.message||e}),4000); }); }
+  BPB.q=BPB.q.then(()=>beatAnalyze(job)).catch(e=>{ bpBanner('Takterkennung fehlgeschlagen ('+(e&&e.message||e)+')',4000); }).then(()=>{ BPB.offen=BPB.offen.filter(j=>j!==job); });
 }
+// Wird die Aufnahme dieses Blatts noch ausgewertet? Dann vor dem Wechsel in ein anderes Stück fragen (blattLeeren verwirft die Auswertung, sonst landeten die Töne im falschen Stück)
+const bpOffen=()=>BPB.offen.some(j=>j.gen===BPB.gen);
+function bpWechsel(){ return !bpOffen()||confirm(t('akk.wechselFrage')); }
 // ==BEAT-START==
 // Takterkennung: Anschlagskurve -> Tempo (Autokorrelation) -> Schläge (dynamische Programmierung, nach Ellis 2007)
 function beatTrack(x,sr){
@@ -282,7 +286,7 @@ async function beatAnalyze(job){
   const n=quantizeEvents(g,evs2); if(pbRes&&pbRes.ablauf&&pbRes.ablauf.ok) abDedupe(tA,tB); vbAnnehmen();
   CH.view='sheet'; CH.stripKey=''; CH.key=''; undoUI(); alignUI(); checkVersion(false);
   const am=pbRes&&pbRes.ablauf?ablaufMsg(pbRes.ablauf):'';
-  metFollowGrid(); bpBanner(`≈ ${Math.round(g.bpm)} BPM · ${g.beats}/4${nc?' · '+nc+' Akkordwechsel':''} · ${n} Stellen auf Zählzeiten gesetzt`+(am?' · '+am:''),am?9000:4000);
+  metFollowGrid(); bpBanner(`≈ ${Math.round(g.bpm)} BPM · ${g.beats}/4${nc?' · '+nc+' Akkordwechsel':''} · ${n} Stellen auf Zählzeiten gesetzt`+(am?' · '+am:'')+(job.sag?' · '+job.sag:''),am||job.sag?9000:4000);
   setTimeout(bakRemind,4500);
 }
 // Schlagzeiten eines Rasters (Taktstriche gleichmäßig geteilt)

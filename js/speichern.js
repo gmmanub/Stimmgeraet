@@ -72,14 +72,14 @@ const KS={
   kurz(n){ const a=Array.from(n||''); return a.length>4?a.slice(0,4).join('').trim()+'…':a.join(''); },
   ui(){ const el=$('#csong'); if(!el) return; const n=CH.song&&CH.song.name; el.classList.toggle('none',!n); const s=n||t('stuecke.ohneName'); if(el.firstChild.textContent!==s) el.firstChild.textContent=s; el.setAttribute('aria-label',t('stuecke.titel')+': '+(n||t('stuecke.ohneName'))); },
   // anderes Stück öffnen: das offene wird vorher gesichert, darum keine Rückfrage. Klappt das nicht (Speicher voll), bleibt es offen, sonst wäre es weg. Rückgabe: true = geöffnet
-  async open(id,quiet){ if(CH.mic){ cMsg(t('speichern.erstStop')); return false; } NF.fz=0; if(await NF.save(true)===false) return false; NF.busy=true;
+  async open(id,quiet){ if(CH.mic){ cMsg(t('speichern.erstStop')); return false; } if(!bpWechsel()) return false; NF.fz=0; if(await NF.save(true)===false) return false; NF.busy=true;
     try{ const e=(await NF.list()).find(x=>x.id===id); let b=null; try{ b=await NF.get('blatt:'+id); }catch(x){}
       blattLeeren(); CH.song=Object.assign(NF.newSong(e?e.name:''),b&&b.song||{},{id,name:e?e.name:''}); NF.ksig=id+'|';
       if(b&&b.ev&&b.ev.length){ NF.offer=Object.assign({},b,{song:CH.song}); await NF.restore(); }
       await NF.put('aktuell',id); NF.sig=NF.blattSig(); SV.saved=NF.sig; KS.ui(); SV.ui();
       if(!quiet) cMsg(t(PL.src.length?'stuecke.geoeffnetKlang':'stuecke.geoeffnet',{name:KS.label(e)})); return true; }
     finally{ NF.busy=false; } },
-  async neu(){ if(CH.mic) return cMsg(t('speichern.erstStop')); NF.fz=0; if(await NF.save(true)===false) return; NF.busy=true; try{ blattLeeren(); CH.song=NF.newSong(); NF.ksig=CH.song.id+'|'; NF.sig=NF.blattSig(); SV.saved=NF.sig; } finally{ NF.busy=false; }
+  async neu(){ if(CH.mic) return cMsg(t('speichern.erstStop')); if(!bpWechsel()) return; NF.fz=0; if(await NF.save(true)===false) return; NF.busy=true; try{ blattLeeren(); CH.song=NF.newSong(); NF.ksig=CH.song.id+'|'; NF.sig=NF.blattSig(); SV.saved=NF.sig; } finally{ NF.busy=false; }
     KS.ui(); SV.ui(); cMsg(t('stuecke.neuOk')); },
   async rename(e){ const n=await KS.ask(t('stuecke.umbenennenTitel'),t('stuecke.umbenennen'),e.name||'',e.id); if(n==null) return;
     if(e.id===NF.cur()){ CH.song.name=n; await NF.save(true); }

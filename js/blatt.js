@@ -145,20 +145,27 @@ function tempoBtn(f){ if(!CH.grids.length) return; snap(); tempoSkala(CH.grids,f
 $('#chalf').addEventListener('click',()=>{ if(!CH.grids.length) return cMsg('Erst nach einer Aufnahme mit erkanntem Takt'); tempoBtn(0.5); closeCPops(); chordsUI(); }); $('#cdouble').addEventListener('click',()=>{ if(!CH.grids.length) return cMsg('Erst nach einer Aufnahme mit erkanntem Takt'); tempoBtn(2); closeCPops(); chordsUI(); });
 
 function bpBanner(txt,hide){ const b=$('#cbanner'); b.textContent=txt; b.classList.add('on'); clearTimeout(BPB.bt); if(hide) BPB.bt=setTimeout(()=>b.classList.remove('on'),hide); }
+// Strummen + Melodie: Basic Pitch. Zupfen: guitab wie „Tab“ in der Band (js/tab-arbeiter.js), Basic Pitch nur als Ersatz (Manu 27.12.)
 async function bpAnalyze(job){
-  const model=await bpLoad();
-  // auf 22 050 Hz mono umrechnen
   const ab=new AudioBuffer({length:job.n,sampleRate:job.sr,numberOfChannels:1}), d=ab.getChannelData(0); let o=0;
   for(const c of job.chunks){ d.set(c,o); o+=c.length; }
-  const oc=new OfflineAudioContext(1,Math.ceil(job.n*22050/job.sr),22050), sn=oc.createBufferSource(); sn.buffer=ab; sn.connect(oc.destination); sn.start();
-  const r=await oc.startRendering();
-  const F=[],O=[],C=[]; let last=0;
-  await model.evaluateModel(r.getChannelData(0),(f,on,c)=>{F.push(...f);O.push(...on);C.push(...c);},p=>{ const q=Math.round(p*100); if(q>=last+5){last=q; bpBanner('Töne werden erkannt … '+q+' %');} });
-  const raw=BP.noteFramesToTime(BP.addPitchBendsToNoteEvents(C,BP.outputToNotesPoly(F,O,0.5,0.3,7)));
-  if(job.gen!==BPB.gen){ $('#cbanner').classList.remove('on'); return; }
+  const x=await spMono(ab), weg=()=>job.gen!==BPB.gen; // auf 22 050 Hz mono umrechnen
+  let raw=null; if(job.pick){ raw=await bpGuitab(job,x,weg); job.gt=!!raw; }
+  if(!raw&&!weg()){ const model=await bpLoad(), F=[],O=[],C=[]; let last=0;
+    await model.evaluateModel(x,(f,on,c)=>{F.push(...f);O.push(...on);C.push(...c);},p=>{ const q=Math.round(p*100); if(q>=last+5&&!weg()){last=q; bpBanner(t('akk.toene',{p:fmtNum(q)}));} });
+    raw=BP.noteFramesToTime(BP.addPitchBendsToNoteEvents(C,BP.outputToNotesPoly(F,O,0.5,0.3,7))); }
+  if(weg()) return;
   const n=bpToTab(raw,job);
-  bpBanner(n?`${n} Töne eingetragen (neue Erkennung)`:'Keine Einzeltöne gefunden (neue Erkennung)',3500);
+  bpBanner((n?t('akk.toeneN',{n:fmtNum(n)}):t('akk.toeneKeine'))+(job.sag?' · '+job.sag:''),job.sag?9000:3500);
 }
+// guitab für Zupfen. null = nicht geladen oder nicht geklappt, dann übernimmt die bisherige Erkennung (job.sag sagt es dazu)
+async function bpGuitab(job,x,weg){
+  const da=await spModellDa(); if(!da&&navigator.onLine===false){ job.sag=t('akk.toeneErsatz'); return null; }
+  if(!da&&!confirm(t('tab.ladenFrage'))){ job.sag=t('akk.toeneAlt'); return null; }
+  const W={ab:null}, wach=await asWach(); let last=-5; // Bildschirm an, solange gerechnet wird
+  try{ const T=await spGuitab(new Float32Array(x),W,(s,q,art)=>{ if(weg()) return W.ab(); if(art==='laden') return bpBanner(s); const p=Math.round(q*100); if(p>=last+5){ last=p; bpBanner(t('akk.toene',{p:fmtNum(p)})); } });
+    return T.map(n=>({startTimeSeconds:n.t,durationSeconds:n.d,amplitude:n.p,pitchMidi:n.m})); }
+  catch(e){ if(!weg()) job.sag=t('akk.toeneErsatz'); return null; } finally{ if(wach) wach.release().catch(()=>{}); } }
 function bpChordAt(t){ let c=null; for(const e of CH.ev){ if(e.t>t+0.1) break; if(e.type!=='note') c=e; } return c; }
 function bpToTab(raw,job){
   let N=raw.filter(x=>x.amplitude>0.25&&x.pitchMidi>=40&&x.pitchMidi<=88).map(x=>({t:job.t0+x.startTimeSeconds,m:x.pitchMidi,d:x.durationSeconds}))
@@ -202,9 +209,9 @@ function bpToTab(raw,job){
     const c=bpChordAt(x.t), chordKey=c&&c.type!=='note'?c.key:null;
     let pf=null,bd=1e9; for(const p of job.pf){ const dd=Math.abs(p.t-x.t); if(dd<bd){bd=dd;pf=p.pf;} if(p.t>x.t) break; }
     const heard=x.slideTo??x.m;
-    const les=pf?noteLesson(heard,chordKey,prevO,pf,'bp'):null;
+    const les=pf?noteLesson(heard,chordKey,prevO,pf,job.gt?'gt':'bp'):null;
     if(les&&les.kind==='drop'){ logEv({t:x.t,type:'note',m:heard,s:0,f:0,art:'pick'},'ton-bp-gelernt-weggelassen'); continue; }
-    const base={type:'note',origM:heard,prevM:prevO,chordKey,pf,bp:true};
+    const base={type:'note',origM:heard,prevM:prevO,chordKey,pf,bp:true,...(job.gt?{gt:1}:{})}; // gt: aus guitab, lernt getrennt
     if(les&&les.kind==='map'){ // gelernt: Ton, und wenn gemerkt auch Saite/Bund/Spieltechnik
       const m=les.to; let p=(les.s!=null&&OPEN_M[les.s]+les.f===m)?{s:les.s,f:les.f}:place(m,x,chordKey); if(!p) continue;
       const ev=Object.assign({t:x.t,m,s:p.s,f:p.f,key:'note|'+m,art:les.s!=null?(les.art||'pick'):'pick',learned:true},base); x.ev=ev; add(ev); continue; }

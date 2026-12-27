@@ -1,5 +1,5 @@
-// =================== Ton-Erkennung für „Tab“ im Hintergrund (Web Worker): guitab E25 auf ONNX Runtime ===================
-// Eingang {x: Float32Array, 22 050 Hz mono}; Ausgang {art:'laden',mb,von} · {art:'rechnen',teil 0–1} · {art:'fertig',toene:[{t,m}]} · {art:'fehler',text}.
+// =================== Ton-Erkennung für „Tab“ (Band) und Zupfen (Akkorde) im Hintergrund (Web Worker): guitab E25 auf ONNX Runtime ===================
+// Eingang {x: Float32Array, 22 050 Hz mono}; Ausgang {art:'laden',mb,von} · {art:'rechnen',teil 0–1} · {art:'fertig',toene:[{t,m,d,p}]} (Zeit, Tonhöhe, Dauer, Sicherheit) · {art:'fehler',text}.
 // Modell und Rechenkern liegen NICHT im Repo (Lizenz des Modells CC BY-NC-SA 4.0): Sie kommen beim ersten Mal vom Anbieter und bleiben dann auf dem Gerät.
 // Anderes Modell einbauen: nur diese Datei ändern, der Ausgang bleibt gleich.
 import * as ort from '../lib/ort/ort.wasm.bundle.min.mjs';
@@ -14,4 +14,4 @@ async function hole(url){ let c=null; try{ c=await caches.open(LAGER); const d=a
 self.onmessage=async e=>{ try{ const x=e.data.x; ort.env.wasm.numThreads=1; ort.env.logLevel='error'; ort.env.wasm.wasmBinary=await hole(KERN); const s=await ort.InferenceSession.create(new Uint8Array(await hole(MODELL)),{executionProviders:['wasm']});
   const dsp=await (await fetch(new URL('../lib/guitab/dsp.json',import.meta.url))).json(), teil=p=>postMessage({art:'rechnen',teil:p}); teil(0);
   const f=cqtFeature(x,dsp,p=>teil(p*.2)), W=432, P=await predict(f.data,f.frames,dsp.n_bins,async q=>{ const o=await s.run({x:new ort.Tensor('float32',q,[1,W,dsp.n_bins])}); return {tab:o.tab.data,onset:o.onset.data}; },p=>teil(.2+p*.8),W);
-  postMessage({art:'fertig',toene:extractNotes(P,{onset:.45}).map(n=>({t:n.onset,m:n.pitch}))}); }catch(err){ postMessage({art:'fehler',text:String(err&&err.message||err)}); } };
+  postMessage({art:'fertig',toene:extractNotes(P,{onset:.45}).map(n=>({t:n.onset,m:n.pitch,d:n.offset-n.onset,p:n.score}))}); }catch(err){ postMessage({art:'fehler',text:String(err&&err.message||err)}); } };
