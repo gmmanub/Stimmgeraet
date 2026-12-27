@@ -74,11 +74,12 @@ function bdGriffBild(f){ if(!f) return ''; const p=f.filter(x=>x>0), hi=p.length
   if(st>1) h+=`<text x="16" y="${Y(0)+13}" font-size="11" text-anchor="end" fill="var(--muted)">${st}fr</text>`; return h; }
 
 // ---- Blatt: Takte als Flächen; lange Akkorde werden am Taktstrich fortgesetzt („–“) ----
+// Akkordnamen nur beim Wechsel (Manu 27.12.): Steht derselbe Akkord noch mal, zeigt das Blatt „–“, der Text bleibt an seiner Stelle. Ausnahme: Beginnt ein Teil auf der Eins, steht der Name immer da
 function bdBlatt(){ const E=$('#bBlatt'), {segs,teile,nb,schlaege}=BD.S, T=[]; E.textContent=''; BD.cs=BD.ck=null;
-  segs.forEach(s=>{ let b=s.b; const e=s.b+s.l; while(b<e-1e-6){ const k=Math.floor(b/nb+1e-6), x=Math.min(e,(k+1)*nb); (T[k]=T[k]||[]).push({s,l:x-b,w:b>s.b}); b=x; } });
+  segs.forEach(s=>{ let b=s.b; const e=s.b+s.l; while(b<e-1e-6){ const k=Math.floor(b/nb+1e-6), x=Math.min(e,(k+1)*nb); const v=segs[s.i-1]; (T[k]=T[k]||[]).push({s,l:x-b,w:b>s.b,g:b===s.b&&!!s.c&&!!v&&v.c===s.c&&(v.teil===s.teil||b%nb>1e-6)}); b=x; } });
   const kopf={}; teile.forEach(p=>{ const k=Math.ceil(p.b/nb-1e-6); (kopf[k]=kopf[k]||[]).push(p.name); }); let g=null;
   T.forEach((bs,k)=>{ if(kopf[k]||!g){ if(kopf[k]) E.append(bdEl('h2','',kopf[k].join(' · '))); g=bdEl('div','bg'); E.append(g); }
-    const d=bdEl('div','bt'); d.dataset.k=k; d.append(bdEl('small','',k+1)); let frei=nb; bs.forEach(x=>{ const c=bdEl('div','bs'+(x.s.u?' u':'')+(x.w?' w':'')); c.dataset.i=x.s.i; c.style.flex=x.l+' 1 0'; c.append(bdEl('b','',x.w?'–':bdName(x.s.c))); if(!x.w&&x.s.t) c.append(bdEl('span','',x.s.t)); d.append(c); frei-=x.l; });
+    const d=bdEl('div','bt'); d.dataset.k=k; d.append(bdEl('small','',k+1)); let frei=nb; bs.forEach(x=>{ const c=bdEl('div','bs'+(x.s.u?' u':'')+(x.w||x.g?' w':'')); c.dataset.i=x.s.i; c.style.flex=x.l+' 1 0'; c.append(bdEl('b','',x.w||x.g?'–':bdName(x.s.c))); if(!x.w&&x.s.t) c.append(bdEl('span','',x.s.t)); d.append(c); frei-=x.l; });
     if(frei>1e-6){ const c=bdEl('div','bs'); c.style.flex=frei+' 1 0'; if(k===T.length-1) d.append(c); else d.prepend(c); } g.append(d); });
   BD.T=[...E.querySelectorAll('.bt')]; BD.Q={}; E.querySelectorAll('.bs[data-i]').forEach(c=>(BD.Q[c.dataset.i]=BD.Q[c.dataset.i]||[]).push(c)); bdLoopBild(); bdNotizBild(); bdTabBild(); }
 function bdNamenNeu(){ Object.entries(BD.Q).forEach(([i,l])=>l.forEach(c=>{ if(!c.classList.contains('w')) c.firstChild.textContent=bdName(BD.S.segs[i].c); })); BD.cs=null; bdMale(true); }
@@ -119,7 +120,7 @@ function bdTakt(k){ if(BD.Z) bdSprung(bbZeit(BD.Z,k*BD.S.nb)+.001); }
 function bdMale(ganz){ if(BD.v!=='spiel'||!BD.S) return; const x=bdJetzt()||0, {segs,teile,nb}=BD.S; bdWelleKopf(x,ganz); if(BD.auf){ $('#bPegel').style.width=Math.min(100,Math.sqrt(BD.auf.pegel)*100)+'%'; const z=bdZ(BD.an?Math.max(0,UHR.ctx.currentTime-BD.startCtx):0); if($('#bAufZeit').textContent!==z) $('#bAufZeit').textContent=z; }
   const q=BD.Z?bbPos(BD.Z,x)+.004:-1; let i=-1; if(BD.Z&&q>=0&&q<BD.S.schlaege){ i=segs.findIndex(s=>q<s.b+s.l); } const k=i<0?-1:Math.floor(q/nb);
   const zeig=i<0?(q>=BD.S.schlaege?null:segs[0]):segs[i];
-  if(i!==BD.cs||ganz){ (BD.Q[BD.cs]||[]).forEach(c=>c.classList.remove('on')); (BD.Q[i]||[]).forEach(c=>c.classList.add('on')); BD.cs=i; let n=zeig&&segs[zeig.i+1]; if(bdLoopA()&&zeig&&i>=0){ const lb=(BD.loop.k1+1)*nb; if(!n||n.b>=lb-1e-6) n=segs.find(s=>s.b+s.l>BD.loop.k0*nb+1e-6); } bdLeiste(zeig,n); }
+  if(i!==BD.cs||ganz){ (BD.Q[BD.cs]||[]).forEach(c=>c.classList.remove('on')); (BD.Q[i]||[]).forEach(c=>c.classList.add('on')); BD.cs=i; let n=zeig&&segs[zeig.i+1]; while(n&&n.c&&n.c===zeig.c) n=segs[n.i+1]; if(bdLoopA()&&zeig&&i>=0){ const lb=(BD.loop.k1+1)*nb; if(!n||n.b>=lb-1e-6) n=segs.find(s=>s.b+s.l>BD.loop.k0*nb+1e-6); } bdLeiste(zeig,n); }
   if(k!==BD.ck||ganz){ if(BD.T[BD.ck]) BD.T[BD.ck].classList.remove('on'); if(BD.T[k]) BD.T[k].classList.add('on'); BD.ck=k; }
   const qn=bdVoraus(q), kn=BD.Z&&(BD.an||ganz)&&qn>=0?Math.floor(qn/nb):-1; if(kn!==BD.kn||ganz){ if(BD.T[BD.kn]) BD.T[BD.kn].classList.remove('nx'); BD.kn=kn; if(BD.an&&kn!==k&&BD.T[kn]) BD.T[kn].classList.add('nx'); }
   let wo; if(BD.vor&&UHR.ctx.currentTime<BD.startCtx-.02){ const n=clamp(Math.floor((UHR.ctx.currentTime-BD.vor.ab)/BD.vor.d)+1,1,BD.vor.nb); wo=t('band.vorzaehler',{n}); } else if(!BD.Z) wo=bdZ(x)+' / '+bdZ(bdEnde()); else if(q<0) wo=t('band.vorlauf',{n:Math.max(1,Math.ceil(BD.Z[0]-x))}); else if(i<0) wo=t('band.schluss'); else wo=t('band.wo',{teil:teile[segs[i].teil].name,n:k+1});
