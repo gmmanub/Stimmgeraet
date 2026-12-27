@@ -125,7 +125,7 @@ Strophe: Em9 4, C2 4, mal 3, Em9 4, C2 2
 Refrain: C2 2, G 4, D 2 Takte
 Outro: G 4, Pause 4
 Ablauf: Intro, Strophe, Refrain, Strophe, Refrain, Outro
-Text Strophe 1: [Em9]Erste Zeile vom [C2]Lied / [Em9]zweite Zeile vom [C2]Lied
+Text Strophe 1: [Em9]Erste Zeile vom [C2]Lied / [Em9]zweite Zeile vom [C2]Lied / [Em9]dritte Zeile vom [C2]Lied / [Em9]vierte Zeile vom [C2]Lied
 Griff C2: 870080
 Griff Em/A: x02033
 ```
