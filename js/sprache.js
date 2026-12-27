@@ -60,7 +60,7 @@ function voxNorm(t){ t=' '+t.toLowerCase().replace(/[!?;:]/g,' , ').replace(/(\d
     [/ (?:die )?(?:wellenform|welle|wellen|waveform|weifform) (?:im tab )?(?:an|ein|zeigen|einblenden|anzeigen|einschalten) /g,' WELLEAN '],[/ (?:keine|ohne) (?:wellenform|welle|waveform) | (?:die )?(?:wellenform|welle|wellen|waveform|weifform) (?:im tab )?(?:aus|weg|ausblenden|ausschalten|LÖSCH) /g,' WELLEAUS '],
     [/ (?:(?:mit|samt) (?:klang|ton|aufnahme|audio) (?:speichern|sichern|abspeichern)|(?:speichern?|speichere|sichere?) (?:mit|samt) (?:klang|ton|aufnahme|audio)) /g,' SPEICHERKLANG '],
     [/ (speichern|speicher|abspeichern|sichern) /g,' SPEICHERN '],[/ (hilfe|bedienhilfe|sprachbefehle|was kann ich sagen|was kann ich hier sagen|befehle zeigen|welche befehle gibt es) /g,' HILFE '],
-    [/ (ein )?(neues|neuen) (stück|lied|song)( anlegen| anfangen| starten| beginnen| machen)? /g,' NEUSTUECK '],[/ (die )?(stücke|stückliste|lieder|songs)( zeigen| öffnen| anzeigen)? /g,' STUECKE '],[/ (anderes )?(stück|lied|song) (öffnen|wechseln) /g,' STUECKE '],
+    [/ (ein |öffne )?(neues )?leere[sn]? (blatt|stück) /g,' LEERBLATT '],[/ (ein )?(neues|neuen) (stück|lied|song)( anlegen| anfangen| starten| beginnen| machen)? /g,' NEUSTUECK '],[/ (die )?(stücke|stückliste|lieder|songs)( zeigen| öffnen| anzeigen)? /g,' STUECKE '],[/ (anderes )?(stück|lied|song) (öffnen|wechseln) /g,' STUECKE '],
     [/ (die )?(letzte|vorige|alte|gesicherte) sitzung (wiederherstellen|WIEDERHOL|laden|zurückholen|holen) /g,' NFRESTORE '],[/ sitzung (wiederherstellen|WIEDERHOL) /g,' NFRESTORE '],
     // mehrfach Rückgängig: „dreimal rückgängig“, „letzten Schritt zurück“
     [/ (zwei|zwo|drei|vier|fünf|sechs|sieben|acht|neun|zehn)mal /g,(m,a)=>' '+(NUMW[a]||2)+' x '],[/ (\d+) ?mal (RÜCKGÄNGIG|rückgängig) /g,' $1 x $2 '],[/ (einen |den letzten |letzten )?schritt zurück /g,' RÜCKGÄNGIG '],
@@ -236,8 +236,9 @@ function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r
   if(/SPEICHERN/.test(t)){ $('#ccap').click(); return {ok:1,txt:'Speichern',nosnap:1}; }
   if(/STIMMGERAET/.test(t)){ VOX.plResume=false; setTimeout(cStimmen,350); return {ok:1,txt:tx('band.stimmgeraet'),nosnap:1}; }
   if(/HILFE/.test(t)){ openHelp(); return {ok:1,txt:'Bedienhilfe',nosnap:1}; }
-  if(/NEUSTUECK/.test(t)){ KS.neu(); return {ok:1,txt:tx('sprache.neuesStueck'),nosnap:1}; }
-  if(/STUECKE/.test(t)){ KS.list(); return {ok:1,txt:tx('sprache.stuecke'),nosnap:1}; }
+  if(/LEERBLATT/.test(t)){ setTimeout(()=>slLeer(''),350); return {ok:1,txt:tx('neu.leer'),nosnap:1}; }
+  if(/NEUSTUECK/.test(t)){ setTimeout(async()=>{ await slAuf(); if(slSichtbar()) nsStart(); },350); return {ok:1,txt:tx('sprache.neuesStueck'),nosnap:1}; }
+  if(/STUECKE/.test(t)){ setTimeout(slAuf,350); return {ok:1,txt:tx('sprache.stuecke'),nosnap:1}; }
   if(/NFRESTORE/.test(t)){ nfRestoreMenu(); return {ok:1,txt:'Letzte Sitzung …',nosnap:1}; }
   return null; }
 function voxDo(t){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, P=voxPos(t), cur=ED.ev||(CH.sel.size===1?[...CH.sel][0]:null);

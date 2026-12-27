@@ -89,17 +89,17 @@ async function esWandle(){ const B=sheetBars(), nb=B[0].g.beats, n=B.length*nb, 
 
 // ---- „Stücke“ in Akkorde: Ein umgewandelter Eintrag öffnet das gemeinsame Stück ----
 async function esLink(e){ if(!e||!e.band) return null; try{ return await BA.get('stueck:'+e.band)||null; }catch(x){ return null; } }
-// Namen und Papierkorb der Band übernehmen, bevor die Liste erscheint
-async function esAbgleich(){ const l=await NF.list(); let neu=false; for(const e of l){ if(!e.band) continue; const st=await esLink(e), weg=!!(st&&st.weg); if(st&&st.titel&&e.name!==st.titel){ e.name=st.titel; neu=true; } if(!!e.weg!==weg){ e.weg=weg; neu=true; } } if(neu) await NF.put('stuecke',l); return l; }
+// Namen und Papierkorb der Band übernehmen, bevor die Liste erscheint. Ist das Band-Stück ganz weg: Ein bloßer Verweis (nur) verschwindet, sonst gilt wieder der alte Stand
+async function esAbgleich(){ const l=await NF.list(), o=[]; let neu=false; for(const e of l){ if(!e.band){ o.push(e); continue; } let st=null; try{ st=await BA.get('stueck:'+e.band)||null; }catch(x){ o.push(e); continue; } if(!st){ if(e.nur){ neu=true; continue; } if(e.weg===true){ e.weg=false; neu=true; } o.push(e); continue; } const weg=!!st.weg; if(st.titel&&e.name!==st.titel){ e.name=st.titel; neu=true; } if(!!e.weg!==weg){ e.weg=weg; neu=true; } o.push(e); } if(neu) await NF.put('stuecke',o); return o; }
 async function esOeffne(e){ if(await NF.save(true)===false) return false; blattLeeren(); CH.song=null; ES.lied=Object.assign(NF.newSong(e.name),{id:e.id,created:e.created}); /* erst beim Zeigen: Wer beim Laden schon aufnimmt, beginnt ein neues Stück */ KS.ui(); cMsg(t('band.laedt')); const nr=++ES.nr; await bdOeffne(e.band); if(nr!==ES.nr||CH.mic||CH.ev.length||!BD.st||BD.st.id!==e.band||!$('#chords').classList.contains('on')) return false; await NF.put('aktuell',e.id); if(!await esAuf('akk')) return false; cMsg(t('stuecke.geoeffnet',{name:e.name})); return true; }
 // Vor jedem Stückwechsel in Akkorde: das gemeinsame Stück sichern und schließen; ein noch ladendes wird nicht mehr gezeigt
 async function esVerlassen(){ ES.nr++; if(!CH.stk) return true; if(await esEnde()===false){ cMsg(t('speichern.fehler')); return false; } bandZu(); return true; }
-{ const zu=esVerlassen, o=KS.open, n=KS.neu, l=KS.list, r=KS.rename, x=KS.remove;
+// Neuer Name fürs Band-Stück, im Block und in seinem Eintrag in Akkorde
+async function esTitel(st,e,nn){ if(e) await NF.setEntry({id:e.id,name:nn}); if(CH.stk&&BD.st&&BD.st.id===st.id&&CH.song) CH.song.name=nn; const s=BD.st&&BD.st.id===st.id?BD.st:st; s.titel=nn; s.block=nsZeile(s.block,'Titel',nn); if(CH.stk&&s===BD.st){ CH.stk.vor.block=nsZeile(CH.stk.vor.block,'Titel',nn); esStand(); } await BA.put('stueck:'+s.id,s); KS.ui(); }
+{ const zu=esVerlassen, o=KS.open, n=KS.neu, r=KS.rename;
   KS.open=async function(id,still){ if(CH.mic){ cMsg(t('speichern.erstStop')); return false; } if(!await zu()) return false; const e=(await NF.list()).find(q=>q.id===id), st=await esLink(e); return st&&!st.weg?esOeffne(e):o.call(this,id,still); };
   KS.neu=async function(){ if(await zu()) return n.call(this); };
-  KS.list=async function(){ if(CH.stk) await esSichern(); await esAbgleich(); return l.call(this); };
-  KS.rename=async function(e){ const st=await esLink(e); if(!st) return r.call(this,e); const nn=await KS.ask(t('stuecke.umbenennenTitel'),t('stuecke.umbenennen'),e.name||'',e.id); if(nn==null||nn===st.titel) return; await NF.setEntry({id:e.id,name:nn}); if(CH.stk&&e.id===NF.cur()) CH.song.name=nn; const s=BD.st&&BD.st.id===st.id?BD.st:st, titel=b=>/^\s*titel\s*:/im.test(b)?b.replace(/^\s*titel\s*:.*$/im,()=>'Titel: '+nn):b; s.titel=nn; s.block=titel(s.block); if(CH.stk&&s===BD.st){ CH.stk.vor.block=titel(CH.stk.vor.block); esStand(); } await BA.put('stueck:'+s.id,s); KS.ui(); cMsg(t('stuecke.umbenanntOk',{name:nn})); if($('#ksheet').classList.contains('on')) KS.list(); };
-  KS.remove=async function(e){ const st=await esLink(e); if(!st) return x.call(this,e); if(!confirm(t('es.loeschenFrage',{name:KS.label(e)}))) return; if(CH.stk&&e.id===NF.cur()){ if(!await zu()) return; } st.weg=new Date().toISOString(); await BA.put('stueck:'+st.id,Object.assign(await BA.get('stueck:'+st.id)||st,{weg:st.weg})); if(await NF.get('aktuell')===e.id) await NF.del('aktuell'); await KS.list(); cMsg(t('es.geloescht',{name:KS.label(e)})); }; }
+  KS.rename=async function(e){ const st=await esLink(e); if(!st) return r.call(this,e); const nn=await KS.ask(t('stuecke.umbenennenTitel'),t('stuecke.umbenennen'),e.name||'',e.id); if(nn==null||nn===st.titel) return; await esTitel(st,e,nn); cMsg(t('stuecke.umbenanntOk',{name:nn})); if(slSichtbar()) await slMale(); }; }
 
 // ---- Bearbeiten-Feld: besondere Arten zeigen, dazu die Akkorde des Stücks zum Antippen (so kommt auch „Em9“ an eine neue Stelle) ----
 { const r=renderEdit; renderEdit=function(){ r.apply(this,arguments); const e=ED.ev; $('#eSimT').textContent=t(CH.stk?'es.imStueck':'akk.aehnlich'); if(!CH.stk||!e||e.type==='note') return; if(e.nm){ $('#eQualB').innerHTML='<small>Art</small>'+txEsc(esTeile(e.nm).suf.replace(/\/.*$/,'')); document.querySelectorAll('#eQual button').forEach(b=>b.setAttribute('aria-pressed','false')); }
@@ -108,7 +108,7 @@ async function esVerlassen(){ ES.nr++; if(!CH.stk) return true; if(await esEnde(
 
 // ---- Sprache ----
 function esSprache(x){ if(/ (?:in|zur|zu|zum) (?:die |der )?band |^ ?band(?: öffnen| zeigen| ansicht)? $| band (?:öffnen|ansicht) /.test(' '+x.trim()+' ')){ if(CH.mic) return {ok:0,txt:t('speichern.erstStop'),nosnap:1}; setTimeout(esInBand,300); return {ok:1,txt:t('es.inBand'),nosnap:1}; }
-  if(CH.stk&&(/SPEICHERN|SPEICHERKLANG|NFRESTORE|SPW|MET(AN|AUS)/.test(x)||(CH.stk.von==='band'&&/NEUSTUECK|STUECKE/.test(x)))) return {ok:0,txt:t(/SPEICHERN/.test(x)?'es.vonSelbst':'es.gehtNicht'),nosnap:1}; return null; }
+  if(CH.stk&&(/SPEICHERN|SPEICHERKLANG|NFRESTORE|SPW|MET(AN|AUS)/.test(x)||(CH.stk.von==='band'&&/NEUSTUECK|LEERBLATT|STUECKE/.test(x)))) return {ok:0,txt:t(/SPEICHERN/.test(x)?'es.vonSelbst':'es.gehtNicht'),nosnap:1}; return null; }
 const esBefehl=r=>/(^|\s)(in|zu|zur|zu den) (die |den |der )?akkord(e|en|ansicht)?\W*$|akkord(e|ansicht)? (öffnen|bearbeiten|ändern|korrigieren|zeigen)/.test(r)&&!/block|text/.test(r);
 $('#cspFertig').addEventListener('click',()=>{ if(CH.stk) esZurBand(); }); // bei einer Band-Spur schließt spZu
 $('#cmBand').addEventListener('click',()=>{ closeCMenu(); esInBand(); });

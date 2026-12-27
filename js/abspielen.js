@@ -147,6 +147,7 @@ function bkStep(){
   if(bkOpen('#mikro')){ mikroZu(); return true; }
   if(bkOpen('#tuner')){ const s=bkOpen('#sheet'); if(s) closeSheet(); else stopTuner(); return true; }
   if(bkOpen('#sheet')){ closeSheet(); return true; }
+  if(bkOpen('#nsheet')){ $('#nCancel').click(); return true; }
   if(typeof bandZurueck==='function'&&bandZurueck()) return true;
   if(typeof VOX!=='undefined'&&VOX.active){ voxFinish('Abgebrochen'); return true; }
   if(document.querySelector('#chords .cpop.on')){ closeCPops(); return true; }
@@ -167,7 +168,7 @@ window.addEventListener('popstate',()=>{ BK.armed=false; if(bkStep()) return;
 
 // Notfall-Sicherung im Browser (IndexedDB, nur auf diesem Gerät), je Stück getrennt (Manu 15.11.): blatt:<id>, klang:<id>, staende:<id>.
 // 'stuecke' = Liste {id,name,created,used,nA,nT,klang}, 'aktuell' = zuletzt benutztes Stück. Die Kennung ist CH.song.id (bleibt beim Umbenennen und beim Teilen gleich).
-const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
+const NF={ohne:false/* true: die Akkord-Ansicht holt beim nächsten Öffnen nichts von selbst (js/stueckliste.js) */,db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
   open(){ if(this.db) return Promise.resolve(this.db); return new Promise((res,rej)=>{ try{ const r=indexedDB.open('gitarre-notfall',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>{ this.db=r.result; res(this.db); }; r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); },
   async get(k){ const db=await this.open(); return new Promise(res=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); }); },
   // Schreiben wie in der Band (BA.tu): Ist der Speicher voll, bricht der Browser ab. Rückgabe true/false, ein Fehlschlag meldet sich.
@@ -198,14 +199,14 @@ const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
     if(this.offer){ this.offer=null; const y=$('#nfYes'); if(y) $('#cbanner').classList.remove('on'); } // neu aufgenommen statt wiederhergestellt: die neue Sitzung wird gesichert
     const id=this.ensure(), sig=this.blattSig(); if(!force&&(this.laeuft||(sig===this.sig&&!(this.kAb&&Date.now()>this.kAb)))) return;
     // Inhalt sofort festhalten: Während geschrieben wird, kann schon ein anderes Stück offen sein
-    const r=this.rec(), src=PL.src.slice(), n=this.counts(r.ev), eintrag={id,name:r.song.name||'',created:r.song.created,used:r.when}; let ok=false; this.laeuft++;
+    const r=this.rec(), src=PL.src.slice(), n=this.counts(r.ev), eintrag={id,name:r.song.name||'',created:r.song.created,used:r.when,weg:false}; let ok=false; this.laeuft++;
     try{ await this.migrate(); ok=await this.put('blatt:'+id,r); if(ok&&this.cur()===id) this.sig=sig;
       // Klang mit Format-Kennzeichen (heute pcm16; später evtl. opus) und der Stück-Kennung in der Signatur, damit nie ein fremder Klang überschrieben wird
       const ks=id+'|'+src.map(s=>s.t0.toFixed(3)+':'+s.n).join(','); let kl=ks===this.ksig; if(!kl&&(force||Date.now()>=this.kAb)){ this.ksig=ks; kl=await this.put('klang:'+id,{codec:'pcm16',sig:ks,src:src.map(s=>{ const x=plSamples(s), q=new Int16Array(x.length); for(let i=0;i<x.length;i++) q[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))); return {t0:s.t0,sr:s.sr,pcm:q}; })}); this.kAb=kl?0:Date.now()+60000; if(!kl&&this.ksig===ks) this.ksig=''; }
       if(kl) eintrag.klang=src.length>0; const a=await this.setEntry(Object.assign(eintrag,n)), b=!this.cur()||this.cur()===id?await this.put('aktuell',id):true; ok=ok&&kl&&a&&b; }catch(e){ ok=false; }finally{ this.laeuft--; } return ok; },
   // Zurücksetzen: nur das offene Stück leeren (Name und frühere Stände bleiben)
   async clearCur(){ const id=this.cur(); if(!id||CH.stk) return; await this.del('blatt:'+id); await this.del('klang:'+id); await this.setEntry({id,nA:0,nT:0,klang:false}); },
-  async check(){ if(CH.ev.length||CH.mic||CH.spur||CH.stk) return; await this.migrate(); const id=await this.get('aktuell'); if(!id) return; { const l=await esAbgleich(), e=l.find(x=>x.id===id); if(e&&e.weg) return; if(e&&e.band&&await esLink(e)){ if(!CH.ev.length&&!CH.mic&&$('#chords').classList.contains('on')) await esOeffne(e); return; } } let b=null; try{ b=await this.get('blatt:'+id); }catch(e){}
+  async check(){ if(this.ohne){ this.ohne=false; return; } if(CH.ev.length||CH.mic||CH.spur||CH.stk) return; await this.migrate(); const id=await this.get('aktuell'); if(!id) return; { const l=await esAbgleich(), e=l.find(x=>x.id===id); if(e&&e.weg) return; if(e&&e.band&&await esLink(e)){ if(!CH.ev.length&&!CH.mic&&$('#chords').classList.contains('on')) await esOeffne(e); return; } } let b=null; try{ b=await this.get('blatt:'+id); }catch(e){}
     if(!b||!b.ev||!b.ev.length){ const e=(await this.list()).find(x=>x.id===id); if(e&&!CH.song){ CH.song=Object.assign(this.newSong(e.name),{id:e.id,created:e.created}); if(typeof KS!=='undefined') KS.ui(); } return; }
     this.offer=b; if(S.nfAuto!==false){ await this.restore(); const bn=$('#cbanner'); if(bn.classList.contains('on')){ const n=document.createElement('button'); n.className='mini'; n.id='nfLeer'; n.textContent=t('stuecke.leerStarten'); n.style.marginLeft='6px'; n.onclick=()=>$('#creset').click(); bn.appendChild(n); } return; } // Manu 14.11.: automatisch zurückholen (kein Angebot mehr); „Leer starten“ = Reset
      const nn=this.counts(b.ev), d=new Date(b.when), w=d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});

@@ -1,5 +1,5 @@
-// =================== Neues Stück (2.8): Startfenster mit drei Wegen – erste Spur einspielen, Aufnahme wählen, Vorlage einfügen ===================
-// Danach ist alles dasselbe Band-Stück. Die erste Spur wird die Hauptaufnahme (typ 'band-aufnahme', beginnt bei 0), auf ihr liegen alle weiteren Spuren.
+// =================== Neues Stück (2.8): Startfenster mit vier Wegen – erste Spur einspielen, Aufnahme wählen, Vorlage einfügen, leeres Blatt in Akkorde (2.9) ===================
+// Danach ist alles dasselbe Band-Stück (nur das leere Blatt bleibt in Akkorde). Aus Akkorde geöffnet: Erst wer einen Weg wählt, verlässt das offene Blatt (slVerlasse). Die erste Spur wird die Hauptaufnahme (typ 'band-aufnahme', beginnt bei 0), auf ihr liegen alle weiteren Spuren.
 // Takte und Akkorde: dieselbe Erkennung wie beim Strummen in Akkorde (beatTrack, chordsPerBeat in js/basic-pitch.js), hier auf der fertigen Aufnahme. Mit Klick steht das Raster schon fest.
 const NS={name:'',MAX:600,lang:1200};
 
@@ -32,7 +32,7 @@ function nsNamenFeld(wert,fn){ const i=bdEl('input','bname'); i.id='bNsName'; i.
 
 // ---- Startfenster ----
 function nsStart(){ NS.name=''; bdFenster(t('band.neu'),k=>{ k.append(nsNamenFeld('',v=>NS.name=v)); const w=(id,key,fn)=>{ const b=bdEl('button','bzeile bweg'); b.id=id; b.append(bdEl('b','',t(key)),bdEl('span','',t(key+'Info'))); b.onclick=fn; k.append(b); };
-  w('bNsSpiel','neu.spielen',()=>nsSpielFenster({frei:true})); w('bNsDatei','neu.datei',()=>$('#bNsF').click()); w('bNsVorlage','neu.vorlage',()=>{ bdFensterZu(); BD.st=null; bdBlockAuf(null); }); }); }
+  w('bNsSpiel','neu.spielen',()=>nsSpielFenster({frei:true})); w('bNsDatei','neu.datei',()=>$('#bNsF').click()); w('bNsVorlage','neu.vorlage',async()=>{ bdFensterZu(); if(!await slVerlasse()) return; BD.st=null; bdBlockAuf(null); }); w('bNsLeer','neu.leer',()=>slLeer(NS.name)); }); }
 
 // ---- Weg 1: erste Spur ohne vorhandene Aufnahme ----
 // o: {frei: neues Stück, Akkorde schreibt die App; sonst hat das offene Stück schon einen Block, w: Klick, Tempo und Taktart vom letzten Versuch}
@@ -45,7 +45,7 @@ function nsSpielFenster(o){ const zu=!!BD.st&&!o.frei, K=zu?BD.B.kopf:null, m=bd
 const nsTon=(z,eins)=>klickPiep(UHR.ctx,z,BD.aus,eins?4000:3200,eins?.5:.32);
 function nsKlickProbe(){ const c=UHR.audio(); if(!c||BD.an) return; c.resume(); bsAusgang(); [0,1,2,3].forEach(k=>nsTon(c.currentTime+.08+k*.35,!k)); }
 // Der Player läuft dabei auf Stille: So gelten Vorzähler, Uhr, Laufzeit, Pegel und Stopp wie bei jeder anderen Spur
-async function nsAufnehmen(o){ if(BD.auf||bsAufStart.w) return; const w=o.w, c=UHR.audio(); if(!c) return; bdStopp(); const neu=!BD.st;
+async function nsAufnehmen(o){ if(BD.auf||bsAufStart.w||!await slVerlasse()) return; const w=o.w, c=UHR.audio(); if(!c) return; bdStopp(); const neu=!BD.st;
   if(neu){ const n=await nsName(NS.name); if(BD.st||BD.auf) return; BD.st=nsStueck(n,nsLeer(n,NS.MAX,w.bpm,w.nb)); BD.solo=null; BD.sb={}; }
   if(o.frei){ BD.B=bbLesen(nsLeer(BD.st.titel,NS.MAX,w.bpm,w.nb)); BD.S=bbBauen(BD.B); bdBlatt(); } const S0=BD.S, n=o.frei?Math.floor(NS.MAX*w.bpm/60/w.nb)*w.nb:Math.ceil(S0.schlaege/S0.nb)*S0.nb+S0.nb;
   BD.rate=1; BD.loop=null; BD.Z=w.klick?bbZeitenAusTempo(1,w.bpm,n):null; BD.buf=c.createBuffer(1,Math.ceil((w.klick?BD.Z[n]+.5:NS.MAX)*8000),8000); BD.pos=w.klick?BD.Z[0]:0;
@@ -70,7 +70,7 @@ function nsFehler(key){ bdFenster(t(key),nsOk); }
 
 // ---- Weg 2: Aufnahme wählen ----
 const nsLaenge=f=>new Promise(ok=>{ const a=new Audio(), u=URL.createObjectURL(f), z=v=>{ clearTimeout(tm); URL.revokeObjectURL(u); a.removeAttribute('src'); ok(v); }, tm=setTimeout(()=>z(null),4000); a.preload='metadata'; a.onloadedmetadata=()=>z(isFinite(a.duration)?a.duration:null); a.onerror=()=>z(null); a.src=u; });
-async function nsDatei(f){ if(!f) return; const n=(NS.name||'').trim(); nsWarte('band.laedt'); const len=await nsLaenge(f); if(len>NS.lang) return nsFehler('neu.zuLang');
+async function nsDatei(f){ if(!f||!await slVerlasse()) return; const n=(NS.name||'').trim(); nsWarte('band.laedt'); const len=await nsLaenge(f); if(len>NS.lang) return nsFehler('neu.zuLang');
   const titel=await nsName(n||f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ')), st=nsStueck(titel,nsLeer(titel,len||60,100,4)), p={id:uid(),typ:'band-aufnahme',name:f.name,mime:f.type||'audio/mpeg'}; st.spuren=[p];
   try{ await BA.put('klang:'+p.id,new Blob([await f.arrayBuffer()],{type:p.mime})); st.rev=1; st.geaendert=new Date().toISOString(); await BA.put('stueck:'+st.id,st); }catch(e){ await BA.del('klang:'+p.id).catch(()=>{}); return nsFehler('band.speicherFehler'); }
   nsBleib(); await bdOeffne(st.id); if(!BD.st||BD.st.id!==st.id) return; if(!BD.buf){ await bdEndgueltig(st); await bdListe(); return nsFehler('band.klangFehler'); } await nsPruefe({nb:4}); }
@@ -90,10 +90,9 @@ function nsFertigFenster(o,A,p){ const st=BD.st, R=p&&p.R, nochNeu=!o||o.frei; l
   bdFenZu=()=>{ BD.pruef=false; if(an) bdStopp(); bsMerkFertig(); if(BD.st!==st||BD.auf) return; setTimeout(()=>{ if(BD.st!==st||BD.auf||BD.v!=='spiel'||$('#bFen').classList.contains('on')) return; bdHinweis(); if(R&&BD.Z&&!S.nsHilfe){ S.nsHilfe=1; save(); bdSag(t('neu.weiter')); } },50); }; }
 async function nsVerwerfen(o){ const st=BD.st; bdFensterZu(); bdStopp(); if(!o||o.frei){ st.weg=new Date().toISOString(); await bdSichern(); return bdListe(); } const p=st.spuren.find(q=>q.typ==='band-aufnahme'); if(p){ st.spuren=st.spuren.filter(q=>q!==p); (st.papier=st.papier||[]).push(nsAlt(p)); } st.zeiten=null; st.dauer=null; await bdSichern(); return bdOeffne(st.id); }
 
-// Aus Akkorde heraus: offenes Blatt sichern, in die Band wechseln, Startfenster zeigen. Vorbereitet für die gemeinsame Stückeliste, noch an keinem Knopf (Manu fragen)
-async function nsAusAkkorden(){ if(CH.mic) return cMsg(t('speichern.erstStop')); if(CH.spur) return cMsg(t('tab.gehtNicht')); if(!await esVerlassen()) return; if(CH.ev.length&&await NF.save(true)===false) return cMsg(t('speichern.fehler')); $('#ksheet').classList.remove('on'); if($('#chords').classList.contains('on')) stopChords(); esBandZeigen(); await bdListe(); nsStart(); }
-
 // ---- Sprache (im geöffneten Stück) ----
-function nsBefehl(r){ if(!/(^|\s)(ein )?neue[sn]? (stück|lied|song)\b/.test(r)) return null; BV.weiter=false; const spiel=/einspiel|aufnehm|erste spur/.test(r), vor=/vorlage|block/.test(r); setTimeout(async()=>{ await bdListe(); nsStart(); if(spiel) nsSpielFenster({frei:true}); else if(vor) $('#bNsVorlage').click(); },350); return t('band.neu'); }
+function nsBefehl(r){ if(/^\W*(öffne |ein )?(neues )?leere[sn]? (blatt|stück)\W*$/.test(r)){ BV.weiter=false; setTimeout(async()=>{ await bdListe(); slLeer(''); },350); return t('neu.leer'); }
+  if(/^\W*(zeig |zeige |öffne )?(mir )?(die |meine |alle )?(stücke|stückliste|lieder|songs)( zeigen| öffnen| anzeigen)?\W*$|^\W*(anderes )?(stück|lied|song) (wechseln|öffnen)\W*$/.test(r)){ BV.weiter=false; setTimeout(bdListe,350); return t('stuecke.titel'); }
+  if(!/(^|\s)(ein )?neue[sn]? (stück|lied|song)\b/.test(r)) return null; BV.weiter=false; const spiel=/einspiel|aufnehm|erste spur/.test(r), vor=/vorlage|block/.test(r); setTimeout(async()=>{ await bdListe(); nsStart(); if(spiel) nsSpielFenster({frei:true}); else if(vor) $('#bNsVorlage').click(); },350); return t('band.neu'); }
 
 $('#bNsF').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; nsDatei(f); };

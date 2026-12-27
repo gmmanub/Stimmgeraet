@@ -43,14 +43,14 @@
    "id": "oeffnen",
    "kap": "start",
    "titel": "Ein Stück öffnen",
-   "kurz": "Alle Stücke liegen im Bereich „Band“ auf deinem Handy.",
+   "kurz": "Alle Stücke stehen in einer Liste, in „Band“ und in „Akkorde“ dieselbe.",
    "ort": "spiel",
    "schritte": [
     {
      "t": "Auf dem Startbildschirm „Band“ antippen."
     },
     {
-     "t": "Das Stück antippen. Die Aufnahme braucht einen Moment."
+     "t": "Das Stück antippen. Die Aufnahme braucht einen Moment. „⋯“ daneben: in Akkorde öffnen, umbenennen, löschen."
     },
     {
      "t": "„Play“ antippen.",
@@ -64,7 +64,7 @@
     "stück auswählen",
     "stück wechseln"
    ],
-   "tipp": "Mit der Zurück-Taste kommst du jederzeit eine Ebene zurück.",
+   "tipp": "In Akkorde öffnest du die Liste mit dem Stücknamen oben. „nur Akkorde“ heißt: Das Stück war noch nicht in der Band.",
    "schnell": true,
    "bild": "liste"
   },
@@ -952,7 +952,7 @@
    "id": "neu",
    "kap": "anlegen",
    "titel": "Ein neues Stück anlegen",
-   "kurz": "Drei Wege: selbst einspielen, eine Aufnahme wählen oder eine Vorlage einfügen. Danach ist es immer dasselbe Stück.",
+   "kurz": "Vier Wege: selbst einspielen, eine Aufnahme wählen, eine Vorlage einfügen oder ein leeres Blatt.",
    "ort": "liste",
    "schritte": [
     {
@@ -969,7 +969,10 @@
      "t": "„Vorlage einfügen“: der Block aus dem Chat mit Claude. Die Aufnahme kommt dazu, als Datei oder selbst eingespielt."
     },
     {
-     "t": "Kurz anhören: Sitzt die 1? Tempo, Taktart und die 1 stellst du gleich um, dann „Passt“."
+     "t": "„Leeres Blatt“: Du schreibst die Akkorde selbst, ohne Aufnahme. Es öffnet sich in Akkorde."
+    },
+    {
+     "t": "Nach einer Aufnahme kurz anhören: Sitzt die 1? Tempo, Taktart und die 1 stellst du gleich um, dann „Passt“."
     }
    ],
    "fragen": [
@@ -1136,7 +1139,7 @@
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Stück löschen: im Stück das Menü ⋯ öffnen, ganz unten."
+     "t": "Stück löschen: in der Stückliste „⋯“ neben dem Stück, oder im Stück das Menü ⋯, ganz unten."
     },
     {
      "t": "Zurückholen: „Papierkorb“ unter der Stückliste oder unter den Spuren."
@@ -1412,11 +1415,11 @@
    "oeffnen"
   ],
   "#bNeu": [
-   "Legt ein neues Stück an: selbst einspielen, Aufnahme wählen oder Vorlage einfügen.",
+   "Legt ein neues Stück an: selbst einspielen, Aufnahme wählen, Vorlage einfügen oder leeres Blatt.",
    "neu"
   ],
   "#bLaden": [
-   "Öffnet eine Stück- oder Spur-Datei von der Band.",
+   "Öffnet eine Stück- oder Spur-Datei von der Band oder ein gespeichertes Akkord-Blatt.",
    "laden"
   ],
   ".bstueck": [
