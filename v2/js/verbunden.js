@@ -17,7 +17,7 @@ function vbLese(V,d){ d=d||0; const z=x=>typeof x==='number'&&isFinite(x), ok=k=
 function vbRaus(d){ const r=x=>Math.round((x-(d||0))*1e4)/1e4; return CH.verb.map(g=>({id:g.id,soll:g.soll,orte:g.orte.map(o=>({a:r(o.a),b:r(o.b),t:Object.fromEntries(Object.entries(o.t).map(([k,x])=>[k,r(x)])),w:o.w,h:o.h.map(r)}))})); }
 
 // ---- Vergleichen ----
-const vbInhalt=e=>e.type==='note'?['n',e.s,e.f,e.art||'pick'].join(','):[e.type,e.r,e.qi??'',e.bass??'',(e.f||[]).join('.')].join(',');
+const vbInhalt=e=>e.type==='note'?['n',e.s,e.f,e.art||'pick'].join(','):[e.type,e.r,e.qi??'',e.bass??'',(e.f||[]).join('.')].concat(e.nm||[]).join(',');
 const vbZaehlt=e=>!(CH.spur&&e.echo&&!spFest(e)); // gezeigte Echos einer Band-Spur gehören nicht zum Inhalt
 const vbDrin=(o,ev)=>ev.filter(e=>e.t>=o.a-VB_TOL&&e.t<o.b-VB_TOL&&vbZaehlt(e));
 // Was ist an diesem Ort anders als gemeinsam festgelegt?
@@ -55,23 +55,23 @@ const vbName=e=>e.type==='note'?'n'+e.m:'c'+e.r;
 // Gruppen der Vorlage (gleichzeitig Angeschlagenes) der Reihe nach den Anschlägen am Ziel zuordnen: jeder höchstens einmal, Reihenfolge bleibt.
 // Ein Durchgang liegt manchmal einen halben oder ganzen Schlag neben dem Taktstrich, darum wird ein Versatz um ±½ und ±1 Schlag mitgesucht (±1 seit 2.6.2, gemessen an den Strophen von „don’t“).
 // Nur soweit die Töne dann noch in einem Takt des Blatts liegen, sonst wären sie unsichtbar.
-function vbLege(G,Z,T,E){ const nb=Z[0].g.beats, zeit=p=>{ let i=Math.floor(p/nb+1e-6); i=clamp(i,0,Z.length-1); const b=Z[i]; return b.a+(p-i*nb)/nb*(b.b-b.a); }, pos=x=>{ let i=Z.findIndex(b=>x<b.b); if(i<0) i=Z.length-1; return i*nb+(x-Z[i].a)/(Z[i].b-Z[i].a)*nb; };
+function vbLege(G,Z,T,E){ const nurAkk=g=>!!CH.stk&&g.L.every(x=>x.e.type!=='note'); if(G.every(nurAkk)) T=[]; /* Band-Stück: Akkorde liegen musikalisch, nicht auf dem Schlagzeug */ const nb=Z[0].g.beats, zeit=p=>{ let i=Math.floor(p/nb+1e-6); i=clamp(i,0,Z.length-1); const b=Z[i]; return b.a+(p-i*nb)/nb*(b.b-b.a); }, pos=x=>{ let i=Z.findIndex(b=>x<b.b); if(i<0) i=Z.length-1; return i*nb+(x-Z[i].a)/(Z[i].b-Z[i].a)*nb; };
   const O=T.map(x=>({t:x,p:pos(x),n:new Set(E.filter(e=>Math.abs((e.tr??e.t)-x)<.09).map(vbName))})), N=G.length, M=O.length;
   const lauf=v=>{ const C=[new Float64Array(M+1)], W=[]; for(let i=1;i<=N;i++){ const g=G[i-1], c=C[i]=new Float64Array(M+1), w=W[i]=new Uint8Array(M+1), a=Math.floor(g.p/nb+1e-6)*nb; c[0]=i; for(let j=1;j<=M;j++){ let k=c[j-1], q=1; if(C[i-1][j]+1<k){ k=C[i-1][j]+1; q=2; } const x=O[j-1].p-v, d=Math.abs(x-g.p); // nur Anschläge im selben Takt
           if(d<=VB_R&&x>=a-.15&&x<a+nb-.05){ let y=C[i-1][j-1]+d/VB_R*d/VB_R; if(g.n.some(s=>O[j-1].n.has(s))) y-=.6; if(y<k){ k=y; q=3; } } c[j]=k; w[j]=q; } }
     const m=new Array(N).fill(-1); let i=N, j=M; while(i>0){ if(!j||W[i][j]===2){ i--; continue; } if(W[i][j]===3){ m[i-1]=j-1; i--; } j--; } return {k:C[N][M]+(v?3:0),m,v}; };
   const R=sheetGrids().map(g=>[g.lines[0],gridBis(g)]), geht=v=>!v||[G[0],G[N-1]].every(g=>{ const x=zeit(g.p+v); return R.some(q=>x>=q[0]-1e-3&&x<q[1]-.03); }), best=[0,-.5,.5,-1,1].filter(geht).map(lauf).reduce((a,b)=>b.k<a.k-1e-9?b:a), v=best.v; let vor=-1e9;
-  G.forEach((g,i)=>{ const s=zeit(g.p+v), i0=Math.floor(g.p/nb+1e-6), a=zeit(i0*nb+v), e=zeit((i0+1)*nb+v)-VB_TOL-.01, o=best.m[i]>=0?O[best.m[i]].t:null; let x=o!=null?vbRast(o,s):s; if(x<vor+.02&&o!=null) x=o; g.t=clamp(Math.max(x,vor+.02),CH.spur?a-.15*(e-a)/nb:a,Math.max(a,e)); /* Band-Spur: ein zu früh gespielter erster Ton bleibt, wo er ist */ g.fehlt=o==null; vor=g.t; }); return {v,zeit}; }
+  G.forEach((g,i)=>{ const s=zeit(g.p+v), i0=Math.floor(g.p/nb+1e-6), a=zeit(i0*nb+v), e=zeit((i0+1)*nb+v)-VB_TOL-.01, o=best.m[i]>=0&&!nurAkk(g)?O[best.m[i]].t:null; let x=o!=null?vbRast(o,s):s; if(x<vor+.02&&o!=null) x=o; g.t=clamp(Math.max(x,vor+.02),CH.spur?a-.15*(e-a)/nb:a,Math.max(a,e)); /* Band-Spur: ein zu früh gespielter erster Ton bleibt, wo er ist */ g.fehlt=o==null&&!nurAkk(g); vor=g.t; }); return {v,zeit}; }
 // Einzelner Ton/Akkord von Ort A nach B: zwischen seinen Nachbarn, dort auf den gehörten Anschlag
-function vbZeitFuer(x,A,B){ const beat=(B.b-B.a)/(vbSchlaege(B)||4), D=vbDrin(B,CH.ev), at=k=>D.find(e=>e.vk===k), F=vbDrin(A,CH.ev).filter(e=>e!==x&&e.vk&&!e.vn&&at(e.vk)); const zu=F.find(e=>Math.abs(e.t-x.t)<.03); if(zu) return {t:at(zu.vk).t};
+function vbZeitFuer(x,A,B){ if(CH.stk&&x.type!=='note'){ const q=bbPos(BD.Z,x.t)-bbPos(BD.Z,A.a)+bbPos(BD.Z,B.a), r=Math.round(q*2)/2; return {t:bbZeit(BD.Z,Math.abs(q-r)<.12?r:q)}; } const beat=(B.b-B.a)/(vbSchlaege(B)||4), D=vbDrin(B,CH.ev), at=k=>D.find(e=>e.vk===k), F=vbDrin(A,CH.ev).filter(e=>e!==x&&e.vk&&!e.vn&&at(e.vk)); const zu=F.find(e=>Math.abs(e.t-x.t)<.03); if(zu) return {t:at(zu.vk).t};
   let l=[A.a,B.a], r=[A.b,B.b]; F.forEach(e=>{ const q=[e.t,at(e.vk).t]; if(e.t<x.t&&q[1]>=l[1]) l=q; }); F.forEach(e=>{ const q=[e.t,at(e.vk).t]; if(e.t>x.t&&e.t<r[0]&&q[1]>l[1]) r=q; });
   const s=l[1]+(r[0]-l[0]>1e-6?(x.t-l[0])/(r[0]-l[0])*(r[1]-l[1]):0), von=l[0]===A.a?B.a-.05:l[1]+.04, bis=r[0]===A.b?B.b-.05:r[1]-.04, H=vbGehoert(von,bis,B.h); let o=null, bd=Math.min(VB_R*beat,.3); H.forEach(h=>{ const d=Math.abs(h-s); if(d<bd){ bd=d; o=h; } });
   if(o!=null) return {t:clamp(vbRast(o,s),B.a,B.b-VB_TOL-.01)}; const q=CH.spur||!CH.grids.length?s:snapT(s,4); return {t:clamp(Math.abs(q-s)<=.06?q:s,B.a,B.b-VB_TOL-.01),fehlt:vbKlang(B.a,B.b)}; }
 const vbSchlaege=o=>{ const m=(o.a+o.b)/2, b=sheetBars().find(b=>m<b.b); return b?b.g.beats*(o.b-o.a)/(b.b-b.a):4; };
 const vbKlang=(a,b)=>PL.src.some(s=>s.t0<b&&s.t0+s.n/s.sr>a)||(CH.onsets||[]).some(x=>x>=a&&x<b); // ohne Aufnahme gibt es nichts zu hören, also auch nichts zu prüfen
 const vbPruefen=e=>{ e.chk=true; e.chkWhy=t('verb.keinAnschlag'); };
-function vbNeuer(e,x){ const n=JSON.parse(JSON.stringify(e)); ['tr','learned','lid','eid','part','abPass','ab','chk','chkWhy','echo','la','lm','lk','lg','orig','origM'].forEach(k=>delete n[k]); if(n.type!=='note') Object.assign(n,{orig:null,cn:null,pf:null}); return Object.assign(n,{t:x,edited:true,added:true}); }
-const VB_FELD=['type','s','f','m','key','art','r','qi','bass','voiSet','vi'];
+function vbNeuer(e,x){ const n=JSON.parse(JSON.stringify(e)); ['tr','learned','lid','eid','part','abPass','ab','chk','chkWhy','echo','la','lm','lk','lg','orig','origM','sid'].forEach(k=>delete n[k]); if(n.type!=='note') Object.assign(n,{orig:null,cn:null,pf:null}); return Object.assign(n,{t:x,edited:true,added:true}); }
+const VB_FELD=['type','s','f','m','key','art','r','qi','bass','voiSet','vi','nm','roh','rk','an'];
 function vbInhaltNach(e,z){ VB_FELD.forEach(k=>{ if(e[k]===undefined) delete z[k]; else z[k]=Array.isArray(e[k])?e[k].slice():e[k]; }); if(z.type!=='note'){ z.cn=null; z.pf=null; } z.edited=true; }
 
 // ---- Verbinden: n Takte ab Takt z sind wie die n Takte ab Takt q (0 = erster) ----

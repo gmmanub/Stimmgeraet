@@ -174,7 +174,7 @@ function placeSeq(p,s,seq){ const B=sheetBars(), beat=B.length?(B[0].b-B[0].a)/B
   CH.ev.sort((a,b)=>a.t-b.t); return {n:seq.length,hit}; }
 function setNoteAt(p,s,f,art){ const t=snapT(timeOf(p),4), m=OPEN_M[s]+f; snap(); CH.ev=CH.ev.filter(o=>!(o.type==='note'&&o.s===s&&Math.abs(o.t-t)<0.03));
   CH.ev.push({t,type:'note',s,f,m,key:'note|'+m,art:art||'pick',edited:true,added:true}); CH.ev.sort((a,b)=>a.t-b.t); }
-function setChordAt(p,c,pEnd){ const B=sheetBars(), beat=B.length?(B[0].b-B[0].a)/B[0].g.beats:0.5; let t=timeOf(p); const o=nearOnset(t,beat*0.45); if(o!=null) t=o; t=snapT(t,2); snap();
+function setChordAt(p,c,pEnd){ const B=sheetBars(), beat=B.length?(B[0].b-B[0].a)/B[0].g.beats:0.5; let t=timeOf(p); const o=CH.stk?null:nearOnset(t,beat*0.45); if(o!=null) t=o; t=snapT(t,2); snap();
   const end=pEnd!=null?timeOf(pEnd)-0.02:t+0.05; CH.ev=CH.ev.filter(x=>!(x.type!=='note'&&x.t>=t-beat*0.3&&x.t<Math.max(end,t+beat*0.3)));
   const ev={t,type:'chord',r:c.r,qi:c.qi,key:'chord|'+c.r+'|'+c.qi,orig:null,bass:c.bass,cn:null,pf:null,edited:true,added:true}; ev.f=evFrets(ev); CH.ev.push(ev); CH.ev.sort((a,b)=>a.t-b.t); }
 const SN=['tiefe E','A-Saite','D-Saite','G-Saite','B-Saite','hohe e'];
@@ -210,7 +210,7 @@ function voxPart(t){ let k=null,name=null; for(const [key,nm,re] of TEILW){ if(n
     const p0=P.find(x=>x.abPass===ps[pass-1]), p1=P.find(x=>x.abPass===ps[pass]); a=barA(p0.t); if(p1) e=barA(p1.t); txt=lab+', '+pass+'. Durchlauf'; }
   return {a,e,txt}; }
 // Weitere Befehle, jeweils dieselbe Funktion wie der Knopf
-function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r; }
+function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r; } { const r=esSprache(t); if(r) return r; }
   if(/HINW(NEXT|PREV)/.test(t)){ const L=CH.ev.filter(e=>e.chk).sort((a,b)=>a.t-b.t); if(!L.length) return {ok:1,txt:'Keine Hinweise (mehr) da',nosnap:1};
     const ref=CH.hintT??-1, nx=/NEXT/.test(t)?(L.find(e=>e.t>ref+1e-3)||L[0]):([...L].reverse().find(e=>e.t<ref-1e-3)||L[L.length-1]); const why=nx.chkWhy||'';
     CH.hintT=nx.t; if(CH.edm) setEditMode(false); openEdit(nx); const k=sheetBars().findIndex(b=>nx.t>=b.a-1e-3&&nx.t<b.b); return {ok:1,txt:'Hinweis in Takt '+(k+1)+(why?' · '+why:'')+' · noch '+(L.length-1),nosnap:1}; }

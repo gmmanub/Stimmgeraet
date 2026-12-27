@@ -194,7 +194,7 @@ const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
     return (o.song?o.song.id+(o.song.name||''):'')+':'+o.ev.length+':'+(a>>>0).toString(36)+(b>>>0).toString(36); },
   blattSig(){ return this.abdruck({verb:CH.verb,ev:CH.ev,grids:CH.grids,ablauf:S.ablauf,ablaufOn:S.ablaufOn,song:CH.song})+':'+PL.src.length; },
   // Rückgabe: true = liegt sicher, false = Fehlschlag, undefined = nichts zu tun
-  async save(force){ if(CH.spur) return spSichern(); if(this.busy) return; if(!CH.ev.length&&!PL.src.length) return; // leeres Blatt überschreibt keine Sicherung
+  async save(force){ if(CH.spur) return spSichern(); if(CH.stk) return esSichern(); if(this.busy) return; if(!CH.ev.length&&!PL.src.length) return; // leeres Blatt überschreibt keine Sicherung
     if(this.offer){ this.offer=null; const y=$('#nfYes'); if(y) $('#cbanner').classList.remove('on'); } // neu aufgenommen statt wiederhergestellt: die neue Sitzung wird gesichert
     const id=this.ensure(), sig=this.blattSig(); if(!force&&(this.laeuft||(sig===this.sig&&!(this.kAb&&Date.now()>this.kAb)))) return;
     // Inhalt sofort festhalten: Während geschrieben wird, kann schon ein anderes Stück offen sein
@@ -204,8 +204,8 @@ const NF={db:null,sig:'',ksig:'',offer:null,busy:false,mig:null,
       const ks=id+'|'+src.map(s=>s.t0.toFixed(3)+':'+s.n).join(','); let kl=ks===this.ksig; if(!kl&&(force||Date.now()>=this.kAb)){ this.ksig=ks; kl=await this.put('klang:'+id,{codec:'pcm16',sig:ks,src:src.map(s=>{ const x=plSamples(s), q=new Int16Array(x.length); for(let i=0;i<x.length;i++) q[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))); return {t0:s.t0,sr:s.sr,pcm:q}; })}); this.kAb=kl?0:Date.now()+60000; if(!kl&&this.ksig===ks) this.ksig=''; }
       if(kl) eintrag.klang=src.length>0; const a=await this.setEntry(Object.assign(eintrag,n)), b=!this.cur()||this.cur()===id?await this.put('aktuell',id):true; ok=ok&&kl&&a&&b; }catch(e){ ok=false; }finally{ this.laeuft--; } return ok; },
   // Zurücksetzen: nur das offene Stück leeren (Name und frühere Stände bleiben)
-  async clearCur(){ const id=this.cur(); if(!id) return; await this.del('blatt:'+id); await this.del('klang:'+id); await this.setEntry({id,nA:0,nT:0,klang:false}); },
-  async check(){ if(CH.ev.length||CH.mic||CH.spur) return; await this.migrate(); const id=await this.get('aktuell'); if(!id) return; let b=null; try{ b=await this.get('blatt:'+id); }catch(e){}
+  async clearCur(){ const id=this.cur(); if(!id||CH.stk) return; await this.del('blatt:'+id); await this.del('klang:'+id); await this.setEntry({id,nA:0,nT:0,klang:false}); },
+  async check(){ if(CH.ev.length||CH.mic||CH.spur||CH.stk) return; await this.migrate(); const id=await this.get('aktuell'); if(!id) return; { const l=await esAbgleich(), e=l.find(x=>x.id===id); if(e&&e.weg) return; if(e&&e.band&&await esLink(e)){ if(!CH.ev.length&&!CH.mic&&$('#chords').classList.contains('on')) await esOeffne(e); return; } } let b=null; try{ b=await this.get('blatt:'+id); }catch(e){}
     if(!b||!b.ev||!b.ev.length){ const e=(await this.list()).find(x=>x.id===id); if(e&&!CH.song){ CH.song=Object.assign(this.newSong(e.name),{id:e.id,created:e.created}); if(typeof KS!=='undefined') KS.ui(); } return; }
     this.offer=b; if(S.nfAuto!==false){ await this.restore(); const bn=$('#cbanner'); if(bn.classList.contains('on')){ const n=document.createElement('button'); n.className='mini'; n.id='nfLeer'; n.textContent=t('stuecke.leerStarten'); n.style.marginLeft='6px'; n.onclick=()=>$('#creset').click(); bn.appendChild(n); } return; } // Manu 14.11.: automatisch zurückholen (kein Angebot mehr); „Leer starten“ = Reset
      const nn=this.counts(b.ev), d=new Date(b.when), w=d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});

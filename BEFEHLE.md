@@ -125,7 +125,7 @@ Strophe: Em9 4, C2 4, mal 3, Em9 4, C2 2
 Refrain: C2 2, G 4, D 2 Takte
 Outro: G 4, Pause 4
 Ablauf: Intro, Strophe, Refrain, Strophe, Refrain, Outro
-Text Strophe 1: [Em9]Erste Zeile vom [C2]Lied / [Em9]zweite Zeile vom [C2]Lied
+Text Strophe 1: [Em9]Erste Zeile vom [C2]Lied / [Em9]zweite Zeile vom [C2]Lied / [Em9]dritte Zeile vom [C2]Lied / [Em9]vierte Zeile vom [C2]Lied
 Griff C2: 870080
 Griff Em/A: x02033
 ```
@@ -139,6 +139,7 @@ Griff Em/A: x02033
 - Die Zahl zählt Schläge. **Zwischen Akkord und Zahl steht immer ein Leerzeichen** (`C2 4`). Die Kurzform `Em2` aus v1 gilt in v2 nicht, sonst wäre `C2` zweideutig.
 - `mal 3` wiederholt alles davor seit dem letzten `mal`; danach dürfen weitere Akkorde folgen (`Em9 4, C2 4, mal 3, Em9 4, C2 2`).
 - `Pause 4` = Schläge ohne Akkord.
+- **Ein Durchgang ist anders (seit App 2.7):** `Strophe 2: Em9 4, G 4, …` gilt nur für den zweiten Durchgang, `Strophe:` für alle übrigen. Der Text (`Text Strophe 2`) richtet sich nach dieser Zeile. Die App schreibt solche Zeilen selbst, wenn du in Akkorde „Nur hier“ wählst.
 - Ein Teil darf mitten im Takt beginnen (Auftakt); Taktstriche zählen durch das ganze Stück.
 - Auch eigene Akkordnamen sind erlaubt (`C2`, `A9sus`, `D11/A`, `Em/A`), wenn es eine `Griff`-Zeile dazu gibt.
 
@@ -164,6 +165,7 @@ Griff Em/A: x02033
 - `Lead aufnehmen` · `Leadgitarre stumm` · `Band laut` · `Spuren`
 - `Lead fertig` · `Lead kleiner speichern` · `Platz sparen` (fragt nach, dann „Fertig – Platz sparen“)
 - `Mikrofon Spark` · `Mikrofon USB` · `Handymikrofon` · `Mikrofon automatisch` · `Mikrofon` (öffnet das Aufnahme-Fenster)
+- `In Akkorde öffnen` · `Akkorde bearbeiten` (dasselbe Stück in der Akkord-Ansicht, dort zurück mit `zurück zur Band` oder `in Band öffnen`)
 - `Lied stimmen` (wie `Stimmgerät`: öffnet es mit dem Kammerton der Aufnahme)
 - `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`
 - `Noch mal` (= letzten Versuch in den Papierkorb legen und dieselbe Stelle gleich neu aufnehmen; auch `neuer Versuch`, `noch einmal aufnehmen`)

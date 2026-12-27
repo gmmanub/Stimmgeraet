@@ -259,7 +259,8 @@
     "„Noch mal“: letzten Versuch weglegen und gleich neu aufnehmen",
     "„Kommentar zu Takt 12“, „Bühnenansicht“, „Stimmgerät“, „Mikrofon Spark“, „Mikrofon automatisch“",
     "„Tab an“, „Tab von Lead“, „Lead-Tab bearbeiten“, „Metronom 90“",
-    "„Lead fertig“ oder „Platz sparen“: Spur kleiner speichern, „Alles sichern“"
+    "„Lead fertig“ oder „Platz sparen“: Spur kleiner speichern, „Alles sichern“",
+    "„In Akkorde öffnen“: Akkorde dieses Stücks bearbeiten"
   ],
   "band.f.version": "Die erste Zeile muss „befehle v2“ heißen",
   "band.f.doppelpunkt": "Hier fehlt ein Doppelpunkt: {w}",
@@ -624,5 +625,26 @@
   "band.kleinSchon": "{n} ist schon klein gespeichert",
   "band.kleinGehtNicht": "Dieser Browser kann Spuren nicht kleiner speichern",
   "band.kleinFehler": "{n} blieb, wie sie war: Verkleinern hat nicht geklappt",
-  "band.kleinWelche": "Welche Spur? Bei der Spur auf ⋯ tippen"
+  "band.kleinWelche": "Welche Spur? Bei der Spur auf ⋯ tippen",
+  "es.inBand": "In Band öffnen",
+  "es.inAkkorde": "In Akkorde öffnen",
+  "es.akkorde": "Akkorde",
+  "es.erstTakte": "Für die Akkord-Ansicht braucht das Stück zuerst Takte.",
+  "es.unsicher": "im Blatt mit Fragezeichen",
+  "es.hinweis": "Dasselbe Stück wie in der Band. Was du hier änderst, gilt auch dort.",
+  "es.hinten": "Akkorde hinter dem letzten Takt des Stücks werden nicht gespeichert.",
+  "es.fehler": "Das ließ sich nicht übernehmen, das Stück ist unverändert.",
+  "es.uebernommen": "Akkorde geändert",
+  "es.zurueck": "Zurücknehmen",
+  "es.leer": "Das Blatt ist noch leer. Nimm zuerst etwas auf.",
+  "es.keinTakt": "Dafür braucht das Stück einen erkannten Takt.",
+  "es.taktart": "Das Stück wechselt die Taktart, das kann die Band-Ansicht noch nicht.",
+  "es.wandelt": "Wird für die Band vorbereitet …",
+  "es.spurName": "Aufnahme aus Akkorde",
+  "es.loeschenFrage": "„{name}“ löschen? Es verschwindet auch in der Band und liegt dort 30 Tage im Papierkorb. Der alte Stand von vor dem Wechsel in die Band bleibt erhalten.",
+  "es.geloescht": "„{name}“ liegt im Papierkorb der Band",
+  "es.vonSelbst": "Das Stück wird von selbst gesichert",
+  "es.gehtNicht": "Das geht nicht, solange ein Band-Stück offen ist",
+  "es.imStueck": "Im Stück",
+  "akk.aehnlich": "Ähnlich klingend"
 }

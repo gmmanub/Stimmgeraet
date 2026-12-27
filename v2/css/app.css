@@ -381,3 +381,7 @@ html.crec #newver,html.ced #newver{display:none!important}
 #cedWieW .clab{font-size:14px}#cedVor:not([hidden]),#cverbJa{border-color:color-mix(in oklab,var(--acc) 55%,var(--line))!important}#cedVor[hidden]+#cedWieX{grid-column:1/-1}
 .cverb{display:none;flex-direction:column;gap:8px;width:100%;max-width:680px;margin:0 auto;padding:10px 12px 8px;border-top:1px solid var(--line);background:var(--bg)}.cverb.on{display:flex}#chords:is(.edm,.rec) .cverb{display:none}
 .cverb p{font-size:15px;line-height:1.35;color:var(--text)}.cverb button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:15px;color:var(--text)}
+
+/* Akkord-Ansicht zeigt ein Band-Stück (js/ein-stueck.js) */
+#chords.stk :is(#ccap,#cmStaende,#cmCapSave,#cmRestore,#creset,#ctempo,#cmTempo){display:none!important}#chords.stk.vband :is(#csong,#cmStuecke,#cmSLoad){display:none}
+#chords.stk :is(#cplay,#cmic){visibility:hidden}#chords.stk.vband #cmic{display:none}#chords.stk.vband #cspFertig{display:flex}

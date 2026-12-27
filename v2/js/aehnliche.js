@@ -47,7 +47,7 @@ $('#cstrip').addEventListener('click',e=>{ if(DR.justDragged||performance.now()<
     else t=Math.max(0,(x-40)/LAY.px);
     t=snapT(t,2); const ex=CH.ev.find(y=>y.type!=='note'&&Math.abs(y.t-t)<0.03); if(ex){ openEdit(ex); return; }
     emptyTap(()=>{ snap(); const pv=bpChordAt(t)||{r:7,qi:0};
-      const ev={t,type:'chord',r:pv.r,qi:pv.qi??0,key:'chord|'+pv.r+'|'+(pv.qi??0),orig:null,bass:null,cn:null,pf:null,edited:true,added:true}; ev.f=evFrets(ev);
+      const ev=Object.assign({t,type:'chord',r:pv.r,qi:pv.qi??0,key:'chord|'+pv.r+'|'+(pv.qi??0),orig:null,bass:pv.nm?pv.bass:null,cn:null,pf:null,edited:true,added:true},esErbe(pv)); ev.f=evFrets(ev);
       CH.ev.push(ev); CH.ev.sort((a,b)=>a.t-b.t); CH.stripKey=''; openEdit(ev); }); return; }
   // Tippen auf eine leere Stelle einer Saite: dort einen Ton eintragen (Bund danach wählen)
   const st=e.target.closest('[data-str]'); if(!st||CH.mic){ if(!CH.mic) emptyTap(null); return; }
@@ -73,21 +73,21 @@ $('#eChip').addEventListener('click',()=>{ const x=ED.ev; if(!x) return; snap();
   if(x.type==='note'){ let pv=null; for(let k=CH.ev.indexOf(x)-1;k>=0;k--){ const q=CH.ev[k]; if(q.type==='chord'){ pv=q; break; } } if(!pv) pv=lastChordEv();
     const r=pv&&pv.type==='chord'?pv.r:7, qi=pv&&pv.type==='chord'?pv.qi:0;
     ['m','s','art','origM','prevM','chordKey','bp','learned'].forEach(k=>delete x[k]);
-    Object.assign(x,{type:'chord',r,qi,bass:null,key:'chord|'+r+'|'+qi,orig:null,cn:null,pf:null,edited:true}); x.f=evFrets(x); }
+    Object.assign(x,{type:'chord',r,qi,bass:pv&&pv.nm?pv.bass:null,key:'chord|'+r+'|'+qi,orig:null,cn:null,pf:null,edited:true},esErbe(pv)); x.f=evFrets(x); }
   else { const f=(x.f||[]).slice(); let s0=f.findIndex(v=>v>=0); if(s0<0) s0=0; const fr=Math.max(0,f[s0]||0), m=OPEN_M[s0]+fr;
-    ['r','qi','bass','orig','cn','pf','vi','voiSet','beat'].forEach(k=>delete x[k]);
+    ['r','qi','bass','orig','cn','pf','vi','voiSet','beat','nm','roh','rk','an','sid','part'].forEach(k=>delete x[k]);
     Object.assign(x,{type:'note',m,s:s0,f:fr,key:'note|'+m,art:'pick',edited:true}); }
   renderEdit(); CH.stripKey=''; CH.key=''; });
 $('#esheet').addEventListener('click',e=>{if(e.target.id==='esheet') closeEdit();});
 $('#eSim').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||!ED.ev||b.dataset.cur) return; setEv(ED.ev,+b.dataset.r,+b.dataset.q,'chord'); renderEdit(); CH.stripKey=''; CH.key='';});
 $('#eRoot').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||!ED.ev) return; const x=ED.ev; setEv(x,+b.dataset.v,x.type==='chord'?x.qi:0,x.type==='power'?'power':'chord'); renderEdit(); CH.stripKey=''; CH.key='';});
 $('#eQual').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||!ED.ev) return; const x=ED.ev; if(b.dataset.v==='p') setEv(x,x.r,null,'power'); else setEv(x,x.r,+b.dataset.v,'chord'); renderEdit(); CH.stripKey=''; CH.key='';});
-$('#eBass').addEventListener('click',e=>{const b=e.target.closest('button'); const x=ED.ev; if(!b||!x||x.type!=='chord') return; snap(); const v=b.dataset.v;
+$('#eBass').addEventListener('click',e=>{const b=e.target.closest('button'); const x=ED.ev; if(!b||!x||x.type!=='chord') return; snap(); delete x.nm; const v=b.dataset.v;
   x.bass=v===''||+v===x.r?null:+v; x.f=evFrets(x); x.edited=true; renderEdit(); CH.stripKey=''; CH.key='';});
 $('#eVois').addEventListener('click',e=>{const b=e.target.closest('button'), x=ED.ev; if(!b||!x) return; snap(); const L=evVoicings(x); const i=+b.dataset.i; if(!L[i]) return; x.f=L[i].f; x.edited=true;
   // derselbe Akkord überall im Tab mit diesem Griff (nur wo nicht einzeln anders gewählt)
-  if(x.type==='chord'&&x.bass==null) CH.ev.forEach(y=>{ if(y!==x&&y.type==='chord'&&y.r===x.r&&y.qi===x.qi&&y.bass==null&&!y.voiSet) y.f=L[i].f; }); x.voiSet=true;
-  if(x.type==='chord'&&L.length>1){(S.voi||(S.voi={}))[x.r+'|'+QUAL[x.qi].id]=L[i].id; save(); if(CH.eng){CH.eng.pref=S.voi; if(lastChordEv()===x){CH.eng.vIdx=i;CH.eng.vLock=true;}}}
+  if(x.type==='chord'&&x.bass==null) CH.ev.forEach(y=>{ if(y!==x&&y.type==='chord'&&y.r===x.r&&y.qi===x.qi&&y.bass==null&&y.nm===x.nm&&!y.voiSet) y.f=L[i].f; }); x.voiSet=true;
+  if(!CH.stk&&x.type==='chord'&&L.length>1){(S.voi||(S.voi={}))[x.r+'|'+QUAL[x.qi].id]=L[i].id; save(); if(CH.eng){CH.eng.pref=S.voi; if(lastChordEv()===x){CH.eng.vIdx=i;CH.eng.vLock=true;}}}
   renderEdit(); CH.stripKey=''; CH.key='';});
 // Durchklicken: voriges/nächstes Element (Ton oder Akkord) in zeitlicher Reihenfolge
 function editStep(d){ const i=CH.ev.indexOf(ED.ev); const n=CH.ev[i+d]; if(!n) return; openEdit(n,true); }
@@ -122,7 +122,7 @@ $('#eDel').addEventListener('click',()=>{const x=ED.ev; if(!x) return; snap(); i
   if(x.type==='chord'&&x.beat&&x.cn&&x.pf&&!x.added){ LEARN.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),from:x.orig||x.key,to:{type:'drop'},cn:x.cn.map(v=>+v.toFixed(4)),pf:x.pf.map(v=>+v.toFixed(4)),d:Date.now(),src:'beat'}); saveLearn(); }
   if(i>=0){ CH.ev.splice(i,1);
     // Der nächste Akkord desselben Anschlags rückt auf den Platz des gelöschten (nicht bei Pro-Schlag-Akkorden: dort klingt der vorige weiter)
-    if(x.type!=='note'&&!x.beat) for(let k=i;k<CH.ev.length;k++){const y=CH.ev[k]; if(y.type==='note') continue; if(y.t-x.t<1.0) y.t=x.t; break;} }
+    if(x.type!=='note'&&!x.beat&&!CH.stk) for(let k=i;k<CH.ev.length;k++){const y=CH.ev[k]; if(y.type==='note') continue; if(y.t-x.t<1.0) y.t=x.t; break;} }
   closeEdit();});
 $('#eArt').addEventListener('click',e=>{const b=e.target.closest('button'); const x=ED.ev; if(!b||!x) return; snap(); x.art=b.dataset.a;
   // merken: gebundene Spieltechnik je Abstand zum vorigen Ton auf derselben Saite

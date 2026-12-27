@@ -1,8 +1,8 @@
 // =================== Bearbeiten ===================
 const ED={ev:null};
 const POWER=r=>{const rf=(r-4+12)%12; return rf<=7?[rf,rf+2,rf+2,-1,-1,-1]:[-1,(r-9+12)%12,(r-9+12)%12+2,(r-9+12)%12+2,-1,-1];};
-function evFrets(e){ const L=evVoicings(e); if(e.type==='chord'&&e.bass==null&&S.voi){ const id=S.voi[e.r+'|'+QUAL[e.qi].id]; const v=id&&L.find(x=>x.id===id); if(v) return v.f; } return L[0].f; }
-function evVoicings(e){ if(e.type==='power') return [{f:POWER(e.r),b:0,id:'p'}]; return e.bass!=null&&e.bass!==e.r?slashVoicings(e.r,e.qi,e.bass):voicings(e.r,e.qi); }
+function evFrets(e){ const L=evVoicings(e); if(!CH.stk&&e.type==='chord'&&e.bass==null&&S.voi){ const id=S.voi[e.r+'|'+QUAL[e.qi].id]; const v=id&&L.find(x=>x.id===id); if(v) return v.f; } return L[0].f; }
+function evVoicings(e){ if(CH.stk) return esGriffe(e); if(e.type==='power') return [{f:POWER(e.r),b:0,id:'p'}]; return e.bass!=null&&e.bass!==e.r?slashVoicings(e.r,e.qi,e.bass):voicings(e.r,e.qi); }
 // Griffe mit anderem Basston (D/F♯ = 2x0232, G/B = x20003, C/E = 032010): passende vorhandene Griffe, sonst Basston auf E-, A- oder D-Saite setzen
 function slashVoicings(r,qi,b){ const base=voicings(r,qi), out=[], seen=new Set(), add=f=>{ const id=f.join(); if(seen.has(id)) return; seen.add(id); out.push({f,b:0,id}); };
   const low=f=>{ for(let s=0;s<6;s++) if(f[s]>=0) return (OPEN_STR[s]+f[s])%12; return null; };
@@ -28,8 +28,8 @@ function similar(e){
 const pcsKey=(r,qi)=>QUAL[qi].iv.map(k=>(r+k)%12).sort((a,b)=>a-b).join(',');
 function preferName(c){ if(!c||c.type!=='chord'||c.qi==null) return c; const p=(S.alias||{})[pcsKey(c.r,c.qi)]; if(p&&(p.r!==c.r||p.qi!==c.qi)){ c.r=p.r; c.qi=p.qi; c.key='chord|'+p.r+'|'+p.qi; if(c.bass===c.r) c.bass=null; } return c; }
 function setEv(e,r,qi,type){
-  if(type==='chord'&&e.type==='chord'&&e.qi!=null&&qi!=null&&pcsKey(e.r,e.qi)===pcsKey(r,qi)&&(e.r!==r||e.qi!==qi)){ S.alias=Object.assign({},S.alias||{},{[pcsKey(r,qi)]:{r,qi}}); save(); }
-  snap();
+  if(!CH.stk&&type==='chord'&&e.type==='chord'&&e.qi!=null&&qi!=null&&pcsKey(e.r,e.qi)===pcsKey(r,qi)&&(e.r!==r||e.qi!==qi)){ S.alias=Object.assign({},S.alias||{},{[pcsKey(r,qi)]:{r,qi}}); save(); }
+  snap(); delete e.nm;
   e.type=type; e.r=r; e.qi=type==='chord'?qi:null; e.key=type+'|'+r+'|'+(type==='chord'?qi:''); if(type!=='chord'||e.bass===r) e.bass=null;
   e.f=evFrets(e); e.vi=0; e.edited=true; learnFrom(e);
   const E=CH.eng; if(E&&lastChordEv()===e){ E.cur={type,r,qi:e.qi,key:e.key,sc:1}; E.cand=null; E.vIdx=0; E.vLock=true; }
@@ -37,7 +37,7 @@ function setEv(e,r,qi,type){
 // keep: beim Durchklicken/Einfügen bleibt das Feld an seinem Platz, nur die Auswahl wandert
 function openEdit(e,keep){ if(!e) return; if(e.chk){ const w=e.chkWhy; delete e.chk; delete e.chkWhy; chkUI(); cMsg('Angeschaut'+(w?' · Hinweis war: '+w:'')); } const was=$('#esheet').classList.contains('on'); ED.ev=e; closeEPops(); renderEdit(); $('#esheet').classList.add('on'); root.classList.add('ced'); closeCPops(); ED.open=!(keep&&was); CH.stripKey=''; renderStrip(); requestAnimationFrame(()=>edPlace(ED.open)); }
 function closeEdit(){ const A=$('#edArrow'); if(A) A.style.display='none'; ED.side=null; if(ED.global&&ED.ev){ const g=ED.global, x=ED.ev; ED.global=null; const L=CH.ev.filter(y=>y!==x&&y.type!=='note'&&evName(y)===g.name);
-  if(L.length&&(evName(x)!==g.name||(x.f||[]).join(',')!==g.fk)){ snap(); L.forEach(y=>{ y.type=x.type; y.r=x.r; y.qi=x.qi; y.bass=x.bass; y.key=x.key; y.f=(x.f||[]).slice(); y.edited=true; }); cMsg(g.name+' → '+evName(x)+' im ganzen Stück ('+(L.length+1)+'×)'); } } ED.global=null; ED.ev=null; $('#esheet').classList.remove('on'); root.classList.remove('ced'); CH.stripKey=''; CH.key=''; }
+  if(L.length&&(evName(x)!==g.name||(x.f||[]).join(',')!==g.fk)){ snap(); L.forEach(y=>{ y.type=x.type; y.r=x.r; y.qi=x.qi; y.bass=x.bass; y.key=x.key; ['nm','roh','rk','an'].forEach(k=>{ if(x[k]) y[k]=x[k]; else delete y[k]; }); y.f=(x.f||[]).slice(); y.edited=true; }); cMsg(g.name+' → '+evName(x)+' im ganzen Stück ('+(L.length+1)+'×)'); } } ED.global=null; ED.ev=null; $('#esheet').classList.remove('on'); root.classList.remove('ced'); CH.stripKey=''; CH.key=''; }
 const SNAME=['tiefe E','A-Saite','D-Saite','G-Saite','B-Saite','hohe e'], SSHORT=['E','A','D','G','B','e'];
 const sName=(i,short)=>{ const n=(short?SSHORT:SNAME)[i]; return S.notation==='H'?n.replace('B','H'):n; };
 const ARTN={pick:'• Anschlag',slide:'/ Slide',h:'h Hammer-on',p:'p Pull-off'}, GRIDN={'8':'1/8','16':'1/16','12':'Triole'};

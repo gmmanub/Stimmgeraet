@@ -93,13 +93,13 @@ function metBpm(v){ metSet('bpm',clamp(Math.round(v),30,240)); }
 // =================== Version ===================
 let NEWVER=null, NEWVER_X=false;
 async function checkVersion(manual){
-  const info=$('#verInfo'); if(info) info.textContent='Version 2.6.2 · '+APP_VERSION;
+  const info=$('#verInfo'); if(info) info.textContent='Version 2.7 · '+APP_VERSION;
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); const txt=await r.text();
     const m=new RegExp('const APP_'+'VERSION=\'([^\']+)\'').exec(txt);
-    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ if(NEWVER!==m[1]&&navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.6.2 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
-    else if(manual&&info) info.textContent='Version 2.6.2 · '+APP_VERSION+' · das ist die neueste Version.';
-  }catch(e){ if(manual&&info) info.textContent='Version 2.6.2 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
+    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ if(NEWVER!==m[1]&&navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.7 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
+    else if(manual&&info) info.textContent='Version 2.7 · '+APP_VERSION+' · das ist die neueste Version.';
+  }catch(e){ if(manual&&info) info.textContent='Version 2.7 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
 }
 $('#newverGo').addEventListener('click',()=>location.replace(location.pathname+'?v='+Date.now()));
 $('#newverX').addEventListener('click',()=>{ $('#newver').classList.remove('on'); NEWVER_X=true; });
@@ -132,7 +132,7 @@ function learnFrom(e){
 const NKEY='gitarre-lernen-toene';
 var NLEARN=[]; try{NLEARN=JSON.parse(localStorage.getItem(NKEY)||'[]');}catch(e){NLEARN=[];}
 function saveNLearn(){ if(NLEARN.length>300) NLEARN.splice(0,NLEARN.length-300); try{localStorage.setItem(NKEY,JSON.stringify(NLEARN));}catch(e){} lrnUI(); }
-function learnNote(e,kind){ if(CH.spur) return; // Band-Spuren (E-Gitarre) verändern das Gelernte der Akkord-Erkennung nicht
+function learnNote(e,kind){ if(CH.spur||CH.stk) return; // Band-Spuren (E-Gitarre) verändern das Gelernte der Akkord-Erkennung nicht
   if(!e||e.added||e.origM==null||!e.pf) return;
   const i=NLEARN.findIndex(x=>x.id===e.lid);
   if(kind==='map'&&e.m===e.origM){ if(i>=0){NLEARN.splice(i,1); saveNLearn();} return; }
@@ -144,7 +144,7 @@ function learnNote(e,kind){ if(CH.spur) return; // Band-Spuren (E-Gitarre) verä
 // Saite, Bund und Spieltechnik einer schon gemerkten Korrektur nachziehen (z. B. erst Ton, dann Slide gewählt)
 function lessonSync(e){ if(!e||!e.lid) return; const L=NLEARN.find(y=>y.id===e.lid); if(!L) return; L.s=e.s; L.f=e.f; L.art=e.art||'pick'; saveNLearn(); }
 // Neue Ton-Erkennung: Saite je Ton (und Akkord) merken, wenn Manu einen Ton auf eine andere Saite legt
-function learnString(e){ if(CH.spur||!e||!e.bp) return; S.strPref=Object.assign({},S.strPref||{},{[e.m+'|'+(e.chordKey||'')]:e.s,[e.m+'|*']:e.s}); save(); }
+function learnString(e){ if(CH.spur||CH.stk||!e||!e.bp) return; S.strPref=Object.assign({},S.strPref||{},{[e.m+'|'+(e.chordKey||'')]:e.s,[e.m+'|*']:e.s}); save(); }
 // Passendes Beispiel für einen frisch erkannten Ton
 function noteLesson(m,chordKey,prevM,pf,eng){
   let best=null,bs=0; eng=eng||'old';
