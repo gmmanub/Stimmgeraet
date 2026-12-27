@@ -2,7 +2,7 @@
 // Quellen: jede Aufnahme (Rohklang der Takterkennung) und jeder Abschnitt eines geladenen Mitschnitts, je mit Blattzeit t0 des ersten Samples.
 // Uhr: die gemeinsame Taktquelle js/uhr.js (UHR): Blattzeit = Startzeit + (AudioContext-Zeit − Start − Ausgabe-Latenz) × Tempo. Tempo bleibt 1, bis die Zeitdehnung kommt (Loop/Langsamer: nächster Schritt).
 const PL={loop:null,src:[],on:false,ctx:null,gain:null,nodes:[],startCtx:0,startT:0,pos:null,end:null,raf:0,follow:true,userT:0,rate:1,progScroll:0,hint:false};
-function plAddJob(job){ if(!job||!job.n) return; PL.src.push({t0:job.t0,sr:job.sr,n:job.n,chunks:job.chunks,buf:null}); PL.src.sort((a,b)=>a.t0-b.t0); }
+function plAddJob(job){ if(!job||!job.n) return; const s={t0:job.t0,sr:job.sr,n:job.n,chunks:job.chunks,buf:null}; PL.src.push(s); PL.src.sort((a,b)=>a.t0-b.t0); return s; }
 // Geladener Mitschnitt: Abschnitte aus der WAV (Int16) mit ihrer Blattzeit
 function plFromCap(){ PL.src=PL.src.filter(s=>!s.cap); if(!CAP.n) return; const segs=(CAP.segs||[]).filter(x=>x&&x.ctxStart!=null&&x.offset!=null&&x.wavStart!=null).sort((a,b)=>a.wavStart-b.wavStart);
   segs.forEach((seg,k)=>{ const a=Math.round(seg.wavStart*CAP.sr), b=k+1<segs.length?Math.round(segs[k+1].wavStart*CAP.sr):CAP.n; if(b-a<CAP.sr*0.2) return;
@@ -153,7 +153,7 @@ function bkStep(){
   if(document.querySelector('#chords .cpop.on')){ closeCPops(); return true; }
   if(document.querySelector('#esheet .epop.on')){ closeEPops(); return true; }
   if(bkOpen('#cmenu')){ closeCMenu(); return true; }
-  for(const s of ['#hsheet','#msheet','#sheet']){ const el=bkOpen(s); if(el){ el.classList.remove('on'); return true; } }
+  for(const s of ['#ssheet','#hsheet','#msheet','#sheet']){ const el=bkOpen(s); if(el){ el.classList.remove('on'); if(s==='#msheet') metPreview(false); return true; } }
   if(bkOpen('#esheet')){ closeEdit(); return true; }
   if(typeof ED!=='undefined'&&ED.tgt){ const b=$('#cedCancel'); if(b) b.click(); else ED.tgt=null; return true; }
   if(CH.edm){ const d=$('#cedDone'); if(d) d.click(); else setEditMode(false); return true; }
@@ -188,12 +188,12 @@ const NF={ohne:false/* true: die Akkord-Ansicht holt beim nächsten Öffnen nich
       await this.put('stuecke',l); await this.del('blatt'); await this.del('klang'); await this.del('staende'); })().catch(()=>{}); return this.mig; },
   async list(){ await this.migrate(); const l=await this.get('stuecke'); return Array.isArray(l)?l:[]; },
   async setEntry(e){ const l=await this.list(), i=l.findIndex(x=>x.id===e.id); if(i<0) l.push(e); else Object.assign(l[i],e); return this.put('stuecke',l); },
-  rec(){ return {when:new Date().toISOString(),verb:vbKopie(CH.verb),ev:CH.ev.map(e=>Object.assign({},e)),grids:CH.grids,onsets:CH.onsets||[],beatCh:CH.beatCh||[],ablauf:S.ablauf||null,ablaufOn:S.ablaufOn!==false,tNow:CH.tNow,song:CH.song?Object.assign({},CH.song):null,play:S.play}; },
+  rec(){ return {when:new Date().toISOString(),verb:vbKopie(CH.verb),ev:CH.ev.map(e=>Object.assign({},e)),grids:CH.grids,onsets:CH.onsets||[],beatCh:CH.beatCh||[],ablauf:S.ablauf||null,ablaufOn:S.ablaufOn!==false,tNow:CH.tNow,song:CH.song?Object.assign({},CH.song):null,play:S.play,...(!CH.ev.length||PL.src.some(s=>s.offen)?{offen:PL.src.filter(s=>s.offen).map(s=>Object.assign({t0:s.t0},s.offen))}:{})}; }, // offen: Aufnahmen, deren Auswertung noch läuft (2.10.1)
   // Fingerabdruck des Inhalts: ändert sich bei jeder Änderung am Blatt und ist bei gleichem Inhalt immer gleich, auch nach Rückgängig und Neuladen (2.5.1, vorher nur gezählt)
   abdruck(o){ let a=0xdeadbeef, b=0x41c6ce57; const s=x=>{ x=String(x)+'|'; for(let i=0;i<x.length;i++){ const c=x.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } };
     o.ev.forEach(e=>{ for(const k in e){ const v=e[k]; if(v==null) continue; s(k); s(typeof v!=='object'?v:Array.isArray(v)?(k==='f'?v.join():v.length):JSON.stringify(v)); } s(';'); }); s(JSON.stringify(o.grids||[])); s(JSON.stringify(o.ablauf||null)); s(o.ablaufOn!==false); if(o.verb&&o.verb.length) s(JSON.stringify(o.verb));
     return (o.song?o.song.id+(o.song.name||''):'')+':'+o.ev.length+':'+(a>>>0).toString(36)+(b>>>0).toString(36); },
-  blattSig(){ return this.abdruck({verb:CH.verb,ev:CH.ev,grids:CH.grids,ablauf:S.ablauf,ablaufOn:S.ablaufOn,song:CH.song})+':'+PL.src.length; },
+  blattSig(){ return this.abdruck({verb:CH.verb,ev:CH.ev,grids:CH.grids,ablauf:S.ablauf,ablaufOn:S.ablaufOn,song:CH.song})+':'+PL.src.length+(PL.src.some(s=>s.offen)?'~':''); },
   // Rückgabe: true = liegt sicher, false = Fehlschlag, undefined = nichts zu tun
   async save(force){ if(CH.spur) return spSichern(); if(CH.stk) return esSichern(); if(this.busy) return; if(!CH.ev.length&&!PL.src.length) return; // leeres Blatt überschreibt keine Sicherung
     if(this.offer){ this.offer=null; const y=$('#nfYes'); if(y) $('#cbanner').classList.remove('on'); } // neu aufgenommen statt wiederhergestellt: die neue Sitzung wird gesichert
@@ -206,24 +206,33 @@ const NF={ohne:false/* true: die Akkord-Ansicht holt beim nächsten Öffnen nich
       if(kl) eintrag.klang=src.length>0; const a=await this.setEntry(Object.assign(eintrag,n)), b=!this.cur()||this.cur()===id?await this.put('aktuell',id):true; ok=ok&&kl&&a&&b; }catch(e){ ok=false; }finally{ this.laeuft--; } return ok; },
   // Zurücksetzen: nur das offene Stück leeren (Name und frühere Stände bleiben)
   async clearCur(){ const id=this.cur(); if(!id||CH.stk) return; await this.del('blatt:'+id); await this.del('klang:'+id); await this.setEntry({id,nA:0,nT:0,klang:false}); },
-  async check(){ if(this.ohne){ this.ohne=false; return; } if(CH.ev.length||CH.mic||CH.spur||CH.stk||bpOffen()) return; await this.migrate(); const id=await this.get('aktuell'); if(!id) return; { const l=await esAbgleich(), e=l.find(x=>x.id===id); if(e&&e.weg) return; if(e&&e.band&&await esLink(e)){ if(!CH.ev.length&&!CH.mic&&$('#chords').classList.contains('on')) await esOeffne(e); return; } } let b=null; try{ b=await this.get('blatt:'+id); }catch(e){}
-    if(!b||!b.ev||!b.ev.length){ const e=(await this.list()).find(x=>x.id===id); if(e&&!CH.song){ CH.song=Object.assign(this.newSong(e.name),{id:e.id,created:e.created}); if(typeof KS!=='undefined') KS.ui(); } return; }
-    this.offer=b; if(S.nfAuto!==false){ await this.restore(); const bn=$('#cbanner'); if(bn.classList.contains('on')){ const n=document.createElement('button'); n.className='mini'; n.id='nfLeer'; n.textContent=t('stuecke.leerStarten'); n.style.marginLeft='6px'; n.onclick=()=>$('#creset').click(); bn.appendChild(n); } return; } // Manu 14.11.: automatisch zurückholen (kein Angebot mehr); „Leer starten“ = Reset
+  async check(){ if(this.ohne){ this.ohne=false; return; } if(CH.ev.length||PL.src.length||CH.mic||CH.spur||CH.stk||bpOffen()) return nfBiete(); await this.migrate(); const id=await this.get('aktuell'); if(!id) return; { const l=await esAbgleich(), e=l.find(x=>x.id===id); if(e&&e.weg) return; if(e&&e.band&&await esLink(e)){ if(!CH.ev.length&&!CH.mic&&$('#chords').classList.contains('on')) await esOeffne(e); return; } } let b=null; try{ b=await this.get('blatt:'+id); }catch(e){}
+    const e=(await this.list()).find(x=>x.id===id); if(!nfDa(b,e)){ if(e&&!CH.song){ CH.song=Object.assign(this.newSong(e.name),{id:e.id,created:e.created}); if(typeof KS!=='undefined') KS.ui(); } return; }
+    this.offer=b; if(S.nfAuto!==false){ await this.restore(); const bn=$('#cbanner'); if(bn.classList.contains('on')){ const n=document.createElement('button'); n.className='mini'; n.id='nfLeer'; n.textContent=t('stuecke.leerStarten'); n.style.marginLeft='6px'; n.onclick=()=>$('#creset').click(); bn.appendChild(n); } nfBiete(); return; } // Manu 14.11.: automatisch zurückholen (kein Angebot mehr); „Leer starten“ = Reset
      const nn=this.counts(b.ev), d=new Date(b.when), w=d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
     const bn=$('#cbanner'); clearTimeout(BPB.bt); bn.textContent=t('stuecke.letzte',{w,a:nn.nA,n:nn.nT})+' '; const y=document.createElement('button'); y.className='mini'; y.id='nfYes'; y.textContent=t('stuecke.wiederherstellen'); const n=document.createElement('button'); n.className='mini'; n.id='nfNo'; n.textContent=t('stuecke.nein'); n.style.marginLeft='6px';
-    bn.appendChild(y); bn.appendChild(n); bn.classList.add('on'); y.onclick=()=>this.restore(); n.onclick=()=>{ this.offer=null; bn.classList.remove('on'); }; },
+    bn.appendChild(y); bn.appendChild(n); bn.classList.add('on'); y.onclick=()=>this.restore().then(nfBiete); n.onclick=()=>{ this.offer=null; bn.classList.remove('on'); }; },
   // Klang nur, wenn er zu diesem Stück gehört (gleiche Kennung)
   async restore(){ const b=this.offer; this.offer=null; if(!b) return; BPB.gen++; const sid=b.song&&b.song.id; let k=null; try{ if(sid) k=await this.get('klang:'+sid); }catch(e){}
     closeEdit(); setEditMode(false); plReset(); CH.ev=b.ev.map(e=>Object.assign({},e)).sort((x,y)=>x.t-y.t); CH.grids=(b.grids||[]).map(g=>Object.assign({},g,{lines:g.lines.slice()})); CH.onsets=b.onsets||[]; CH.beatCh=b.beatCh||[]; CH.verb=vbLese(b.verb); gridsTrennen(); CH.song=b.song?Object.assign({},b.song):null;
     if(b.ablauf){ S.ablauf=b.ablauf; S.ablaufOn=b.ablaufOn; } if(b.play) S.play=b.play; save(); try{ playUI(); }catch(e){}
     const tEnd=Math.max(0,...CH.ev.map(e=>e.t),...CH.grids.map(g=>g.end||0)); CH.tNow=Math.max(b.tNow||0,tEnd+0.5); CH.tBase=CH.tNow;
     if(k&&k.src) k.src.forEach(s=>PL.src.push({t0:s.t0,sr:s.sr,n:s.pcm.length,pcm:s.pcm,buf:null})); PL.src.sort((x,y)=>x.t0-y.t0); this.ksig=k?k.sig:(sid||'')+'|';
+    PL.src.forEach(s=>{ const o=Array.isArray(b.offen)?b.offen.find(x=>x&&Math.abs(x.t0-s.t0)<.002):!CH.ev.length?{pick:b.play==='pick',melody:b.play==='melody'}:null; if(o) s.offen={tBase:typeof o.tBase==='number'?o.tBase:s.t0,pick:!!o.pick,melody:!!o.melody}; }); // Stände vor 2.10.1 ohne Töne und Akkorde: auch dort fehlt die Auswertung
     UNDO.length=0; REDO.length=0; CH.rowPlan=null; CH.view='sheet'; metFollowGrid(); CH.stripKey=''; CH.key=''; CH.listKey=''; CH.bigK=null; undoUI(); chordsUI(); this.sig=this.blattSig(); if(typeof SV!=='undefined') SV.saved=this.sig; if(typeof KS!=='undefined') KS.ui();
     cMsg(t(PL.src.length?'stuecke.wiederhergestelltKlang':'stuecke.wiederhergestellt')); } };
+// Steht in diesem Stand etwas? Auch nur Klang zählt: Beim Zupfen kommen die Töne erst mit der Auswertung (2.10.1)
+const nfDa=(b,e)=>!!(b&&b.ev&&(b.ev.length||(e&&e.klang)));
+// Die App wurde während der Auswertung beendet: anbieten, sie nachzuholen. „Später“ fragt beim nächsten Öffnen wieder
+function nfBiete(){ if(CH.mic||CH.spur||CH.stk||bpOffen()||!PL.src.some(s=>s.offen)||!$('#chords').classList.contains('on')) return false; const b=$('#cbanner'); clearTimeout(BPB.bt); b.textContent=t('akk.offen')+' ';
+  [['nfAus','akk.auswerten',nfAuswerten],['nfSpaeter','akk.spaeter',()=>b.classList.remove('on')]].forEach(([id,k,fn],i)=>{ const x=document.createElement('button'); x.className='mini'; x.id=id; x.textContent=t(k); if(i) x.style.marginLeft='6px'; x.onclick=fn; b.appendChild(x); }); b.classList.add('on'); return true; }
+function nfAuswerten(){ if(CH.mic||CH.spur||CH.stk||bpOffen()) return false; const L=PL.src.filter(s=>s.offen); if(!L.length) return false; $('#cbanner').classList.remove('on');
+  L.forEach(s=>{ const o=s.offen, a=o.tBase-.05, b=s.t0+s.n/s.sr+.5, halb=e=>e.type==='note'&&e.bp&&!e.edited&&!e.added&&e.m===e.origM&&e.t>=a&&e.t<=b; if(CH.ev.some(halb)){ snap(); CH.ev=CH.ev.filter(e=>!halb(e)); } // schon eingetragene Töne kämen sonst doppelt
+    bpReihe({chunks:[plSamples(s)],n:s.n,sr:s.sr,t0:s.t0,tBase:o.tBase,pf:[],gen:BPB.gen,pick:o.pick,melody:o.melody,bp:!BPB.fail&&(o.pick||o.melody)},s); }); return true; }
 setInterval(()=>NF.save(false),4000);
 // Menü ⋯ / Sprache: gesicherten Stand des offenen Stücks holen (auch wenn der Hinweis verdrängt wurde); ersetzt das Blatt nur nach Rückfrage
-async function nfRestoreMenu(){ await NF.migrate(); const id=NF.cur()||await NF.get('aktuell'); let b=null; try{ if(id) b=await NF.get('blatt:'+id); }catch(e){} if(!b||!b.ev||!b.ev.length) return cMsg(t('stuecke.keineSicherung'));
+async function nfRestoreMenu(){ await NF.migrate(); const id=NF.cur()||await NF.get('aktuell'); let b=null; try{ if(id) b=await NF.get('blatt:'+id); }catch(e){} if(!nfDa(b,(await NF.list()).find(x=>x.id===id))) return cMsg(t('stuecke.keineSicherung'));
   if(CH.mic) return cMsg(t('speichern.erstStop')); const same=b.ev.length===CH.ev.length&&NF.sig===NF.blattSig(); if(same) return cMsg(t('stuecke.schonDa'));
-  if(CH.ev.length&&!confirm(t('stuecke.ersetzenFrage'))) return; NF.offer=b; await NF.restore(); }
+  if(CH.ev.length&&!confirm(t('stuecke.ersetzenFrage'))) return; NF.offer=b; await NF.restore(); nfBiete(); }
 $('#cmRestore').addEventListener('click',nfRestoreMenu);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') NF.save(true); });

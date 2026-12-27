@@ -344,7 +344,7 @@ $('#sclose').addEventListener('click',closeSheet);
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
 $('#launch').addEventListener('click',()=>{ tuLied(null); startTuner(); });
 $('#close').addEventListener('click',stopTuner);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#hsheet').classList.contains('on'))$('#hsheet').classList.remove('on');else if($('#esheet').classList.contains('on'))closeEdit();else if($('#msheet').classList.contains('on')){$('#msheet').classList.remove('on');metPreview(false);}else if($('#sheet').classList.contains('on'))closeSheet();else if(running)stopTuner();else if(CH.running)stopChords();}});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!e.isComposing&&!e.repeat) bkStep(); }); // Laptop: Esc = Zurück-Taste, schließt immer nur das Oberste (2.10.1)
 
 function refresh(){ if(typeof bakUI==='function') try{ bakUI(); }catch(_){}
   root.classList.toggle('day',S.theme==='day');

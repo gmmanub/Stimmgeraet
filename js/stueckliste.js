@@ -31,7 +31,7 @@ async function slAuf(){ if(CH.mic) return cMsg(t('speichern.erstStop')); if(CH.s
   SL.her='akk'; SL.v=BD.v; bdZeige('liste'); $('#band').classList.add('on'); await slMale(); }
 // Aus dem offenen Band-Stück (Name oben, Sprache): Stück anhalten, Liste darüber; schließen bringt an dieselbe Stelle zurück (2.9.2)
 async function slStk(){ if(BD.auf||BD.v!=='spiel'||!BD.st) return; if(BV.an) bdHoerAus(); bdStopp(); if(BD.tipp) bdTippEnde(false); bdWahlAus(); if(BD.buehne) bdBuehne(false); SL.sc=$('#bBlatt').scrollTop; SL.gr=innerWidth+'x'+innerHeight; SL.her='stk'; bdZeige('liste'); await bsMerkFertig(); await slMale(); }
-function slZu(){ SL.nr++; if(SL.her==='stk'){ bdFensterZu(); SL.her='band'; bdZeige('spiel'); if(BD.B) BD.B.kopf.titel=BD.st.titel; BD.ziel=null; BD.kaB=0; bdLeiUI(); bdKnoepfe(); bdWelleNeu(); bdMale(true); if(SL.gr!==innerWidth+'x'+innerHeight) dispatchEvent(new Event('resize')); /* inzwischen gedreht: auch den Tab neu setzen */ $('#bBlatt').scrollTop=SL.sc; return; } bdFensterZu(); $('#band').classList.remove('on'); bdZeige(SL.v); SL.her='band'; }
+function slZu(){ SL.nr++; if(SL.her==='stk'){ bdFensterZu(); SL.her='band'; bdWieder(SL.sc,SL.gr); return; } bdFensterZu(); $('#band').classList.remove('on'); bdZeige(SL.v); SL.her='band'; }
 function slSchliessen(){ SL.her==='band'?bandZu():slZu(); }
 async function slVerlasse(){ if(SL.her==='stk') await bdListe(); if(SL.her!=='akk') return true; if(!await esVerlassen()||await NF.save(true)===false){ nsFehler('speichern.fehler'); return false; } SL.her='band'; stopChords(); esBandZeigen(); bdZeige('liste'); return true; }
 // In die Akkord-Ansicht, ohne dass sie von selbst das letzte Stück holt

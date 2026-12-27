@@ -61,7 +61,7 @@ function voxNorm(t){ t=' '+t.toLowerCase().replace(/[!?;:]/g,' , ').replace(/(\d
     [/ (?:(?:mit|samt) (?:klang|ton|aufnahme|audio) (?:speichern|sichern|abspeichern)|(?:speichern?|speichere|sichere?) (?:mit|samt) (?:klang|ton|aufnahme|audio)) /g,' SPEICHERKLANG '],
     [/ (speichern|speicher|abspeichern|sichern) /g,' SPEICHERN '],[/ (hilfe|bedienhilfe|sprachbefehle|was kann ich sagen|was kann ich hier sagen|befehle zeigen|welche befehle gibt es) /g,' HILFE '],
     [/ (ein |öffne )?(neues )?leere[sn]? (blatt|stück) /g,' LEERBLATT '],[/ (ein )?(neues|neuen) (stück|lied|song)( anlegen| anfangen| starten| beginnen| machen)? /g,' NEUSTUECK '],[/ (die )?(stücke|stückliste|lieder|songs)( zeigen| öffnen| anzeigen)? /g,' STUECKE '],[/ (anderes )?(stück|lied|song) (öffnen|wechseln) /g,' STUECKE '],
-    [/ (die )?(letzte|vorige|alte|gesicherte) sitzung (wiederherstellen|WIEDERHOL|laden|zurückholen|holen) /g,' NFRESTORE '],[/ sitzung (wiederherstellen|WIEDERHOL) /g,' NFRESTORE '],
+    [/ (die )?(letzte|vorige|alte|gesicherte) sitzung (wiederherstellen|WIEDERHOL|laden|zurückholen|holen) /g,' NFRESTORE '],[/ sitzung (wiederherstellen|WIEDERHOL) /g,' NFRESTORE '],[/ (?:die |letzte |jetzt )*(?:aufnahme )?(?:jetzt |noch ?mal )?(?:auswerten|auswertung nachholen|auswertung starten) /g,' AUSWERT '],
     // mehrfach Rückgängig: „dreimal rückgängig“, „letzten Schritt zurück“
     [/ (zwei|zwo|drei|vier|fünf|sechs|sieben|acht|neun|zehn)mal /g,(m,a)=>' '+(NUMW[a]||2)+' x '],[/ (\d+) ?mal (RÜCKGÄNGIG|rückgängig) /g,' $1 x $2 '],[/ (einen |den letzten |letzten )?schritt zurück /g,' RÜCKGÄNGIG '],
     // Füllwörter
@@ -239,6 +239,7 @@ function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r
   if(/LEERBLATT/.test(t)){ setTimeout(()=>slLeer(''),350); return {ok:1,txt:tx('neu.leer'),nosnap:1}; }
   if(/NEUSTUECK/.test(t)){ setTimeout(async()=>{ await slAuf(); if(slSichtbar()) nsStart(); },350); return {ok:1,txt:tx('sprache.neuesStueck'),nosnap:1}; }
   if(/STUECKE/.test(t)){ setTimeout(slAuf,350); return {ok:1,txt:tx('sprache.stuecke'),nosnap:1}; }
+  if(/AUSWERT/.test(t)){ const ja=nfAuswerten(); return {ok:ja?1:0,txt:tx(ja?'akk.auswerten':'akk.nichtsOffen'),nosnap:1}; }
   if(/NFRESTORE/.test(t)){ nfRestoreMenu(); return {ok:1,txt:'Letzte Sitzung …',nosnap:1}; }
   return null; }
 function voxDo(t){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, P=voxPos(t), cur=ED.ev||(CH.sel.size===1?[...CH.sel][0]:null);
@@ -305,7 +306,7 @@ function voxRun(alts){ if(typeof hfIstFrage==='function'&&hfIstFrage(alts[0]||''
   const ab=!CH.spur&&alts.find(a=>ABLAUF_RE.test(a)&&!playish(a)); if(ab){ const n0=UNDO.length, r=ablaufCmd(ab); VOX.snaps=Math.max(0,UNDO.length-n0); undoUI();
     if(VOXLOG.length<500) VOXLOG.push({when:new Date().toISOString(),heard:alts.slice(0,3),used:ab,norm:['ablauf'],done:r.ok?[r.txt]:[],bad:r.ok?[]:[r.txt],steps:VOX.snaps});
     voxMsg((r.ok?'Verstanden: ':'')+r.txt+(r.ok?'':' · gehört: „'+ab+'“'),VOX.snaps>0); return; }
-  const isCmd=x=>/takt|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|SPEICHERKLANG|WELLE(AN|AUS)|STIMMGERAET|HILFE|NFRESTORE|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
+  const isCmd=x=>/takt|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|SPEICHERKLANG|WELLE(AN|AUS)|STIMMGERAET|HILFE|NFRESTORE|AUSWERT|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
   for(const raw of alts){ const P0=voxNorm(raw).split(/ (?:und dann|danach|dann) /), parts=[]; P0.forEach(x=>{ if(parts.length&&!isCmd(x)) parts[parts.length-1]+=' , '+x; else parts.push(x); }); const sim=[];
     // Trockenlauf geht nicht ohne Seiteneffekte – nimm die erste Variante, deren erster Teil erkannt wird
     best={raw,parts}; if(parts.some(x=>/takt|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|S\d|bund|slide|hammeron|pulloff|anschlag|moll|dur|MARKWEG|ALLESIM|nur hier|übernehm|verbind/.test(x))) break; }

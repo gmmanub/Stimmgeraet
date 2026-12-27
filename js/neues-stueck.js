@@ -31,8 +31,8 @@ const nsStueck=(titel,block)=>({art:'band-stueck',format:1,id:uid(),rev:0,titel,
 function nsNamenFeld(wert,fn){ const i=bdEl('input','bname'); i.id='bNsName'; i.placeholder=t('neu.name'); i.setAttribute('aria-label',t('neu.nameK')); i.maxLength=60; i.value=wert||''; i.oninput=()=>fn(i.value); i.addEventListener('keydown',e=>{ if(e.key==='Enter') i.blur(); }); return i; }
 
 // ---- Startfenster ----
-function nsStart(){ NS.name=''; bdFenster(t('band.neu'),k=>{ k.append(nsNamenFeld('',v=>NS.name=v)); const w=(id,key,fn)=>{ const b=bdEl('button','bzeile bweg'); b.id=id; b.append(bdEl('b','',t(key)),bdEl('span','',t(key+'Info'))); b.onclick=fn; k.append(b); };
-  w('bNsSpiel','neu.spielen',()=>nsSpielFenster({frei:true})); w('bNsDatei','neu.datei',()=>$('#bNsF').click()); w('bNsVorlage','neu.vorlage',async()=>{ bdFensterZu(); if(!await slVerlasse()) return; BD.st=null; bdBlockAuf(null); }); w('bNsLeer','neu.leer',()=>slLeer(NS.name)); }); }
+function nsStart(wieder){ if(wieder!==true) NS.name=''; bdFenster(t('band.neu'),k=>{ k.append(nsNamenFeld(NS.name,v=>NS.name=v)); const w=(id,key,fn)=>{ const b=bdEl('button','bzeile bweg'); b.id=id; b.append(bdEl('b','',t(key)),bdEl('span','',t(key+'Info'))); b.onclick=fn; k.append(b); };
+  w('bNsSpiel','neu.spielen',()=>nsSpielFenster({frei:true})); w('bNsDatei','neu.datei',()=>$('#bNsF').click()); w('bNsVorlage','neu.vorlage',()=>{ bdFensterZu(); bdBlockAuf(null); }); w('bNsLeer','neu.leer',()=>slLeer(NS.name)); }); }
 
 // ---- Weg 1: erste Spur ohne vorhandene Aufnahme ----
 // o: {frei: neues Stück, Akkorde schreibt die App; sonst hat das offene Stück schon einen Block, w: Klick, Tempo und Taktart vom letzten Versuch}
@@ -40,19 +40,23 @@ function nsSpielFenster(o){ const zu=!!BD.st&&!o.frei, K=zu?BD.B.kopf:null, m=bd
   bdFenster(t('neu.spielen'),k=>{ k.append(bsGeraetZeile()); const h=bdEl('div'), info=bdEl('p'), tipp=bdEl('button','bzeile bmitt',t('band.messen')); tipp.id='bNsMess'; tipp.onclick=()=>bsMessFenster(()=>nsSpielFenster(Object.assign({},o,{w}))); k.append(h,info,tipp); const bau=()=>{ h.textContent=''; bdZeileF(h,'bNsKlick',t('band.klick'),[[false,t('neu.ohneKlick')],[true,t('neu.mitKlick')]],()=>w.klick,v=>{ w.klick=v; bau(); });
       if(w.klick){ const u=bdZahlF(h,'bNsBpm',t('band.tempo'),'−','+',()=>fmtNum(w.bpm)+' BPM',d=>{ w.bpm=clamp(Math.round(w.bpm)+d,30,240); u(); }); if(!zu) bdZeileF(h,'bNsTakt',t('neu.taktart'),[[3,'3/4'],[4,'4/4'],[6,'6/8']],()=>w.nb,v=>w.nb=v); h.append(klickRegler(nsKlickProbe)); }
       info.textContent=t(w.klick?(zu?'neu.infoVorlage':'neu.infoKlick'):zu?'neu.infoVorlageFrei':'neu.infoFrei'); tipp.style.display=w.klick&&bsLaufwert(bsWelches().g)==null?'':'none'; }; bau();
-    const u=bdEl('div','breihe bfest'), a=bdEl('button','',t('band.abbrechen')), g=bdEl('button','haupt rec',t('band.aufLos')); a.onclick=bdFensterZu; g.onclick=()=>{ if(!zu) bdSetze({neu:{klick:w.klick,bpm:w.bpm,nb:w.nb}}); nsAufnehmen(Object.assign({},o,{w})); }; u.append(a,g); k.append(u); }); }
+    const u=bdEl('div','breihe bfest'), a=bdEl('button','',t('band.abbrechen')), g=bdEl('button','haupt rec',t('band.aufLos')); a.onclick=bdFenWeg; g.onclick=()=>{ if(!zu) bdSetze({neu:{klick:w.klick,bpm:w.bpm,nb:w.nb}}); nsAufnehmen(Object.assign({},o,{w})); }; u.append(a,g); k.append(u); }); if(o.frei) bdFenVor=()=>nsStart(true); }
 // Beim ersten Einspielen klickt es hoch (4/3,2 kHz) wie in Akkorde: Die Erkennung hört darunter, ein Klick ohne Kopfhörer stört sie kaum
 const nsTon=(z,eins)=>klickPiep(UHR.ctx,z,BD.aus,eins?4000:3200,eins?.5:.32);
 function nsKlickProbe(){ const c=UHR.audio(); if(!c||BD.an) return; c.resume(); bsAusgang(); [0,1,2,3].forEach(k=>nsTon(c.currentTime+.08+k*.35,!k)); }
 // Der Player läuft dabei auf Stille: So gelten Vorzähler, Uhr, Laufzeit, Pegel und Stopp wie bei jeder anderen Spur
-async function nsAufnehmen(o){ if(BD.auf||bsAufStart.w||!await slVerlasse()) return; const w=o.w, c=UHR.audio(); if(!c) return; bdStopp(); const neu=!BD.st;
+async function nsAufnehmen(o){ if(BD.auf||bsAufStart.w) return; const weg=nsMerk(); if(!await slVerlasse()) return; NS.weg=weg; NS.mikro=null; const w=o.w, c=UHR.audio(); if(!c) return; bdStopp(); const neu=!BD.st;
   if(neu){ const n=await nsName(NS.name); if(BD.st||BD.auf) return; BD.st=nsStueck(n,nsLeer(n,NS.MAX,w.bpm,w.nb)); BD.solo=null; BD.sb={}; }
   if(o.frei){ BD.B=bbLesen(nsLeer(BD.st.titel,NS.MAX,w.bpm,w.nb)); BD.S=bbBauen(BD.B); bdBlatt(); } const S0=BD.S, n=o.frei?Math.floor(NS.MAX*w.bpm/60/w.nb)*w.nb:Math.ceil(S0.schlaege/S0.nb)*S0.nb+S0.nb;
   BD.rate=1; BD.loop=null; BD.Z=w.klick?bbZeitenAusTempo(1,w.bpm,n):null; BD.buf=c.createBuffer(1,Math.ceil((w.klick?BD.Z[n]+.5:NS.MAX)*8000),8000); BD.pos=w.klick?BD.Z[0]:0;
   $('#band').classList.toggle('erst',!!o.frei); bdZeige('spiel'); bdKnoepfe(); bdMale(true); bdWelleNeu(); bdMeld('');
-  await bsAufStart({typ:'frei',erst:o,frei:true,gefragt:true}); if(!BD.auf) nsAb(); }
+  await bsAufStart({typ:'frei',erst:o,frei:true,gefragt:true}); if(BD.auf) return; const m=NS.mikro; NS.mikro=null; await nsAb(); if(m) bsMikroFehler(m.e,()=>nsAufnehmen(o),true); }
+// Was war offen, als „Neues Stück“ begann? Bricht man ab, liegt es wieder unter der Liste (2.10.1)
+function nsMerk(){ if(SL.her==='stk'&&BD.st) return {st:BD.st.id,BD:{st:BD.st,buf:BD.buf,sb:BD.sb,pos:BD.pos,solo:BD.solo,rate:BD.rate,loop:BD.loop},sc:SL.sc}; return SL.her==='akk'?{akk:true,id:NF.cur()}:null; }
+async function nsWieder(){ const w=NS.weg; NS.weg=null; if(w&&w.BD){ Object.assign(BD,w.BD); bdBauen(); SL.her='stk'; SL.sc=w.sc; SL.gr=''; bdZeige('liste'); return slMale(); }
+  if(w&&w.st){ await bdOeffne(w.st); return slStk(); } if(!w) return bdListe(); bdZeige('liste'); bandZu(); NF.ohne=true; startChords(); if(w.id) await KS.open(w.id,true); return slAuf(); }
 // Abgebrochen: neues Stück weg, vorhandenes wieder wie vorher
-function nsAb(){ $('#band').classList.remove('erst'); BD.letzt=null; const st=BD.st; BD.buf=null; if(st&&st.rev) return bdOeffne(st.id); BD.st=null; return bdListe(); }
+function nsAb(){ $('#band').classList.remove('erst'); BD.letzt=null; const st=BD.st; BD.buf=null; if(st&&st.rev){ NS.weg=null; return bdOeffne(st.id); } BD.st=null; return nsWieder(); }
 function nsMale(){ const o=BD.auf.o.erst, vor=BD.vor&&UHR.ctx.currentTime<BD.startCtx-.02; let g=t('neu.los'), k=t('neu.stopp'); if(vor){ g=String(clamp(Math.floor((UHR.ctx.currentTime-BD.vor.ab)/BD.vor.d)+1,1,BD.vor.nb)); } else if(o.w.klick){ const q=bbPos(BD.Z,bdJetzt()||0)+.004; g=t('band.taktN',{n:Math.max(1,Math.floor(q/BD.S.nb)+1)}); } else if(!BD.an){ g=' '; }
   const G=$('#bErstG'), K=$('#bErstK'); if(G.textContent!==g) G.textContent=g; if(K.textContent!==k) K.textContent=k; }
 // Stopp (aus bsAufStopp): Klang ab Stückzeit 0 zusammensetzen, sichern, dann erst rechnen
@@ -61,19 +65,20 @@ async function nsKlang(A,G,sr,zeit,ende){ const o=A.o.erst, w=o.w, st=BD.st; $('
   const p={id:uid(),typ:'band-aufnahme',name:t('neu.spur')+'.wav',bez:t('neu.spur'),mime:'audio/wav'}, alt=st.spuren.find(q=>q.typ==='band-aufnahme');
   try{ await BA.put('klang:'+p.id,bsWav([d],sr)); }catch(e){ await nsAb(); return nsFehler('band.speicherFehler'); }
   if(alt) (st.papier=st.papier||[]).push(nsAlt(alt)); st.spuren=[p].concat(st.spuren.filter(q=>q!==alt)); st.dauer=Math.round(ganz/sr); st.zeiten=Z; if(o.frei) st.block=nsLeer(st.titel,ganz/sr,w.klick?w.bpm:100,w.nb); else if(w.klick&&BD.B.kopf.tempo!==w.bpm) st.block=nsZeile(st.block,'Tempo',w.bpm);
-  await bdSichern(); nsBleib(); await bdOeffne(st.id); if(!BD.st||BD.st.id!==st.id||!BD.buf) return; if(!o.frei) return nsFertigFenster(o,A);
+  await bdSichern(); NS.weg=null; nsBleib(); await bdOeffne(st.id); if(!BD.st||BD.st.id!==st.id||!BD.buf) return; if(!o.frei) return nsFertigFenster(o,A);
   await nsPruefe({o,A,Z:w.klick?bbZeitenAusTempo(1,w.bpm,Math.ceil(ganz/sr*w.bpm/60)+w.nb):null,nb:w.nb,bpm:w.bpm}); }
-const nsAlt=p=>({id:p.id,typ:'frei',name:bsName(p),mime:p.mime,t0:0,versatz:0,laut:1,stumm:false,rev:1,wann:new Date().toISOString(),weg:new Date().toISOString()});
+const nsAlt=p=>({id:p.id,typ:'frei',name:bsName(p),mime:p.mime,t0:0,versatz:0,laut:1,stumm:false,rev:1,wann:new Date().toISOString(),weg:new Date().toISOString(),...(p.tab?{tab:p.tab}:{})});
 const nsBleib=()=>{ try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} };
 const nsOk=k=>{ const r=bdEl('div','breihe'), b=bdEl('button','haupt','OK'); b.onclick=bdFensterZu; r.append(b); k.append(r); };
 function nsFehler(key){ bdFenster(t(key),nsOk); }
 
 // ---- Weg 2: Aufnahme wählen ----
 const nsLaenge=f=>new Promise(ok=>{ const a=new Audio(), u=URL.createObjectURL(f), z=v=>{ clearTimeout(tm); URL.revokeObjectURL(u); a.removeAttribute('src'); ok(v); }, tm=setTimeout(()=>z(null),4000); a.preload='metadata'; a.onloadedmetadata=()=>z(isFinite(a.duration)?a.duration:null); a.onerror=()=>z(null); a.src=u; });
-async function nsDatei(f){ if(!f||!await slVerlasse()) return; const n=(NS.name||'').trim(); nsWarte('band.laedt'); const len=await nsLaenge(f); if(len>NS.lang) return nsFehler('neu.zuLang');
+async function nsDatei(f){ if(!f) return; const n=(NS.name||'').trim(); nsWarte('band.laedt'); const len=await nsLaenge(f); if(len>NS.lang) return nsFehler('neu.zuLang');
   const titel=await nsName(n||f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ')), st=nsStueck(titel,nsLeer(titel,len||60,100,4)), p={id:uid(),typ:'band-aufnahme',name:f.name,mime:f.type||'audio/mpeg'}; st.spuren=[p];
   try{ await BA.put('klang:'+p.id,new Blob([await f.arrayBuffer()],{type:p.mime})); st.rev=1; st.geaendert=new Date().toISOString(); await BA.put('stueck:'+st.id,st); }catch(e){ await BA.del('klang:'+p.id).catch(()=>{}); return nsFehler('band.speicherFehler'); }
-  nsBleib(); await bdOeffne(st.id); if(!BD.st||BD.st.id!==st.id) return; if(!BD.buf){ await bdEndgueltig(st); await bdListe(); return nsFehler('band.klangFehler'); } await nsPruefe({nb:4}); }
+  const weg=nsMerk(); if(weg) delete weg.BD; if(!await slVerlasse()) return bdEndgueltig(st); // erst jetzt das offene Stück verlassen: Mit der Datei ist bis hier alles gut gegangen
+  nsBleib(); await bdOeffne(st.id); if(!BD.st||BD.st.id!==st.id) return; if(!BD.buf){ await bdEndgueltig(st); NS.weg=weg; await nsWieder(); return nsFehler('band.klangFehler'); } await nsPruefe({nb:4}); }
 function nsWarte(key){ bdFenster(t(key),k=>{ const b=bdEl('div','bwart'); b.append(bdEl('i')); k.append(b); }); $('#bFen').dataset.wart='1'; const z=bdFenZu; bdFenZu=()=>{ delete $('#bFen').dataset.wart; if(z) z(); }; }
 
 // ---- Hören und kurz prüfen: Tempo, Taktart und die Eins lassen sich gleich umstellen, solange noch nichts anderes daran hängt ----
