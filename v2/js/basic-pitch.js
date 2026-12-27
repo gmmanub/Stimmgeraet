@@ -32,11 +32,15 @@ function bpStop(){
   const bp=BPB.on; BPB.node=null; BPB.mute=null; BPB.on=false; BPB.rec=false;
   if(BPB.n<BPB.sr*0.5||BPB.ctxStart==null) return;
   const job={chunks:BPB.chunks,n:BPB.n,sr:BPB.sr,t0:BPB.ctxStart+BPB.offset,tBase:BPB.tBase,pf:BPB.pf,gen:BPB.gen,pick:playMode()==='pick',melody:playMode()==='melody',bp:bp&&playMode()!=='strum'};
-  BPB.chunks=[]; BPB.n=0; plAddJob(job);
-  BPB.offen.push(job);
+  BPB.chunks=[]; BPB.n=0; const src=plAddJob(job); if(src) src.offen={tBase:job.tBase,pick:job.pick,melody:job.melody};
+  const da=NF.save(true); BPB.q=BPB.q.then(()=>da).catch(()=>{}); // erst sichern, dann rechnen: Die Auswertung hält den Browser sonst vom Speichern ab (2.10.1)
+  bpReihe(job,src);
+}
+// Auswertung einreihen. src.offen steht, bis sie fertig ist; geht dabei etwas schief oder endet die App, lässt sie sich nachholen (nfAuswerten in js/abspielen.js)
+function bpReihe(job,src){ let ok=true; BPB.offen.push(job);
   if(job.bp){ bpBanner(t('akk.toene',{p:0}));
-    BPB.q=BPB.q.then(()=>bpAnalyze(job)).catch(e=>{ bpBanner(t('akk.toeneFehler',{e:e&&e.message||e}),4000); }); }
-  BPB.q=BPB.q.then(()=>beatAnalyze(job)).catch(e=>{ bpBanner('Takterkennung fehlgeschlagen ('+(e&&e.message||e)+')',4000); }).then(()=>{ BPB.offen=BPB.offen.filter(j=>j!==job); });
+    BPB.q=BPB.q.then(()=>bpAnalyze(job)).catch(e=>{ ok=false; bpBanner(t('akk.toeneFehler',{e:e&&e.message||e}),4000); }); }
+  BPB.q=BPB.q.then(()=>beatAnalyze(job)).catch(e=>{ ok=false; bpBanner('Takterkennung fehlgeschlagen ('+(e&&e.message||e)+')',4000); }).then(()=>{ BPB.offen=BPB.offen.filter(j=>j!==job); if(ok&&src&&job.gen===BPB.gen) delete src.offen; });
 }
 // Wird die Aufnahme dieses Blatts noch ausgewertet? Dann vor dem Wechsel in ein anderes Stück fragen (blattLeeren verwirft die Auswertung, sonst landeten die Töne im falschen Stück)
 const bpOffen=()=>BPB.offen.some(j=>j.gen===BPB.gen);

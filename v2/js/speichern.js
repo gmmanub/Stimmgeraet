@@ -75,9 +75,9 @@ const KS={
   async open(id,quiet){ if(CH.mic){ cMsg(t('speichern.erstStop')); return false; } if(!bpWechsel()) return false; NF.fz=0; if(await NF.save(true)===false) return false; NF.busy=true;
     try{ const e=(await NF.list()).find(x=>x.id===id); let b=null; try{ b=await NF.get('blatt:'+id); }catch(x){}
       blattLeeren(); CH.song=Object.assign(NF.newSong(e?e.name:''),b&&b.song||{},{id,name:e?e.name:''}); NF.ksig=id+'|';
-      if(b&&b.ev&&b.ev.length){ NF.offer=Object.assign({},b,{song:CH.song}); await NF.restore(); }
+      if(nfDa(b,e)){ NF.offer=Object.assign({},b,{song:CH.song}); await NF.restore(); }
       await NF.put('aktuell',id); NF.sig=NF.blattSig(); SV.saved=NF.sig; KS.ui(); SV.ui();
-      if(!quiet) cMsg(t(PL.src.length?'stuecke.geoeffnetKlang':'stuecke.geoeffnet',{name:KS.label(e)})); return true; }
+      if(!quiet) cMsg(t(PL.src.length?'stuecke.geoeffnetKlang':'stuecke.geoeffnet',{name:KS.label(e)})); nfBiete(); return true; }
     finally{ NF.busy=false; } },
   async neu(){ if(CH.mic) return cMsg(t('speichern.erstStop')); if(!bpWechsel()) return; NF.fz=0; if(await NF.save(true)===false) return; NF.busy=true; try{ blattLeeren(); CH.song=NF.newSong(); NF.ksig=CH.song.id+'|'; NF.sig=NF.blattSig(); SV.saved=NF.sig; } finally{ NF.busy=false; }
     KS.ui(); SV.ui(); cMsg(t('stuecke.neuOk')); },

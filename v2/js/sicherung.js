@@ -93,13 +93,13 @@ function metBpm(v){ metSet('bpm',clamp(Math.round(v),30,240)); }
 // =================== Version ===================
 let NEWVER=null, NEWVER_X=false;
 async function checkVersion(manual){
-  const info=$('#verInfo'); if(info) info.textContent='Version 2.8.2 · '+APP_VERSION;
+  const info=$('#verInfo'), zeig=(k,o)=>{ if(info&&TX.ok) info.textContent=t('ver.da',{n:APP_NR,v:APP_VERSION})+(k?' · '+t(k,o):''); }; zeig();
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); const txt=await r.text();
-    const m=new RegExp('const APP_'+'VERSION=\'([^\']+)\'').exec(txt);
-    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ if(NEWVER!==m[1]&&navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); if(info) info.textContent='Version 2.8.2 · '+APP_VERSION+' · neu verfügbar: '+m[1]; }
-    else if(manual&&info) info.textContent='Version 2.8.2 · '+APP_VERSION+' · das ist die neueste Version.';
-  }catch(e){ if(manual&&info) info.textContent='Version 2.8.2 · '+APP_VERSION+' · Prüfung gerade nicht möglich (offline?).'; }
+    const m=new RegExp('const APP_'+'VERSION=\'([^\']+)\'(?:, APP_NR=\'([^\']+)\')?').exec(txt);
+    if(m&&m[1]!==APP_VERSION&&!m[1].startsWith('__')){ if(NEWVER!==m[1]&&navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}); NEWVER=m[1]; if(!NEWVER_X||manual) $('#newver').classList.add('on'); zeig('ver.neu',{v:m[2]||m[1]}); }
+    else if(manual) zeig('ver.aktuell');
+  }catch(e){ if(manual) zeig('ver.offline'); }
 }
 $('#newverGo').addEventListener('click',()=>location.replace(location.pathname+'?v='+Date.now()));
 $('#newverX').addEventListener('click',()=>{ $('#newver').classList.remove('on'); NEWVER_X=true; });

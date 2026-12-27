@@ -21,7 +21,7 @@ function bdZahlF(k,id,name,m,p,get,set){ const z=bdEl('div','bzf'), s=bdEl('div'
 const bdNeuBild=()=>{ BD.ziel=null; BD.cs=null; bdMale(true); };
 function bdAnsicht(){ bdFenster(t('band.ansicht'),k=>{ const an=t('band.zeigen'), aus=t('band.aus');
   bdZeileF(k,'bsBlatt',t('band.blattArt'),[['blatt',t('band.blatt')],['karaoke',t('band.karaoke')],['buehne',t('band.buehneKurz')]],()=>bdE().karaoke?'karaoke':'blatt',v=>{ if(v==='buehne'){ bdFensterZu(); return bdBuehne(true); } bdSetze({karaoke:v==='karaoke'}); bdNeuBild(); });
-  const M=spMit(); if(M.length) bdZeileF(k,'bsTab',t('band.tabVon'),[['',aus]].concat(M.map(p=>[p.id,bsName(p)])),()=>bdE().tab?spSpur().id:'',v=>{ if(v) return spWaehle(v); bdSetze({tab:false}); bdTabBild(); bdNeuBild(); }); else if(bsExtra().some(spKann)) bdZeileF(k,'bsTab',t('band.tabVon'),[[1,t('band.tabErkennen')]],()=>0,()=>bdTabWahl());
+  const M=spMit(); if(M.length) bdZeileF(k,'bsTab',t('band.tabVon'),[['',aus]].concat(M.map(p=>[p.id,bsName(p)])),()=>bdE().tab?spSpur().id:'',v=>{ if(v) return spWaehle(v); bdSetze({tab:false}); bdTabBild(); bdNeuBild(); }); else if(bsExtra().some(spKann)) bdZeileF(k,'bsTab',t('band.tabVon'),[[1,t('band.tabErkennen')]],()=>0,()=>bdTabWahl(bdAnsicht));
   bdZeileF(k,'bsGriffe',t('band.griffe'),[['pause',t('band.griffePause')],['immer',t('band.griffeImmer')],['nie',t('band.griffeNie')]],()=>bdE().griffe,bdGriffeArt);
   bdZeileF(k,'bsText',t('band.text'),[[true,an],[false,t('band.nurAkkorde')]],()=>!!bdE().text,v=>{ bdSetze({text:v}); bdNeuBild(); });
   if(BD.B.kopf.kapo) bdZeileF(k,'bsCapo',t('band.akkorde'),[[true,'Capo '+BD.B.kopf.kapo],[false,'No Capo']],()=>!!bdE().capo,v=>{ bdSetze({capo:v}); bdNamenNeu(); });
@@ -36,7 +36,7 @@ function bdUeben(){ bdFenster(t('band.ueben'),k=>{ const h=bdEl('div'); k.append
   if(BD.Z){ bdZeileF(h,'bsKlick',t('band.klick'),[[false,t('band.aus')],[true,t('band.an')]],()=>!!bdE().klick,v=>{ bdSetze({klick:v}); if(BD.gain) bsPegelNeu(); bau(); });
     if(bdE().klick){ bdZeileF(h,'bsKlickMal',t('band.klickZaehlt'),[[.5,t('band.klickHalb')],[1,t('band.klickNormal')],[2,t('band.klickDoppelt')]],()=>BD.st.klickMal||1,bdKlickMal); bdZeileF(h,'bsVor',t('band.vorKurz'),[[true,t('band.einTakt')],[false,t('band.aus')]],()=>!!bdE().vor,v=>bdSetze({vor:v})); h.append(klickRegler(bdKlickProbe)); } }
   else { const b=bdEl('button','bzeile',t('band.anlegen')); b.onclick=()=>{ bdFensterZu(); bdHinweis(); }; h.append(bdEl('p','',t('band.hinweisZeiten')),b); }
-  const m=bdEl('button','bzeile bmitt',t('band.metroOhne')); m.id='bsMetro'; m.onclick=()=>bdMetronom(); h.append(m); }; bau(); }); }
+  const m=bdEl('button','bzeile bmitt',t('band.metroOhne')); m.id='bsMetro'; m.onclick=()=>bdMetronom(null,false,bdUeben); h.append(m); }; bau(); }); }
 
 // ---- Liedleiste: Blase über dem Finger ----
 function bdBlase(x){ const b=$('#bBla'), W=$('#bWelle'); if(x==null||!BD.buf){ b.style.display='none'; return; } let s=bdZ(x); if(BD.Z){ const q=bbPos(BD.Z,x)+.004, g=q>=0&&BD.S.segs.find(z=>q<z.b+z.l); if(g) s=BD.S.teile[g.teil].name+', '+t('band.taktN',{n:Math.floor(q/BD.S.nb)+1})+(g.c?', '+bdName(g.c):''); } b.textContent=s; b.style.display='block'; const w=b.offsetWidth/2+6, B=W.clientWidth; b.style.left=clamp(x/bdEnde()*B,w-6,B-w+6)+W.offsetLeft+'px'; }
