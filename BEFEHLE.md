@@ -91,7 +91,8 @@ Takt 1 bis 2 kopieren nach Takt 9
 - `Edit an` · `Edit aus` · `fertig`.
 - `geh zu Takt 12` · `zeig mir Takt 3` (beim Abspielen: dorthin springen).
 - `Zoom rein` · `Zoom raus` · `Zoom normal` · `Wellenform an/aus`.
-- `Stimmgerät` (auch `Tuner`, `Gitarre stimmen`) · `Klick lauter/leiser` · `Klick 40 Prozent` (auch `Metronom …`).
+- **Bereich wechseln (2.13):** `Play öffnen` · `nach Play wechseln` · `rüber ins Play`, genauso mit `Edit` und `Tune`. Die alten Namen gehen weiter. `Play` allein spielt ab, `Edit an` schaltet das Bearbeiten ein.
+- `Tune` · `Stimmgerät` (auch `Tuner`, `Gitarre stimmen`) · `Klick lauter/leiser` · `Klick 40 Prozent` (auch `Metronom …`).
 - `Spielweise Zupfen` · `Spielweise Strummen` · `Spielweise Strummen mit Melodie`.
 - `Metronom an` · `Metronom aus`.
 - `mit Klang speichern` · `speichern` · `Hilfe` (So geht’s) · `Was kann ich sagen?` (Sprachbefehle) · `letzte Sitzung wiederherstellen`.
@@ -163,13 +164,14 @@ Griff Em/A: x02033
 - `Takt-Zeiten: 1=0.52, 9=17.90, 17=35.31` in einer Antwort setzt die Takte auf der Aufnahme neu: Taktnummer = Beginn in Sekunden (auch `0:17.90` oder negativ), dazwischen und danach gleichmäßig. Mindestens zwei Angaben, Dezimalpunkt.
 - Die Zeile gehört nicht zum gespeicherten Block. Unter „Akkorde und Text ändern“ und „Vorlage einfügen“ kennt die App sie nicht.
 
-## Sprachbefehle im Band-Player
+## Sprachbefehle in Play (früher Band-Player)
 - `Play` · `Pause` · `von vorne` · `ab Takt 12` · `Refrain 2` · `Bridge` (springt und spielt)
 - `Refrain 1 loopen` · `Takt 5 bis 8 loopen` · `Loop aus` · `75 Prozent` · `langsamer` · `schneller` · `normales Tempo`
 - `Lead aufnehmen` · `Leadgitarre stumm` · `Band laut` · `Spuren`
 - `Lead fertig` · `Lead kleiner speichern` · `Platz sparen` (fragt nach, dann „Fertig – Platz sparen“)
 - `Mikrofon Spark` · `Mikrofon USB` · `Handymikrofon` · `Mikrofon automatisch` · `Mikrofon` (öffnet das Aufnahme-Fenster)
-- `In Akkorde öffnen` · `Akkorde bearbeiten` (dasselbe Stück in der Akkord-Ansicht, dort zurück mit `zurück zur Band` oder `in Band öffnen`)
+- `Edit öffnen` · `nach Edit wechseln` · `Akkorde bearbeiten` (dasselbe Stück in Edit, dort zurück mit `nach Play wechseln`)
+- `Tab an/aus` · `Tab von Lead` (dazu) · `Lead Tab aus` · `nur Tab von Lead` · `alle Tabs` · `Lead-Tab bearbeiten`
 - `Mit Claude ausarbeiten` · `an Claude schicken` (öffnet das Fenster, auch aus Akkorde) · `Antwort von Claude einfügen` · `Fassungen vergleichen mit Claude` (Verhörer wie „Cloud“ und „Klaus“ gehen auch)
 - `Lied stimmen` (wie `Stimmgerät`: öffnet es mit dem Kammerton der Aufnahme)
 - `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`

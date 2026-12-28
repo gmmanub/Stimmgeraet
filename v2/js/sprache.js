@@ -6,7 +6,10 @@ const NUMW={null:0,eins:1,ein:1,eine:1,einen:1,zwei:2,zwo:2,drei:3,vier:4,fünf:
 const ORDW={erste:1,ersten:1,erster:1,erstes:1,zweite:2,zweiten:2,zweiter:2,zweites:2,dritte:3,dritten:3,dritter:3,drittes:3,vierte:4,vierten:4,vierter:4,viertes:4,fünfte:5,fünften:5,fünfter:5,sechste:6,sechsten:6,sechster:6,siebte:7,siebten:7,siebter:7,achte:8,achten:8,achter:8,neunte:9,neunten:9,neunter:9,zehnte:10,zehnten:10,zehnter:10,elfte:11,elften:11,elfter:11,zwölfte:12,zwölften:12,zwölfter:12};
 // Verhörer und Schreibweisen vereinheitlichen
 // Wortliste: so schreibt die Google-Spracherkennung deutsche Gitarrenbegriffe (Verhörer, Schreibweisen, Zahlen) → einheitliche Form
-function voxNorm(t){ t=' '+t.toLowerCase().replace(/[!?;:]/g,' , ').replace(/(\d)\.(?!\d)/g,'$1 ').replace(/\//g,' über ').replace(/,/g,' , ').replace(/-/g,' ').replace(/\s+/g,' ')+' ';
+// Bereich wechseln (Manu 28.12.): „Play öffnen“, „nach Play wechseln“, „rüber ins Play“, ebenso Edit und Tune. „Play“ allein bleibt der Befehl zum Abspielen, „Edit an“ der Bearbeiten-Modus.
+// Die Erkennung hört deutsch, daher die Verhörer. Nur wenn der ganze Satz passt, sonst träfe es „ab Takt 4 nach …“.
+function bereichWort(t){ const m=/^(?:(?:bitte|ok|okay|so|jetzt|mal|dann|geh|gehe|wechsel|wechsle|wechseln|spring|springe|öffne|zeig|zeige|zurück|rüber|ab|wieder) )*(?:(nach|ins|in|zu|zum|zur|den|das|die) )?(?:(?:den|das|die|dem|der) )?(?:bereich )?(play|plei|blay|plej|pläy|pley|edit|edith|editt|edid|ädit|eddit|tune|tjun|tjuhn|tuhn|tun|chun|tuner)(?: (?:bereich|teil|app|wechseln|öffnen|gehen|rüber|zeigen|starten))*(?: bitte)?$/.exec(t.toLowerCase().replace(/[^a-zäöüß ]+/g,' ').replace(/\s+/g,' ').trim()); if(!m) return null; const w=/^e|^ä/.test(m[2])?'edit':/^(p|b)/.test(m[2])?'play':'tune', s=t.toLowerCase(); if(!(['nach','ins','in','zu','zum','zur'].includes(m[1])||/öffne|wechs|geh|spring|rüber|bereich|zeig/.test(s))||(m[2]==='tun'&&m[1]==='zu')) return w==='tune'&&/^\W*(tune|tjun|tuner)\W*$/.test(s)?w:null; return w; }
+function voxNorm(t){ { const w=bereichWort(t); if(w==='play') return ' zur band '; if(w==='tune') return ' STIMMGERAET '; } t=' '+t.toLowerCase().replace(/[!?;:]/g,' , ').replace(/(\d)\.(?!\d)/g,'$1 ').replace(/\//g,' über ').replace(/,/g,' , ').replace(/-/g,' ').replace(/\s+/g,' ')+' ';
   t=t.replace(/(seite|saiten|seiten|zeite|seide)/g,'saite');
   const R=[
     // Takt
