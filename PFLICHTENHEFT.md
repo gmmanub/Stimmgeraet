@@ -52,7 +52,7 @@ Die Arbeitsregeln (Freigabe, Umgang mit unklaren Ansagen, Prüfsatz, Hochladen, 
 
 ## 4. Startbildschirm
 
-Zwei runde Buttons untereinander: **Stimmgerät** und **Akkorde**. Darunter: aktuelle Stimmung, Feinstimmung, Saitentöne, Kammerton. Oben rechts: Einstellungen.
+Drei runde Knöpfe untereinander: **Tune**, **Edit** und **Play** (Manu 28.12., 2.13; vorher Stimmgerät, Akkorde und Band). Im Code und in diesem Dokument heißen die Bereiche weiter `tuner`, `chords`/Akkorde und `band`/Band. In der Oberfläche steht „Band“ nur noch für die Menschen und ihre Aufnahme. Darunter: aktuelle Stimmung, Feinstimmung, Saitentöne, Kammerton. Oben rechts: Einstellungen.
 
 ## 5. Einstellungen
 
@@ -339,8 +339,15 @@ Oben analoge Zeigerskala (eckig, helles Zifferblatt), darunter groß der Ton, un
   - **Modell:** guitab E25 (CC BY-NC-SA 4.0, **nicht im Repo**) und Rechenkern kommen beim ersten „Tab“ vom Anbieter (rund 34 MB, vorher Nachfrage), danach aus dem Gerätespeicher. Nicht erreichbar → Basic Pitch mit Hinweis. Austausch nur in `js/tab-arbeiter.js` (Hintergrund-Rechner, Ausgang Zeit, Tonhöhe, Dauer, Sicherheit; seit 2.10 auch für Zupfen in Akkorde).
   - **Format:** `spur.tab` (siehe Kopf von `js/tab-logik.js`), wandert in Stück- und Spur-Datei mit, Einlesen über `spPruef`. Zeiten ab Spuranfang, „Spur verschieben“ nimmt den Tab mit. Neu eingespielt → Nachfrage „Neu erkennen“ / „Alten Tab behalten“.
   - **Akkord-Stücke bleiben unberührt:** Solange `CH.spur` gesetzt ist, speichert NF nur in die Spur, gelernt wird nichts.
-  - **Player:** „Tab“ an/aus, lange drücken = wessen Tab (merkt sich jedes Gerät je Stück). **Lange auf „Klick“ = Metronom ohne Lied** mit Tempo, Start und derselben Auswahl halb/normal/doppelt (`st.klickMal`).
+  - **Player:** seit 2.13 mehrere Tabs gleichzeitig, siehe „Spurenliste und mehrere Tabs“. **Lange auf „Klick“ = Metronom ohne Lied** mit Tempo, Start und derselben Auswahl halb/normal/doppelt (`st.klickMal`).
   - **Test:** `tests/band/tab.js` (Modell und Testspur aus dem privaten Zweig `tab-dateien`). Im Test-Browser geprüft, am S24 und am Laptop ungetestet.
+- **Spurenliste und mehrere Tabs (2.13, Freigabe Manu 28.12., am S24 ungetestet):**
+  - **Zeile je Spur** (`bsZeile` in `js/band-spuren.js`, `.bsz`): zugeklappt Name und kleine Zeichen ohne Rahmen (36 × 44 px), Lautstärke als dünner, gedämpfter Strich, dort nicht verstellbar. Der Name klappt auf (immer nur eine, `BD.spAuf`): Wellenform, Regler, „Tab bearbeiten“ bzw. „Tab erkennen“, „Mehr ⋯“. Stumm und Solo bleiben zwei Zeichen, kein Durchschalten. Aktives ist nur am Zeichen blau, nicht hörbare Spuren haben einen grauen Namen.
+  - **Zeichen „Tab“:** blassgrau = noch keiner, antippen erkennt ihn und öffnet Edit; hell = da, aber ausgeblendet; blau = im Blatt zu sehen. Dieselbe Auswahl steht unter „Ansicht“, „Tab von“ (`bdMehrF`, mehrere Knöpfe blau).
+  - **Daten:** `S.band.tabSpur[Stück]` ist eine Liste von Kennungen (bis 2.12 eine einzelne, wird weiter gelesen), `S.band.tab` an/aus, je Gerät.
+  - **Blatt:** Ein Tab wie bisher nur in Takten mit Tönen. Bei mehreren (`.mtab`) hat jeder Takt einer Zeile dieselben Tabs auf gleicher Höhe, der Name steht am Zeilenanfang; wer in der Zeile nichts spielt, fällt weg. Beim dritten Tab am Handy ein Hinweis, kein Verbot.
+  - **Bereichsnamen per Sprache:** `bereichWort` in `js/sprache.js`, nur wenn der ganze Satz passt, mit Verhörern (Edith, Plei, Tun).
+  - Test: `node tests/band/spurliste.js`.
 - **Ein Rahmen für Band und Akkorde (2.3, Manu 25.12., Vorschau freigegeben):** ersetzt die ältere Beschreibung von großem Akkord, Knopfreihen und Wellenform oben. Code: `js/band-rahmen.js` (Griffleiste, Fuß, Fenster), Liedleiste in `bdWelleKopf` (`js/band.js`), Akkorde in `cLeiUI` (`js/blatt.js`), CSS am Ende von `css/app.css` und in `css/band.css`.
   - **Unten fünf Knöpfe, Play in der Mitte.** Band: Sprechen, Ansicht, Play, Üben, Spuren. Akkorde: Sprechen, Spielweise, Play, Ändern, Aufnehmen. Offene Spur: Sprechen, Echos, Play, Ändern, Fertig. Bühne: Sprechen, Beenden, −, Play, +, BPM. Aufnahme: Verwerfen, roter Stopp, Zeit mit Pegel. Blau = jetzt/an und auch die Knöpfe zum Starten einer Aufnahme („Spur aufnehmen“, „Aufnehmen“; Manu 25.12.), Rot = Aufnahme läuft.
   - **Liedleiste** unten (seit 2.4, Manu 25.12.): eine durchgehende Welle ohne Liedteile und Namen, sie zeigt nur, wo im Lied man ist. Höhe = Lautheit statt Spitzen, Ausschlag 1,7 (`bdLautheit`, `BW_HUB`; 2.4.2, Manu 26.12.). Weitere Spuren: eine gemeinsame dünne blaue Linie, nur wo eine nicht stumme Spur etwas spielt (`bdSpurStellen`). Blase über dem Finger beim Ziehen, Aufnahme rot.

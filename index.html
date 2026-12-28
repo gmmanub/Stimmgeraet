@@ -12,16 +12,16 @@
 const imLager=new URL(location.href).searchParams.has('lager'); if(imLager){ const u=new URL(location.href); u.searchParams.delete('lager'); history.replaceState(history.state,'',u.href); }
 function lagerStand(){ if(imLager||!navigator.serviceWorker||!navigator.serviceWorker.controller) return; const u=new URL(location.href); u.searchParams.set('lager','1'); location.replace(u.href); }
 addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.rel==='stylesheet')) lagerStand(); },true);</script>
-<link rel="stylesheet" href="css/app.css?v=2026-12-27.2350">
-<link rel="stylesheet" href="css/schrift.css?v=2026-12-27.2350">
-<link rel="stylesheet" href="css/band.css?v=2026-12-27.2350">
-<link rel="stylesheet" href="css/hilfe.css?v=2026-12-27.2350">
+<link rel="stylesheet" href="css/app.css?v=2026-12-28.0045">
+<link rel="stylesheet" href="css/schrift.css?v=2026-12-28.0045">
+<link rel="stylesheet" href="css/band.css?v=2026-12-28.0045">
+<link rel="stylesheet" href="css/hilfe.css?v=2026-12-28.0045">
 </head>
 <body>
 
 <main id="home" class="screen drei">
   <div class="top">
-    <div class="brand">Gitarre<small>Version 2.12</small></div>
+    <div class="brand">Gitarre<small>Version 2.13</small></div>
     <button class="iconbtn" id="homeHf" data-ta="hilfe.sogehts" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button>
     <button class="iconbtn" id="homeSet" aria-label="Einstellungen öffnen">
       <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
@@ -30,17 +30,17 @@ addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.r
   <div class="launch">
     <button class="launchbtn" id="launch">
       <svg viewBox="0 0 64 26"><path d="M2 13 C9 1,14 1,20 13 S31 25,38 13 S50 1,62 13"/></svg>
-      <span class="big">Stimmgerät</span>
-      <span class="sub">Tippen zum Starten</span>
+      <span class="big">Tune</span>
+      <span class="sub">Gitarre stimmen</span>
     </button>
     <button class="launchbtn" id="launchChords">
       <svg viewBox="0 0 64 26"><path d="M14 3v20M26 3v20M38 3v20M50 3v20M8 9h48M8 16h48"/><circle cx="26" cy="12.5" r="2.6" fill="currentColor"/><circle cx="38" cy="5.5" r="2.6" fill="currentColor"/></svg>
-      <span class="big">Akkorde</span>
-      <span class="sub">Live erkennen</span>
+      <span class="big">Edit</span>
+      <span class="sub">Aufnehmen, Tab</span>
     </button>
     <button class="launchbtn" id="launchBand">
       <svg viewBox="0 0 64 26"><path d="M8 13h0M16 8v10M24 3v20M32 9v8M40 5v16M48 10v6M56 13h0"/></svg>
-      <span class="big">Band</span>
+      <span class="big">Play</span>
       <span class="sub" data-t="band.start"></span>
     </button>
     <div class="summary" id="summary"></div>
@@ -161,7 +161,7 @@ addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.r
   <div id="tschein" aria-hidden="true"></div>
   <div class="tbar">
     <button class="iconbtn" id="close" aria-label="Stimmgerät schließen"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-    <b>Stimmgerät</b><button id="tchip" aria-label="Stimmung und Kammerton ändern"></button><span class="spacer"></span>
+    <b>Tune</b><button id="tchip" aria-label="Stimmung und Kammerton ändern"></button><span class="spacer"></span>
     <button class="iconbtn" id="tset" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg></button>
   </div>
   <div class="banner" id="banner"></div>
@@ -341,34 +341,34 @@ addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.r
     </div>
   </div>
 </div>
-<script>const APP_VERSION='2026-12-27.2350', APP_NR='2.12';</script>
-<script src="js/grundlagen.js?v=2026-12-27.2350"></script>
-<script src="js/stimmgeraet.js?v=2026-12-27.2350"></script>
-<script src="js/uhr.js?v=2026-12-27.2350"></script>
-<script src="js/erkennung.js?v=2026-12-27.2350"></script>
-<script src="js/sicherung.js?v=2026-12-27.2350"></script>
-<script src="js/mitschnitt.js?v=2026-12-27.2350"></script>
-<script src="js/basic-pitch.js?v=2026-12-27.2350"></script>
-<script src="js/blatt.js?v=2026-12-27.2350"></script>
-<script src="js/abspielen.js?v=2026-12-27.2350"></script>
-<script src="js/speichern.js?v=2026-12-27.2350"></script>
-<script src="js/sprache.js?v=2026-12-27.2350"></script>
-<script src="js/aehnliche.js?v=2026-12-27.2350"></script>
-<script src="js/band-block.js?v=2026-12-27.2350"></script>
-<script src="js/band.js?v=2026-12-27.2350"></script>
-<script src="js/band-spuren.js?v=2026-12-27.2350"></script>
-<script src="js/tab-logik.js?v=2026-12-27.2350"></script>
-<script src="js/spur-tab.js?v=2026-12-27.2350"></script>
-<script src="js/verbunden.js?v=2026-12-27.2350"></script>
-<script src="js/ein-stueck.js?v=2026-12-27.2350"></script>
-<script src="js/mit-claude.js?v=2026-12-27.2350"></script>
-<script src="js/opus.js?v=2026-12-27.2350"></script>
-<script src="js/zip.js?v=2026-12-27.2350"></script>
-<script src="js/alles-sichern.js?v=2026-12-27.2350"></script>
-<script src="js/band-rahmen.js?v=2026-12-27.2350"></script>
-<script src="js/neues-stueck.js?v=2026-12-27.2350"></script>
-<script src="js/stueckliste.js?v=2026-12-27.2350"></script>
-<script src="js/hilfe.js?v=2026-12-27.2350"></script>
-<script src="js/start.js?v=2026-12-27.2350"></script>
+<script>const APP_VERSION='2026-12-28.0045', APP_NR='2.13';</script>
+<script src="js/grundlagen.js?v=2026-12-28.0045"></script>
+<script src="js/stimmgeraet.js?v=2026-12-28.0045"></script>
+<script src="js/uhr.js?v=2026-12-28.0045"></script>
+<script src="js/erkennung.js?v=2026-12-28.0045"></script>
+<script src="js/sicherung.js?v=2026-12-28.0045"></script>
+<script src="js/mitschnitt.js?v=2026-12-28.0045"></script>
+<script src="js/basic-pitch.js?v=2026-12-28.0045"></script>
+<script src="js/blatt.js?v=2026-12-28.0045"></script>
+<script src="js/abspielen.js?v=2026-12-28.0045"></script>
+<script src="js/speichern.js?v=2026-12-28.0045"></script>
+<script src="js/sprache.js?v=2026-12-28.0045"></script>
+<script src="js/aehnliche.js?v=2026-12-28.0045"></script>
+<script src="js/band-block.js?v=2026-12-28.0045"></script>
+<script src="js/band.js?v=2026-12-28.0045"></script>
+<script src="js/band-spuren.js?v=2026-12-28.0045"></script>
+<script src="js/tab-logik.js?v=2026-12-28.0045"></script>
+<script src="js/spur-tab.js?v=2026-12-28.0045"></script>
+<script src="js/verbunden.js?v=2026-12-28.0045"></script>
+<script src="js/ein-stueck.js?v=2026-12-28.0045"></script>
+<script src="js/mit-claude.js?v=2026-12-28.0045"></script>
+<script src="js/opus.js?v=2026-12-28.0045"></script>
+<script src="js/zip.js?v=2026-12-28.0045"></script>
+<script src="js/alles-sichern.js?v=2026-12-28.0045"></script>
+<script src="js/band-rahmen.js?v=2026-12-28.0045"></script>
+<script src="js/neues-stueck.js?v=2026-12-28.0045"></script>
+<script src="js/stueckliste.js?v=2026-12-28.0045"></script>
+<script src="js/hilfe.js?v=2026-12-28.0045"></script>
+<script src="js/start.js?v=2026-12-28.0045"></script>
 </body>
 </html>

@@ -29,7 +29,7 @@
   ],
   [
    "akkorde",
-   "Akkorde und Tab",
+   "Edit: Akkorde und Tab",
    "Erkennen, korrigieren, anhören, speichern."
   ],
   [
@@ -39,7 +39,7 @@
   ],
   [
    "rest",
-   "Stimmgerät und Einstellungen",
+   "Tune und Einstellungen",
    "Stimmen, Farben, Notennamen."
   ]
  ],
@@ -48,14 +48,14 @@
    "id": "oeffnen",
    "kap": "start",
    "titel": "Ein Stück öffnen",
-   "kurz": "Alle Stücke stehen in einer Liste, in „Band“ und in „Akkorde“ dieselbe.",
+   "kurz": "Alle Stücke stehen in einer Liste, in „Play“ und in „Edit“ dieselbe.",
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Auf dem Startbildschirm „Band“ antippen."
+     "t": "Auf dem Startbildschirm „Play“ antippen."
     },
     {
-     "t": "Das Stück antippen. Die Aufnahme braucht einen Moment. „⋯“ daneben: in Akkorde öffnen, umbenennen, löschen."
+     "t": "Das Stück antippen. Die Aufnahme braucht einen Moment. „⋯“ daneben: in Edit öffnen, umbenennen, löschen."
     },
     {
      "t": "„Play“ antippen.",
@@ -69,7 +69,7 @@
     "stück auswählen",
     "stück wechseln"
    ],
-   "tipp": "Im geöffneten Stück führt der Name oben zur Liste zurück. „nur Akkorde“ heißt: Das Stück war noch nicht in der Band.",
+   "tipp": "Im geöffneten Stück führt der Name oben zur Liste zurück. „nur Akkorde“ heißt: Das Stück war noch nicht in Play.",
    "schnell": true,
    "bild": "liste"
   },
@@ -327,7 +327,7 @@
      "z": "#bSpurK"
     },
     {
-     "t": "Bei deiner Spur auf ⋯ tippen."
+     "t": "Den Namen deiner Spur antippen, dann „Mehr ⋯“."
     },
     {
      "t": "„Spur senden oder sichern“ wählen und die Datei verschicken oder in euren Ordner legen."
@@ -366,7 +366,7 @@
      "z": "#bsKlick"
     },
     {
-     "t": "Zu laut oder zu leise? Den Regler „Klick-Lautstärke“ ziehen. Er gilt auch in Akkorde, jedes Gerät merkt sich seinen eigenen Wert."
+     "t": "Zu laut oder zu leise? Den Regler „Klick-Lautstärke“ ziehen. Er gilt auch in Edit, jedes Gerät merkt sich seinen eigenen Wert."
     },
     {
      "t": "Nur ein Metronom: „Metronom ohne Lied“.",
@@ -695,7 +695,7 @@
      "z": "#bSpurK"
     },
     {
-     "t": "Regler für die Lautstärke, „Stumm“ schaltet eine Spur aus, „Solo“ spielt nur diese."
+     "t": "Rechts neben dem Namen: Der Lautsprecher schaltet die Spur stumm, der Kopfhörer spielt nur diese. Blau heißt an."}, {"t": "Den Namen antippen klappt die Spur auf. Dort ist der Regler für die Lautstärke."
     }
    ],
    "fragen": [
@@ -706,7 +706,7 @@
     "solo",
     "mischen",
     "band leiser",
-    "spur ausschalten",
+    "spur ausschalten", "spur aufklappen", "was heißt der kopfhörer",
     "mischpult"
    ],
    "tipp": "Haben alle ihre Spur aufgenommen, schaltet die Band-Aufnahme stumm. Dann hört ihr nur die Einzelspuren.",
@@ -728,7 +728,7 @@
      "z": "#bSpurK"
     },
     {
-     "t": "Bei deiner Spur auf „Tab“ tippen. Beim ersten Mal lädt die App rund 34 MB."
+     "t": "Bei deiner Spur auf das graue „Tab“ tippen, dann hört die App sie ab. Beim ersten Mal lädt sie rund 34 MB."
     },
     {
      "t": "Mit − und + einstellen, um welchen Bund du gespielt hast. Sind Takte markiert, gilt es nur für diese."
@@ -737,7 +737,7 @@
      "t": "Einen Ton antippen, um ihn zu ändern. Von Hand geänderte Töne bleiben stehen."
     },
     {
-     "t": "„Fertig“: Der Tab steht im Blatt. Unter „Ansicht“ wählst du, von wem. Lange auf „Ansicht“ drücken schaltet ihn an und aus."
+     "t": "„Fertig“: Der Tab steht im Blatt. Bei „Spuren“ oder unter „Ansicht“ schaltest du ihn an und aus, auch mehrere gleichzeitig. Blau heißt: zu sehen."}, {"t": "Später ändern: Name der Spur antippen, dann „Tab bearbeiten“."
     }
    ],
    "fragen": [
@@ -749,7 +749,7 @@
     "welcher bund",
     "lage ändern",
     "tab ausblenden",
-    "tab von wem anzeigen",
+    "tab von wem anzeigen", "mehrere tabs", "zwei tabs gleichzeitig", "warum ist tab grau",
     "echo töne"
    ],
    "tipp": "Leise Echos vom Delay blendet die App aus. Der Knopf „Echos“ holt sie grau zurück.",
@@ -759,11 +759,11 @@
    "id": "verbinden",
    "kap": "spuren",
    "titel": "Gleiche Takte verbinden",
-   "kurz": "Kommt etwas mehrmals vor, korrigierst du es nur einmal. Geht im Tab einer Spur und in „Akkorde“.",
+   "kurz": "Kommt etwas mehrmals vor, korrigierst du es nur einmal. Geht im Tab einer Spur und in „Edit“.",
    "ort": "spiel",
    "schritte": [
     {
-     "t": "Tab der Spur öffnen: „Spuren“, dann „Tab“.",
+     "t": "Tab der Spur öffnen: „Spuren“, Name der Spur antippen, „Tab bearbeiten“.",
      "z": "#bSpurK"
     },
     {
@@ -804,7 +804,7 @@
      "z": "#bSpurK"
     },
     {
-     "t": "Bei der Spur auf ⋯ tippen, dann auf „Fertig – Platz sparen“."
+     "t": "Name der Spur antippen, „Mehr ⋯“, dann „Fertig – Platz sparen“."
     },
     {
      "t": "Mit „Fertig“ bestätigen. In der Liste steht danach „fertig“ mit der neuen Größe."
@@ -833,7 +833,7 @@
      "z": "#bSpurK"
     },
     {
-     "t": "Bei der Spur auf ⋯ tippen und oben den Namen ändern."
+     "t": "Name der Spur antippen, dann „Mehr ⋯“. Oben den Namen ändern."
     }
    ],
    "fragen": [
@@ -855,7 +855,7 @@
      "z": "#bSpurK"
     },
     {
-     "t": "Bei der Spur auf ⋯ tippen."
+     "t": "Name der Spur antippen, dann „Mehr ⋯“."
     },
     {
      "t": "Minus macht sie früher, Plus später."
@@ -906,7 +906,7 @@
      "t": "Den Beat als Audiodatei laden."
     },
     {
-     "t": "Unter „Spuren“ beim Beat auf ⋯ tippen und „An die Takte anpassen“ wählen."
+     "t": "Unter „Spuren“ den Beat antippen, „Mehr ⋯“ und „An die Takte anpassen“ wählen."
     },
     {
      "t": "Tempo prüfen, einstellen, welcher Schlag die „1“ ist, und anhören."
@@ -942,7 +942,7 @@
      "z": "#bSpurK"
     },
     {
-     "t": "Bei der Spur auf ⋯ tippen."
+     "t": "Name der Spur antippen, dann „Mehr ⋯“."
     },
     {
      "t": "„Vorher anhören“ antippen, noch einmal tippen wechselt zurück."
@@ -976,7 +976,7 @@
      "t": "„Vorlage einfügen“: der Block aus dem Chat mit Claude. Die Aufnahme kommt dazu, als Datei oder selbst eingespielt."
     },
     {
-     "t": "„Leeres Blatt“: Du schreibst die Akkorde selbst, ohne Aufnahme. Es öffnet sich in Akkorde."
+     "t": "„Leeres Blatt“: Du schreibst die Akkorde selbst, ohne Aufnahme. Es öffnet sich in Edit."
     },
     {
      "t": "Nach einer Aufnahme kurz anhören: Sitzt die 1? Tempo, Taktart und die 1 stellst du gleich um, dann „Passt“."
@@ -1076,7 +1076,7 @@
   {
    "id": "zweiansichten",
    "kap": "anlegen",
-   "titel": "Dasselbe Stück in Band und Akkorde",
+   "titel": "Dasselbe Stück in Play und Edit",
    "kurz": "Ein Stück, zwei Ansichten: Was du in der einen änderst, gilt auch in der anderen.",
    "ort": "spiel",
    "schritte": [
@@ -1085,26 +1085,26 @@
      "z": "#bMenue"
     },
     {
-     "t": "„In Akkorde öffnen“ wählen.",
+     "t": "„In Edit öffnen“ wählen.",
      "z": "#bFen|es.inAkkorde"
     },
     {
      "t": "Akkord antippen und ändern. Kommt der Teil mehrmals vor, fragt die App: „Übernehmen“ oder „Nur hier“."
     },
     {
-     "t": "Mit „Fertig“ oder ⋯ „In Band öffnen“ zurück."
+     "t": "Mit „Fertig“ oder ⋯ „In Play öffnen“ zurück."
     }
    ],
    "fragen": [
     "akkorde vom band-stück bearbeiten",
     "in akkorde öffnen",
     "in band öffnen",
-    "zwischen band und akkorde wechseln",
+    "zwischen band und akkorde wechseln", "zwischen play und edit wechseln", "in edit öffnen", "in play öffnen",
     "akkord-stück in die band",
     "zwei ansichten",
     "nur in strophe 2 anders"
    ],
-   "tipp": "Ein Stück aus „Akkorde“ kommt genauso in die Band: dort ⋯, „In Band öffnen“."
+   "tipp": "Ein Stück aus „Edit“ kommt genauso nach Play: dort ⋯, „In Play öffnen“."
   },
   {
    "id": "claude",
@@ -1248,7 +1248,7 @@
    "id": "akkorde",
    "kap": "akkorde",
    "titel": "Akkorde erkennen und Tabs schreiben",
-   "kurz": "Der Bereich „Akkorde“ hört dir zu und schreibt mit.",
+   "kurz": "„Edit“ hört dir zu und schreibt mit.",
    "ort": "akkorde",
    "schritte": [
     {
@@ -1659,11 +1659,11 @@
    "id": "stimmen",
    "kap": "rest",
    "titel": "Gitarre stimmen",
-   "kurz": "Das Stimmgerät hört zu und zeigt dir, ob der Ton passt.",
+   "kurz": "Tune ist das Stimmgerät. Es hört zu und zeigt dir, ob der Ton passt.",
    "ort": "start",
    "schritte": [
     {
-     "t": "Auf dem Startbildschirm „Stimmgerät“ antippen. In Akkorde und in einem Band-Stück findest du es im Menü ⋯.",
+     "t": "Auf dem Startbildschirm „Tune“ antippen. In Edit und Play findest du es im Menü ⋯.",
      "z": "#launch"
     },
     {
@@ -1673,7 +1673,7 @@
      "t": "Zeigt es die falsche Saite? Unten den Saitennamen antippen, dann hört es nur auf diese. Nochmal tippen löst."
     },
     {
-     "t": "Aus einem Band-Stück geöffnet, stimmst du auf die Aufnahme: „Lied“ richtet sich nach ihr, „Normal“ nach deinem Kammerton."
+     "t": "Aus einem Stück in Play geöffnet, stimmst du auf die Aufnahme: „Lied“ richtet sich nach ihr, „Normal“ nach deinem Kammerton."
     }
    ],
    "fragen": [
@@ -1727,7 +1727,7 @@
    "mitspielen"
   ],
   "#bMenue": [
-   "Alles Weitere: Vollbild, Stimmgerät, Takte anlegen, mit Claude ausarbeiten, Dateien für die Band, Löschen.",
+   "Alles Weitere: Vollbild, Tune (Stimmgerät), Takte anlegen, mit Claude ausarbeiten, Dateien für die Band, Löschen.",
    null
   ],
   ".bn": [
@@ -1847,7 +1847,7 @@
    "akkaendern"
   ],
   "#cmenuB": [
-   "Alles Weitere: Stimmgerät, Stücke, Speichern mit Klang, Hilfe.",
+   "Alles Weitere: Tune (Stimmgerät), Stücke, Speichern mit Klang, Hilfe.",
    null
   ],
   "#cchips": [

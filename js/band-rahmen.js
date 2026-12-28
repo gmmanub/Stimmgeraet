@@ -17,11 +17,13 @@ function bdFuss(){ const e=bdE(), p=$('#bPlay'), an=!!BD.an; if(p.an!==an||!p.fi
 
 // ---- Fenster: eine Zeile mit Auswahl ----
 function bdZeileF(k,id,name,O,get,set){ const z=bdEl('div','bzf'), s=bdEl('div','bzs'); z.id=id; z.append(bdEl('span','bzn',name),s); s.setAttribute('role','group'); s.setAttribute('aria-label',name); const ui=()=>{ const w=get(); [...s.children].forEach((b,i)=>b.setAttribute('aria-pressed',O[i][0]===w)); }; O.forEach(([v,x])=>{ const b=bdEl('button','',x); b.onclick=()=>{ set(v); if(z.isConnected) ui(); }; s.append(b); }); ui(); k.append(z); return ui; }
+// Wie bdZeileF, aber mehrere gleichzeitig: jeder Knopf schaltet nur sich selbst
+function bdMehrF(k,id,name,O,ist,set){ bdZeileF(k,id,name,O,()=>NaN,()=>{}); const B=[...k.lastElementChild.lastElementChild.children], mal=()=>B.forEach((b,i)=>b.setAttribute('aria-pressed',ist(O[i][0]))); B.forEach((b,i)=>b.onclick=()=>{ set(O[i][0],!ist(O[i][0])); mal(); }); mal(); return mal; }
 function bdZahlF(k,id,name,m,p,get,set){ const z=bdEl('div','bzf'), s=bdEl('div','bzs bstell'), a=bdEl('button','',m), n=bdEl('div','bzahl'), b=bdEl('button','',p), ui=()=>n.textContent=get(); z.id=id; a.setAttribute('aria-label',name+' '+m); b.setAttribute('aria-label',name+' '+p); a.onclick=()=>set(-1); b.onclick=()=>set(1); s.append(a,n,b); z.append(bdEl('span','bzn',name),s); ui(); k.append(z); return ui; }
 const bdNeuBild=()=>{ BD.ziel=null; BD.cs=null; bdMale(true); };
 function bdAnsicht(){ bdFenster(t('band.ansicht'),k=>{ const an=t('band.zeigen'), aus=t('band.aus');
   bdZeileF(k,'bsBlatt',t('band.blattArt'),[['blatt',t('band.blatt')],['karaoke',t('band.karaoke')],['buehne',t('band.buehneKurz')]],()=>bdE().karaoke?'karaoke':'blatt',v=>{ if(v==='buehne'){ bdFensterZu(); return bdBuehne(true); } bdSetze({karaoke:v==='karaoke'}); bdNeuBild(); });
-  const M=spMit(); if(M.length) bdZeileF(k,'bsTab',t('band.tabVon'),[['',aus]].concat(M.map(p=>[p.id,bsName(p)])),()=>bdE().tab?spSpur().id:'',v=>{ if(v) return spWaehle(v); bdSetze({tab:false}); bdTabBild(); bdNeuBild(); }); else if(bsExtra().some(spKann)) bdZeileF(k,'bsTab',t('band.tabVon'),[[1,t('band.tabErkennen')]],()=>0,()=>bdTabWahl(bdAnsicht));
+  const M=spMit(); if(M.length) bdMehrF(k,'bsTab',t('band.tabVon'),M.map(p=>[p.id,bsName(p)]),id=>spAn().some(p=>p.id===id),(id,an)=>spZeigen(id,an)); else if(bsExtra().some(spKann)) bdZeileF(k,'bsTab',t('band.tabVon'),[[1,t('band.tabErkennen')]],()=>0,()=>bdTabWahl(bdAnsicht));
   bdZeileF(k,'bsGriffe',t('band.griffe'),[['pause',t('band.griffePause')],['immer',t('band.griffeImmer')],['nie',t('band.griffeNie')]],()=>bdE().griffe,bdGriffeArt);
   bdZeileF(k,'bsText',t('band.text'),[[true,an],[false,t('band.nurAkkorde')]],()=>!!bdE().text,v=>{ bdSetze({text:v}); bdNeuBild(); });
   if(BD.B.kopf.kapo) bdZeileF(k,'bsCapo',t('band.akkorde'),[[true,'Capo '+BD.B.kopf.kapo],[false,'No Capo']],()=>!!bdE().capo,v=>{ bdSetze({capo:v}); bdNamenNeu(); });
@@ -43,6 +45,6 @@ function bdBlase(x){ const b=$('#bBla'), W=$('#bWelle'); if(x==null||!BD.buf){ b
 
 { const an=(id,fn)=>$(id).addEventListener('click',fn); an('#bSicht',bdAnsicht); an('#bUeben',bdLoopKnopf);
   // Abkürzungen: lange auf „Ansicht“ = Tab an/aus, lange auf „Loop“ (oder Rechtsklick) = Fenster Loop, Tempo und Klick
-  langDruck($('#bSicht'),()=>{ if(!spSpur()) return bdSag(t('tab.nochKeiner')); bdSetze({tab:!bdE().tab}); bdTabBild(); bdNeuBild(); bdSag(t('tab.knopf')+' '+(bdE().tab?bsName(spSpur()):t('band.aus'))); }); { let zu=0; const auf=()=>{ if(Date.now()-zu<800) return; zu=Date.now(); bdSag(''); bdUeben(); }; langDruck($('#bUeben'),auf); $('#bUeben').addEventListener('contextmenu',e=>{ if(e.pointerType!=='touch') auf(); }); }
+  langDruck($('#bSicht'),()=>{ if(!spSpur()) return bdSag(t('tab.nochKeiner')); bdSetze({tab:!bdE().tab}); bdTabBild(); bdNeuBild(); bdSag(t('tab.knopf')+' '+spNamen()); }); { let zu=0; const auf=()=>{ if(Date.now()-zu<800) return; zu=Date.now(); bdSag(''); bdUeben(); }; langDruck($('#bUeben'),auf); $('#bUeben').addEventListener('contextmenu',e=>{ if(e.pointerType!=='touch') auf(); }); }
   // Laptop: Leertaste = Play/Pause
   document.addEventListener('keydown',e=>{ if(e.key!==' '||e.repeat||BD.v!=='spiel'||!$('#band').classList.contains('on')||$('#bFen').classList.contains('on')||$('#tuner').classList.contains('on')||document.querySelector('#hf.on,#hfBuch.on,#sheet.on')||BD.tipp||BD.auf||e.target.closest('input,textarea,select')) return; e.preventDefault(); $('#bPlay').click(); }); }
