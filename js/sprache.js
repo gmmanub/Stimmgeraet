@@ -249,7 +249,7 @@ function voxExtra(t,P,cur,nb){ if(CH.spur){ const r=spSprache(t); if(r) return r
 function voxDo(t){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, P=voxPos(t), cur=ED.ev||(CH.sel.size===1?[...CH.sel][0]:null);
   const strM=/ ?S(\d) /.exec(' '+t+' '), str=strM?+strM[1]:null;
   if(/PLAY|STOPP|TEMPOX|LOOP/.test(t)) return voxPlay(t);
-  { const xr=vbSprache(t)||voxExtra(t,P,cur,nb); if(xr) return xr; }
+  { const sw=swSprache(t)||swVerbot(t); if(sw) return sw; } { const xr=vbSprache(t)||voxExtra(t,P,cur,nb); if(xr) return xr; }
   if(/RÜCKGÄNGIG/.test(t)||/^zurück\b/.test(t)){ const m=/(\d+) (?:x )?RÜCKGÄNGIG/.exec(t), n=Math.min(20,m?+m[1]:1); let k=0; for(;k<n&&UNDO.length;k++) $('#cundo').click(); return {ok:1,txt:k>1?k+' Schritte rückgängig':(k?'Rückgängig':'Nichts zum Zurücknehmen'),nosnap:1}; }
   if(/WIEDERHOL/.test(t)){ $('#credo').click(); return {ok:1,txt:'Wiederholt',nosnap:1}; }
   if(/CHKWEG/.test(t)){ const n=CH.ev.filter(e=>e.chk).length; if(!n) return {ok:1,txt:'Keine Hinweise da',nosnap:1}; $('#cmChk').click(); return {ok:1,txt:n+(n>1?' Hinweise':' Hinweis')+' entfernt',nosnap:1}; }
@@ -304,13 +304,13 @@ function voxDo(t){ const nb=(sheetBars()[0]||{g:{beats:4}}).g.beats, P=voxPos(t)
     setChordAt(p,c,pe); const nm=evName({type:'chord',r:c.r,qi:c.qi,bass:c.bass}); return {ok:1,txt:nm+' auf '+(P?P.txt:'Takt')}; }
   return {ok:0,txt:''}; }
 const VOXLOG=[]; // Sprachprotokoll (kommt in den Mitschnitt): gehört, verstanden, getan
-function voxRun(alts){ if(typeof hfIstFrage==='function'&&hfIstFrage(alts[0]||'')&&!/^\s*hilfe\W*$/i.test(alts[0])){ hfFrage(alts[0]); return; } for(const a of alts){ const kl=klickSprache(a)||asSprache(a); if(kl) return voxMsg('Verstanden: '+kl,false); } let best=null; const edm0=CH.edm, sel0=CH.sel.size>0;
+function voxRun(alts){ if(typeof hfIstFrage==='function'&&hfIstFrage(alts[0]||'')&&!/^\s*hilfe\W*$/i.test(alts[0])){ hfFrage(alts[0]); return; } for(const a of alts){ const kl=klickSprache(a)||asSprache(a); if(kl) return voxMsg('Verstanden: '+kl,false); const sw=!/ (und dann|danach|dann) /.test(' '+a.toLowerCase()+' ')&&swSprache(a); if(sw) return voxMsg((sw.ok?'Verstanden: ':'')+sw.txt,false); } let best=null; const edm0=CH.edm, sel0=CH.sel.size>0;
   // Ablauf vorgeben („Strophe: G 6, E-Moll 2, mal 3 …“, „Ablauf: Strophe, Refrain“, „Ablauf aus“) – eigener Weg, ein Rückgängig-Schritt
   const playish=a=>/(^|[\s,])(play|plei|blay|spiel\w*|abspiel\w*|anhören|vorspielen|stopp?|loop\w*|schleife)(?=[\s,.!?]|$)/i.test(a);
-  const ab=!CH.spur&&alts.find(a=>ABLAUF_RE.test(a)&&!playish(a)); if(ab){ const n0=UNDO.length, r=ablaufCmd(ab); VOX.snaps=Math.max(0,UNDO.length-n0); undoUI();
+  const ab=!CH.spur&&alts.find(a=>ABLAUF_RE.test(a)&&!playish(a)); if(ab){ const n0=UNDO.length, r=swVerbot('')||ablaufCmd(ab); VOX.snaps=Math.max(0,UNDO.length-n0); undoUI();
     if(VOXLOG.length<500) VOXLOG.push({when:new Date().toISOString(),heard:alts.slice(0,3),used:ab,norm:['ablauf'],done:r.ok?[r.txt]:[],bad:r.ok?[]:[r.txt],steps:VOX.snaps});
     voxMsg((r.ok?'Verstanden: ':'')+r.txt+(r.ok?'':' · gehört: „'+ab+'“'),VOX.snaps>0); return; }
-  const isCmd=x=>/takt|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|SPEICHERKLANG|WELLE(AN|AUS)|STIMMGERAET|HILFE|BEFLISTE|NFRESTORE|AUSWERT|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
+  const isCmd=x=>/takt|sperr|wechs|lage|echo|um bund|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|MARKWEG|CHKWEG|ALLES|PLAY|STOPP|TEMPOX|LOOP|HINW|AUSRICHT|EINFUEG|EDITAN|EDITAUS|GEHZU|ZOOM|SPW|MET(AN|AUS)|SPEICHERN|SPEICHERKLANG|WELLE(AN|AUS)|STIMMGERAET|HILFE|BEFLISTE|NFRESTORE|AUSWERT|STUECKE|NEUSTUECK|früher|später|S\d/.test(x);
   for(const raw of alts){ const P0=voxNorm(raw).split(/ (?:und dann|danach|dann) /), parts=[]; P0.forEach(x=>{ if(parts.length&&!isCmd(x)) parts[parts.length-1]+=' , '+x; else parts.push(x); }); const sim=[];
     // Trockenlauf geht nicht ohne Seiteneffekte – nimm die erste Variante, deren erster Teil erkannt wird
     best={raw,parts}; if(parts.some(x=>/takt|LÖSCH|KOPIER|VERSCHIEB|MARKIER|RÜCKGÄNGIG|WIEDERHOL|S\d|bund|slide|hammeron|pulloff|anschlag|moll|dur|MARKWEG|ALLESIM|nur hier|übernehm|verbind/.test(x))) break; }

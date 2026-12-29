@@ -107,7 +107,7 @@ function vbLoeseTakte(K){ const B=sheetBars(), M=[]; K.forEach(i=>{ const b=B[i]
 function vbWandert(O,zu){ const alt=CH.verb.flatMap(g=>g.orte).filter(o=>!O.includes(o)); O.forEach(o=>{ o.a=zu(o.a); o.b=zu(o.b); o.h=[]; vbDrin(o,CH.ev).forEach(e=>{ if(e.vk&&o.t[e.vk]!=null) o.t[e.vk]=e.t; }); }); const M=O.map(o=>(o.a+o.b)/2), weg=alt.filter(o=>M.some(m=>m>=o.a&&m<o.b)); if(weg.length){ CH.verb.forEach(g=>g.orte=g.orte.filter(o=>!weg.includes(o))); vbAufraeumen(); } }
 
 // ---- Nachfrage ----
-const vbStumm=()=>!!(ED.ev||CH.edm||CH.mic||DR.active);
+const vbStumm=()=>!!(ED.ev||CH.edm||CH.mic||DR.active||swFest()); // gesperrt: nichts fragen, nichts angleichen
 function vbPlan(){ if(!CH.verb.length&&!VB.frage) return; clearTimeout(VB.tm); VB.tm=setTimeout(vbPruef,40); }
 function vbPruef(){ if(vbStumm()){ VB.frage=null; return vbFrageUI(); } if(CH.verb.length) vbGlatt(); const F=[], neu=new Map(); CH.verb.forEach(g=>{ const P=[]; g.orte.forEach(o=>{ const D=vbAnders(g,o,CH.ev); if(!D.n) return; const s=vbSig(D); neu.set(o,s); P.push({g,o,D,frisch:VB.alt.get(o)!==s}); }); if(P.length) F.push(P.find(p=>p.frisch)||P[0]); }); VB.alt=neu;
   const L=[]; F.forEach(p=>{ p.ziel=p.g.orte.filter(o=>o!==p.o&&vbBetrifft(p,o)); if(p.ziel.length) L.push(p); else vbUebernimm([p]); }); vbAufraeumen(); VB.frage=L.length?L:null; vbFrageUI(); }

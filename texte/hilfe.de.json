@@ -793,6 +793,73 @@
    "akk": 1
   },
   {
+   "id": "spurwechseln",
+   "kap": "spuren",
+   "titel": "In Edit die Spur wechseln",
+   "kurz": "Von einer Gitarre zur nächsten oder zu den Akkorden, ohne den Umweg über Play.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "Tab einer Spur öffnen: „Spuren“, Name der Spur antippen, „Tab bearbeiten“.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Oben den Namen antippen.",
+     "z": "#cspur"
+    },
+    {
+     "t": "Spur wählen oder „Akkorde (Stück)“. Die App sichert vorher, die Stelle im Lied bleibt."
+    }
+   ],
+   "fragen": [
+    "spur wechseln",
+    "andere spur bearbeiten",
+    "zur anderen gitarre",
+    "zwischen spuren wechseln",
+    "von der spur zu den akkorden",
+    "liste der spuren in edit"
+   ],
+   "tipp": "Grau heißt: noch kein Tab. Antippen fragt erst, ob die App ihn erkennen soll. Welche Tabs in Play zu sehen sind, ändert der Wechsel nicht.",
+   "tun": "Spuren",
+   "akk": 1
+  },
+  {
+   "id": "sperren",
+   "kap": "spuren",
+   "titel": "Eine Spur sperren",
+   "kurz": "Fertiges schützen: An einer gesperrten Spur ändert sich nichts aus Versehen.",
+   "ort": "spiel",
+   "schritte": [
+    {
+     "t": "„Spuren“ antippen.",
+     "z": "#bSpurK"
+    },
+    {
+     "t": "Name der Spur antippen, „Mehr ⋯“, dann „Gegen Bearbeiten sperren“."
+    },
+    {
+     "t": "In „Edit“ geht es mit dem Schloss oben in der Leiste.",
+     "z": "#csperr"
+    },
+    {
+     "t": "Entsperren: dasselbe noch einmal, oder „Entsperren“ antippen, sobald die App es anbietet."
+    }
+   ],
+   "fragen": [
+    "spur sperren",
+    "spur schützen",
+    "entsperren",
+    "schloss",
+    "gesperrt",
+    "aus versehen ändern",
+    "bearbeiten verhindern",
+    "akkorde sperren"
+   ],
+   "tipp": "Abspielen, Loop, Lautstärke, Stumm, Solo und das Ein- und Ausblenden vom Tab gehen weiter. Die Sperre der Band-Aufnahme gilt für die Akkorde und den Tab des Stücks.",
+   "tun": "Spuren",
+   "akk": 2
+  },
+  {
    "id": "platz",
    "kap": "spuren",
    "titel": "Fertige Spuren kleiner speichern",
@@ -1710,6 +1777,14 @@
   }
  ],
  "was": {
+  "#cspur": [
+   "Was du gerade bearbeitest. Antippen wechselt zu einer anderen Spur oder zu den Akkorden.",
+   "spurwechseln"
+  ],
+  "#csperr": [
+   "Schloss: sperrt, was du gerade siehst, gegen Ändern. Blau heißt gesperrt.",
+   "sperren"
+  ],
   "#bPlay": [
    "Startet und stoppt das Stück.",
    "mitspielen"

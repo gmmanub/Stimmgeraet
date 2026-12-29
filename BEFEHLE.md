@@ -172,6 +172,7 @@ Griff Em/A: x02033
 - `Mikrofon Spark` · `Mikrofon USB` · `Handymikrofon` · `Mikrofon automatisch` · `Mikrofon` (öffnet das Aufnahme-Fenster)
 - `Edit öffnen` · `nach Edit wechseln` · `Akkorde bearbeiten` (dasselbe Stück in Edit, dort zurück mit `nach Play wechseln`)
 - `Tab an/aus` · `Tab von Lead` (dazu) · `Lead Tab aus` · `nur Tab von Lead` · `alle Tabs` · `Lead-Tab bearbeiten`
+- `Gitarre 1 sperren` · `Gitarre 1 entsperren` · `Akkorde sperren` (seit 2.14, auch in Edit; dort meint `sperren` allein das, was offen ist, `zu Gitarre 1 wechseln` · `zu den Akkorden wechseln` tauscht die Spur)
 - `Mit Claude ausarbeiten` · `an Claude schicken` (öffnet das Fenster, auch aus Akkorde) · `Antwort von Claude einfügen` · `Fassungen vergleichen mit Claude` (Verhörer wie „Cloud“ und „Klaus“ gehen auch)
 - `Lied stimmen` (wie `Stimmgerät`: öffnet es mit dem Kammerton der Aufnahme)
 - `Takt 17 bis 24 neu einspielen` · `Refrain 2 neu einspielen` · `Kommentar zu Takt 12` · `Bühnenansicht`

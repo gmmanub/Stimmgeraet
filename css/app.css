@@ -377,3 +377,11 @@ html.crec #newver,html.ced #newver{display:none!important}
 #chords.stk :is(#ccap,#cmStaende,#cmCapSave,#cmRestore,#creset,#ctempo,#cmTempo){display:none!important}#chords.stk.vband :is(#csong,#cmStuecke,#cmSLoad){display:none}
 #chords:not(.stk) #cmClaude{display:none}
 #chords.stk :is(#cplay,#cmic){visibility:hidden}#chords.stk.vband #cmic{display:none}#chords.stk.vband #cspFertig{display:flex}
+
+/* Spur wechseln und sperren (js/spur-wahl.js) */
+#cspur{text-align:left;color:var(--text)}#cspur.wahl{flex:0 1 auto;margin-right:auto;min-height:44px;padding:2px 10px;border:1px solid var(--line);border-radius:10px}
+#csperr[hidden]{display:none}#csperr svg{stroke-width:1.7;stroke-linejoin:round}#csperr.on{color:var(--ac2)}
+#cspurL{right:auto;left:46px;max-width:calc(100% - 54px);max-height:calc(100% - 60px);overflow-y:auto}#cspurL button{flex:none;gap:14px;color:var(--text)}#cspurL b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cspurL button>span{display:flex;align-items:center;font-size:13px;white-space:nowrap}#cspurL [aria-current] b{color:var(--ac2);font-weight:700}#cspurL .leer b{color:var(--muted)}
+.bschl{display:inline-flex;flex:none}.bschl svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#csperrz.on{flex-direction:row;align-items:center}#csperrz p{flex:1}#chords:has(#csperrz.on) .cspl{display:none}#csperrz button{flex:none;padding:0 16px;border-color:color-mix(in oklab,var(--acc) 55%,var(--line))}
+#chords.fest :is(#cundo,#credo,#cedit,#cspMinus,#cspPlus,#cspEchoK,#cspLage span){opacity:.4}
