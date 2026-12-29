@@ -8,8 +8,8 @@
 const imLager=new URL(location.href).searchParams.has('lager'); if(imLager){ const u=new URL(location.href); u.searchParams.delete('lager'); history.replaceState(history.state,'',u.href); }
 function lagerStand(){ if(imLager||!navigator.serviceWorker||!navigator.serviceWorker.controller) return; const u=new URL(location.href); u.searchParams.set('lager','1'); location.replace(u.href); }
 addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.rel==='stylesheet')) lagerStand(); },true);</script>
-<script>const APP_VERSION='2026-12-29.1622';</script>
-<link rel="stylesheet" href="css/schrift.css?v=2026-12-29.1622">
+<script>const APP_VERSION='2026-12-29.1650';</script>
+<link rel="stylesheet" href="css/schrift.css?v=2026-12-29.1650">
 <style>
 /* Handbuch: gleiche Farben wie die App. Inhalt kommt aus texte/hilfe.de.json, Bilder aus hilfe/ (automatisch aufgenommen, siehe Test-Repo tests/band/bilder.js). */
 :root{--bg:#171b20;--panel:#1f252c;--line:#2d353e;--text:#c9d1d9;--muted:#8a95a1;--ac:#72a3da;color-scheme:dark}
