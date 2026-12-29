@@ -152,6 +152,7 @@ function bkStep(){
   if(typeof VOX!=='undefined'&&VOX.active){ voxFinish('Abgebrochen'); return true; }
   if(document.querySelector('#chords .cpop.on')){ closeCPops(); return true; }
   if(document.querySelector('#esheet .epop.on')){ closeEPops(); return true; }
+  if(bkOpen('#cspurL')){ swListe(false); return true; }
   if(bkOpen('#cmenu')){ closeCMenu(); return true; }
   for(const s of ['#ssheet','#msheet','#sheet']){ const el=bkOpen(s); if(el){ el.classList.remove('on'); if(s==='#msheet') metPreview(false); return true; } }
   if(bkOpen('#esheet')){ closeEdit(); return true; }

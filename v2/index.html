@@ -12,16 +12,16 @@
 const imLager=new URL(location.href).searchParams.has('lager'); if(imLager){ const u=new URL(location.href); u.searchParams.delete('lager'); history.replaceState(history.state,'',u.href); }
 function lagerStand(){ if(imLager||!navigator.serviceWorker||!navigator.serviceWorker.controller) return; const u=new URL(location.href); u.searchParams.set('lager','1'); location.replace(u.href); }
 addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.rel==='stylesheet')) lagerStand(); },true);</script>
-<link rel="stylesheet" href="css/app.css?v=2026-12-28.0045">
-<link rel="stylesheet" href="css/schrift.css?v=2026-12-28.0045">
-<link rel="stylesheet" href="css/band.css?v=2026-12-28.0045">
-<link rel="stylesheet" href="css/hilfe.css?v=2026-12-28.0045">
+<link rel="stylesheet" href="css/app.css?v=2026-12-29.1622">
+<link rel="stylesheet" href="css/schrift.css?v=2026-12-29.1622">
+<link rel="stylesheet" href="css/band.css?v=2026-12-29.1622">
+<link rel="stylesheet" href="css/hilfe.css?v=2026-12-29.1622">
 </head>
 <body>
 
 <main id="home" class="screen drei">
   <div class="top">
-    <div class="brand">Gitarre<small>Version 2.13</small></div>
+    <div class="brand">Gitarre<small>Version 2.14</small></div>
     <button class="iconbtn" id="homeHf" data-ta="hilfe.sogehts" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.4"/><circle cx="12" cy="17.6" r=".6"/><circle cx="12" cy="12" r="9.2"/></svg></button>
     <button class="iconbtn" id="homeSet" aria-label="Einstellungen öffnen">
       <svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
@@ -52,14 +52,16 @@ addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.r
     <button class="iconbtn flat" id="cclose" aria-label="Akkorderkennung schließen">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
-    <span class="tspace" id="cspur"></span>
+    <button class="tspace" id="cspur" aria-expanded="false"></button>
     <button class="csong none" id="csong" data-ta="stuecke.titel" aria-label="Stücke"><span></span></button>
     <button class="fld" id="ctempo">– BPM</button>
     <button class="iconbtn flat" id="ccap" aria-label="Speichern"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></button>
+    <button class="iconbtn flat" id="csperr" hidden></button>
     <button class="iconbtn flat big" id="cundo" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 0 1 0 10H12"/></svg></button>
     <button class="iconbtn flat" id="credo" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="M15 7l4.5 4.5L15 16M19 11.5H9.5a5 5 0 0 0 0 10H12"/></svg></button>
     <button class="iconbtn flat" id="cmenuB" aria-label="Menü" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
   </div>
+  <div class="cmenu" id="cspurL" role="menu"></div>
   <div class="cmenu" id="cmenu" role="menu">
     <button role="menuitem" id="cfull"></button>
     <button role="menuitem" id="cmStimm" data-t="band.stimmgeraet"></button>
@@ -117,6 +119,7 @@ addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.r
   <div class="cstatR"><div class="cstat"><span class="banner" id="cbanner"></span><span id="cstat"></span></div></div>
   <div class="cspl" id="cspLage"><span><small id="cspWo"></small><b id="cspBund" aria-live="polite"></b></span><button id="cspMinus" data-ta="tab.tiefer">−</button><button id="cspPlus" data-ta="tab.hoeher">+</button></div>
   <div class="cverb" id="cverb"><p id="cverbTxt" role="status"></p><div class="cpg2"><button id="cverbJa" data-t="verb.ja"></button><button id="cverbNein" data-t="verb.nein"></button></div></div>
+  <div class="cverb" id="csperrz"><p id="csperrTxt" role="status"></p><button id="csperrAuf" data-t="sperre.auf"></button></div>
   <div class="cbot" id="cbot">
     <button class="rb lg say soon" id="csay" data-soon="Sprechen" aria-label="Sprechen"><svg viewBox="1 1 28 24" aria-hidden="true"><path d="M6 21v-3.2C3.7 16.4 2.3 14 2.3 11.2 2.3 7.1 5.5 4 9.5 4s7 2.9 7 6.6c0 .3.1.6.25.85l1.3 2.1c.25.4 0 .8-.45.8H16.5v2.4c0 1.3-1 2.2-2.3 2.1l-1.7-.15V21"/><g transform="translate(1 -0.5)"><path d="M20.2 12.6a3.4 3.4 0 0 1 0 4.4"/><path d="M22.5 10.9a6.2 6.2 0 0 1 0 7.8"/><path d="M24.8 9.2a9 9 0 0 1 0 11.2"/></g></svg></button>
     <button class="cfk" id="cplay" aria-label="Spielweise"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V6l10-2v11"/></svg><span></span></button>
@@ -341,34 +344,35 @@ addEventListener('error',e=>{ const x=e.target; if(x&&(x.tagName==='SCRIPT'||x.r
     </div>
   </div>
 </div>
-<script>const APP_VERSION='2026-12-28.0045', APP_NR='2.13';</script>
-<script src="js/grundlagen.js?v=2026-12-28.0045"></script>
-<script src="js/stimmgeraet.js?v=2026-12-28.0045"></script>
-<script src="js/uhr.js?v=2026-12-28.0045"></script>
-<script src="js/erkennung.js?v=2026-12-28.0045"></script>
-<script src="js/sicherung.js?v=2026-12-28.0045"></script>
-<script src="js/mitschnitt.js?v=2026-12-28.0045"></script>
-<script src="js/basic-pitch.js?v=2026-12-28.0045"></script>
-<script src="js/blatt.js?v=2026-12-28.0045"></script>
-<script src="js/abspielen.js?v=2026-12-28.0045"></script>
-<script src="js/speichern.js?v=2026-12-28.0045"></script>
-<script src="js/sprache.js?v=2026-12-28.0045"></script>
-<script src="js/aehnliche.js?v=2026-12-28.0045"></script>
-<script src="js/band-block.js?v=2026-12-28.0045"></script>
-<script src="js/band.js?v=2026-12-28.0045"></script>
-<script src="js/band-spuren.js?v=2026-12-28.0045"></script>
-<script src="js/tab-logik.js?v=2026-12-28.0045"></script>
-<script src="js/spur-tab.js?v=2026-12-28.0045"></script>
-<script src="js/verbunden.js?v=2026-12-28.0045"></script>
-<script src="js/ein-stueck.js?v=2026-12-28.0045"></script>
-<script src="js/mit-claude.js?v=2026-12-28.0045"></script>
-<script src="js/opus.js?v=2026-12-28.0045"></script>
-<script src="js/zip.js?v=2026-12-28.0045"></script>
-<script src="js/alles-sichern.js?v=2026-12-28.0045"></script>
-<script src="js/band-rahmen.js?v=2026-12-28.0045"></script>
-<script src="js/neues-stueck.js?v=2026-12-28.0045"></script>
-<script src="js/stueckliste.js?v=2026-12-28.0045"></script>
-<script src="js/hilfe.js?v=2026-12-28.0045"></script>
-<script src="js/start.js?v=2026-12-28.0045"></script>
+<script>const APP_VERSION='2026-12-29.1622', APP_NR='2.14';</script>
+<script src="js/grundlagen.js?v=2026-12-29.1622"></script>
+<script src="js/stimmgeraet.js?v=2026-12-29.1622"></script>
+<script src="js/uhr.js?v=2026-12-29.1622"></script>
+<script src="js/erkennung.js?v=2026-12-29.1622"></script>
+<script src="js/sicherung.js?v=2026-12-29.1622"></script>
+<script src="js/mitschnitt.js?v=2026-12-29.1622"></script>
+<script src="js/basic-pitch.js?v=2026-12-29.1622"></script>
+<script src="js/blatt.js?v=2026-12-29.1622"></script>
+<script src="js/abspielen.js?v=2026-12-29.1622"></script>
+<script src="js/speichern.js?v=2026-12-29.1622"></script>
+<script src="js/sprache.js?v=2026-12-29.1622"></script>
+<script src="js/aehnliche.js?v=2026-12-29.1622"></script>
+<script src="js/band-block.js?v=2026-12-29.1622"></script>
+<script src="js/band.js?v=2026-12-29.1622"></script>
+<script src="js/band-spuren.js?v=2026-12-29.1622"></script>
+<script src="js/tab-logik.js?v=2026-12-29.1622"></script>
+<script src="js/spur-tab.js?v=2026-12-29.1622"></script>
+<script src="js/verbunden.js?v=2026-12-29.1622"></script>
+<script src="js/ein-stueck.js?v=2026-12-29.1622"></script>
+<script src="js/mit-claude.js?v=2026-12-29.1622"></script>
+<script src="js/opus.js?v=2026-12-29.1622"></script>
+<script src="js/zip.js?v=2026-12-29.1622"></script>
+<script src="js/alles-sichern.js?v=2026-12-29.1622"></script>
+<script src="js/band-rahmen.js?v=2026-12-29.1622"></script>
+<script src="js/neues-stueck.js?v=2026-12-29.1622"></script>
+<script src="js/stueckliste.js?v=2026-12-29.1622"></script>
+<script src="js/hilfe.js?v=2026-12-29.1622"></script>
+<script src="js/spur-wahl.js?v=2026-12-29.1622"></script>
+<script src="js/start.js?v=2026-12-29.1622"></script>
 </body>
 </html>

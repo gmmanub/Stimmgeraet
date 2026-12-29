@@ -116,3 +116,5 @@ html.day #band{--bac:#1f6aa8;--bac:hsl(from var(--acc) h 58% 41%);--bon:color-mi
 @media (hover:hover){#bFen .bszk>button:hover{color:var(--text)}#bFen .bszk>.bsi[aria-pressed=true]:hover{color:var(--bac)}}@media (prefers-reduced-motion:reduce){.bszn svg{transition:none}}
 /* Mehrere Tabs: am unteren Rand ausgerichtet, damit sie in einer Zeile auf gleicher Höhe stehen, auch wenn der Text verschieden lang ist */
 .mtab .bt{align-content:space-between}.mtab .btab svg+svg{margin-top:5px}
+/* Gesperrte Spuren; .huelle = nur das Fenster liegt über Edit (js/spur-wahl.js) */
+#band.huelle{background:none}#band.huelle>.bv{display:none}.bszn .bschl svg{margin:0 0 0 4px;width:16px;height:16px}.bsz.auf .bszn .bschl svg{transform:none}#bFen .bstab+.bschl,#bFen .breihe .bschl{margin-left:6px;vertical-align:-3px}#bFen #bSperre{margin-top:8px}#bFen .bschi{margin:-4px 0 12px;font-size:14px}#band .bmb .bschl{color:var(--muted)}#band .bmb[aria-pressed=true] .bschl{color:var(--bac)}
