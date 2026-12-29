@@ -538,7 +538,6 @@
   "wechsel.titel": "Spur wechseln",
   "wechsel.zu": "Gewechselt: {n}",
   "wechsel.frage": "{n} hat noch keinen Tab. Jetzt erkennen?",
-  "wechsel.nurPlay": "Wechseln geht, wenn das Stück aus Play heraus geöffnet ist",
   "tab.knopf": "Tab",
   "tab.knopfVon": "Tab von {n} bearbeiten",
   "tab.erkennt": "Tab für {n}",
